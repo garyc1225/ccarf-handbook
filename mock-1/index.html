@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Mock Exam 1 · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="mock-1" data-root="../" data-progress-total="0">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Mock Exam 1</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#instructions" data-label="Instructions">Instructions</a><a href="#scenario-a-customer-support-resolution-agent-q1q15" data-label="Scenario A: Customer Support Resolution Agent — Q1–Q15">A</a><a href="#scenario-b-code-generation-with-claude-code-q16q30" data-label="Scenario B: Code Generation with Claude Code — Q16–Q30">B</a><a href="#scenario-c-multi-agent-research-system-q31q45" data-label="Scenario C: Multi-Agent Research System — Q31–Q45">C</a><a href="#scenario-d-structured-data-extraction-q46q60" data-label="Scenario D: Structured Data Extraction — Q46–Q60">D</a></nav>
+  <main id="content" class="content"><h1 id="mock-exam-1-ccar-f">Mock Exam 1 — CCAR-F</h1>
+<blockquote class="breadcrumb">
+<p>Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<h2 id="instructions">Instructions</h2>
+<ul>
+<li>60 questions, 120 minutes. Pace yourself at about 2 minutes per question; if a question stalls you, flag it and move on, then return at the end.</li>
+<li>The real exam reports a scaled score of 100–1,000 with a passing score of 720. Aim for 45 or more correct on this mock to be in safe territory.</li>
+<li>Most items have one best answer. Multiple-response items say <strong>select TWO</strong> in the header and are scored only when both choices are right.</li>
+<li>Treat this as closed-book: no notes, no docs, no Claude.</li>
+<li>Answers and explanations are in the separate <strong>Mock Exam 1 — Answer Key</strong> document. Do not open it until you have finished all 60.</li>
+<li>Every question is set inside the scenario that introduces its section. Read the scenario text first; the questions assume you know its systems and tool names.</li>
+</ul>
+<h2 id="scenario-a-customer-support-resolution-agent-q1q15">Scenario A: Customer Support Resolution Agent — Q1–Q15</h2>
+<blockquote class="scenario">
+<p>You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.</p>
+</blockquote>
+<p class="q-head" id="q1"><span class="chip chip-q">Q1</span><span class="chip chip-ts">TS 1.1</span><span class="chip chip-mode">single answer</span></p>
+<p>In 9% of conversations the agent writes "Let me pull up that order for you" and the session closes with no tool executed. A trace of one such turn shows <code>stop_reason: "tool_use"</code> and a content array holding a text block followed by a <code>lookup_order</code> tool_use block; the harness ended the turn as soon as it found the text block. Which loop rule should replace the current one?<br />
+A. Continue the loop only while the response contains at least one tool_use block and no text, so mixed turns are treated as final.<br />
+B. Continue while <code>stop_reason</code> is <code>tool_use</code>, executing requested tools and appending results; finish only when it is <code>end_turn</code>.<br />
+C. Continue while the assistant text contains a forward-looking phrase such as "let me" or "I will", and end the turn otherwise.<br />
+D. Continue until a fixed budget of ten model calls is exhausted, then return whatever text the last response contained to the customer.</p>
+<p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 1.4</span><span class="chip chip-mode">single answer</span></p>
+<p><code>escalate_to_human</code> currently attaches the full 35-turn transcript. Human agents, who cannot open the agent's conversation UI, spend an average of 9 minutes re-reading before acting, and 14% re-run <code>lookup_order</code> by hand. What should the handoff payload be?<br />
+A. The complete tool-result log as JSON, so the human sees every <code>get_customer</code> and <code>lookup_order</code> response the agent received.<br />
+B. A summary of the conversation plus the last three customer messages verbatim, so the most recent context is preserved exactly.<br />
+C. A priority tag derived from the customer's tone (calm, frustrated, or angry) plus the transcript, so the human queue is ordered by urgency.<br />
+D. A structured summary with the verified customer ID, the diagnosed root cause, the refund amount at issue, and a recommended action.</p>
+<p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 1.5</span><span class="chip chip-mode">single answer</span></p>
+<p>Company policy requires manager approval for any refund above $500. The rule is stated in bold in the system prompt, yet last quarter 2.1% of refunds over $500 went through without approval, totalling $38,000. Which change should you make?<br />
+A. Add a hook that intercepts outgoing <code>process_refund</code> calls, blocks any amount above 500, and redirects the agent to <code>escalate_to_human</code>.<br />
+B. Add a PreToolUse hook that logs every <code>process_refund</code> call above 500 to an audit table so finance can reverse unapproved refunds.<br />
+C. Move the rule into a <code>.claude/rules/</code> file scoped to refund handling so it loads with every refund-related tool call the agent makes.<br />
+D. Add three few-shot examples of correctly escalated large refunds and restate the threshold immediately before the tool definitions.</p>
+<p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 1.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>Three backend MCP tools return dates as Unix epoch seconds, ISO 8601 strings, and <code>MM/DD/YYYY</code> respectively, and order status as both numeric codes and text labels. In 7% of return-eligibility decisions the agent misjudges whether the 30-day window has passed. Which TWO changes address the cause?<br />
+A. Add a PostToolUse hook that rewrites every date to ISO 8601 and every status code to its label before the model sees the result.<br />
+B. Add a <code>convert_date</code> tool to the server and instruct the agent to call it whenever it meets a date in an unfamiliar format.<br />
+C. Change the MCP servers you own to return ISO 8601 dates and text status labels, so the normalization happens at the source.<br />
+D. Add a PreToolUse hook that rejects any <code>lookup_order</code> call whose arguments contain a date that is not already in ISO 8601 format.</p>
+<p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 1.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A customer writes: "My blender arrived cracked, I was charged twice, and my shipping address is still my old apartment." The agent processes the damaged-item return, closes the case, and the customer contacts support twice more. Resolution for such messages is 31%, against 82% for single-issue messages. How should the agent handle them?<br />
+A. Resolve the first concern, close it, then ask whether anything else is open so each remaining issue gets its own focused pass later.<br />
+B. Resolve the concern that carries financial risk first and hand the remaining concerns to a human, since mixed cases exceed one agent's scope.<br />
+C. Decompose the message into distinct items, investigate each in parallel with the shared customer context, then synthesize one unified resolution.<br />
+D. Run a classifier that identifies the primary concern, resolve that one fully, and log the others as follow-up tickets for later handling.</p>
+<p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
+<p>Tool descriptions are detailed and well differentiated, yet the agent calls <code>lookup_order</code> on 40% of password-reset and email-change requests, where no order is involved. Tool-selection tests run against the descriptions alone, with no system prompt, choose correctly 99% of the time. Where should you look first?<br />
+A. The <code>lookup_order</code> input schema, which may accept a bare customer name and so invite calls that carry no order identifier whatsoever.<br />
+B. The order of tool definitions in the request, since tools listed first tend to be selected more often for ambiguous requests.<br />
+C. The customer messages themselves, which may mention past orders often enough to justify adding a dedicated routing classifier.<br />
+D. The system prompt, for a broad instruction (such as reviewing order history before any decision) that overrides tool descriptions.</p>
+<p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">single answer</span></p>
+<p>For every failure, <code>process_refund</code> returns <code>isError: true</code> with a single text content block reading "Operation failed", whether the cause is a payment-gateway timeout, a refund outside the 30-day window, or missing agent permissions. The agent retries policy denials four times and abandons gateway timeouts after one try. What should the tool return instead?<br />
+A. <code>isError: true</code> with a distinct numeric code per failure class in the text block, documented in the tool description for the model to interpret.<br />
+B. <code>isError: true</code> with structured metadata: an <code>errorCategory</code> (transient, business, permission), an <code>isRetryable</code> boolean, and a readable description.<br />
+C. <code>isError: false</code> with an empty result for business denials, and <code>isError: true</code> only for genuine infrastructure failures that deserve a retry.<br />
+D. <code>isError: true</code> with the full server-side exception message and stack trace, so the model can infer the cause and retryability from the text.</p>
+<p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>A customer asks for a refund on an order placed 47 days ago; policy allows 30. Today <code>process_refund</code> answers this case with the same error as a network outage, and the agent tells the customer "something went wrong, please try later", which drives repeat contacts. Which TWO elements belong in the tool's response?<br />
+A. Only an <code>isError: true</code> flag and the text "Operation failed", with no further detail, so the agent knows the call did not succeed.<br />
+B. <code>isRetryable: false</code>, so the agent does not spend further attempts retrying a decision that policy has already settled.<br />
+C. An empty success result for this case, so the conversation moves on without surfacing an error state to the customer.<br />
+D. A customer-facing explanation ("Refunds are available within 30 days of delivery; this order was delivered 47 days ago") to relay.</p>
+<p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>Your intake design requires the first turn to call exactly one of three intake tools (<code>get_customer</code>, <code>lookup_order</code>, or <code>search_knowledge_base</code>), with the model picking which. In 8% of first turns the model instead replies with text such as "I'd be happy to help, could you tell me more?" Which request setting fixes this?<br />
+A. <code>tool_choice: "any"</code> on the first request, so the model must call a tool but still chooses among the three intake tools.<br />
+B. <code>tool_choice: {"type": "tool", "name": "get_customer"}</code> on the first request, so every conversation opens with the identity lookup.<br />
+C. <code>tool_choice: "auto"</code> together with a system prompt line stating that the first turn must always be a tool call.<br />
+D. <code>tool_choice: "any"</code> on every request of the conversation, so the model never returns conversational text to the customer.</p>
+<p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 5.1</span><span class="chip chip-mode">single answer</span></p>
+<p>A billing dispute runs 28 turns. The harness summarizes history older than 20 turns. By the final turn the summary reads "customer disputed a charge", and the agent asks the customer to repeat the amount and date even though turn 2 contained "$84.17 on March 3". Long disputes resolve at 54%. What should change?<br />
+A. Summarize only assistant turns and keep every customer turn verbatim, so facts the customer stated survive the compression step.<br />
+B. Raise the summarization threshold to 40 turns so the dispute's early turns stay verbatim for longer before compression begins.<br />
+C. Extract transactional facts (amounts, dates, statuses) into a case-facts block that every prompt includes outside the summarized history.<br />
+D. Re-run <code>lookup_order</code> whenever the summary lacks a figure the agent needs, so facts are refetched from the backend instead of remembered.</p>
+<p class="q-head" id="q11"><span class="chip chip-q">Q11</span><span class="chip chip-ts">TS 5.1</span><span class="chip chip-mode">single answer</span></p>
+<p><code>lookup_order</code> returns 44 fields per order, including warehouse codes, carrier tracking events, and promotion metadata. Customers with ten or more orders exhaust the context window after six turns, although return decisions use only five fields. What is the right change?<br />
+A. Write each full result to a file and let the agent re-read it on demand, keeping only the file path in the conversation context.<br />
+B. Summarize the conversation after every three turns so accumulated tool output is compressed before the window fills up.<br />
+C. Ask the agent to request one order at a time and confirm with the customer which order matters before looking it up.<br />
+D. Trim each result to the return-relevant fields (ID, items, delivery date, status) before it enters the conversation context.</p>
+<p class="q-head" id="q12"><span class="chip chip-q">Q12</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
+<p>A customer's first message is "Please just connect me to a person." The agent calls <code>get_customer</code>, <code>lookup_order</code>, and <code>search_knowledge_base</code>, then proposes a resolution. 60% of these customers rate the interaction 1 out of 5. What should the agent do with such a message?<br />
+A. Ask one clarifying question to learn whether the issue is simple enough to resolve in a single turn before escalating.<br />
+B. Call <code>escalate_to_human</code> immediately, passing what little is known, without attempting any investigation of its own.<br />
+C. Acknowledge the request, investigate briefly, and escalate only if the lookups show the case needs a policy exception.<br />
+D. Classify the message tone and escalate immediately only when the tone is negative, otherwise offer to help first.</p>
+<p class="q-head" id="q13"><span class="chip chip-q">Q13</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
+<p>When a customer supplies only a name, <code>get_customer</code> sometimes returns three matching accounts. The agent picks the account with the most recent order and proceeds; last month 23 refunds went to the wrong accounts. What should the agent do on a multiple match?<br />
+A. Pick the account whose most recent order contains the product the customer mentioned, since that is strong evidence of identity.<br />
+B. Escalate the conversation to a human agent, who can verify identity through channels the agent does not have.<br />
+C. Ask the customer for one more identifier (email, phone number, or order number) and call <code>get_customer</code> again before acting.<br />
+D. Continue with read-only lookups on all three accounts and ask for confirmation only before any refund is issued.</p>
+<p class="q-head" id="q14"><span class="chip chip-q">Q14</span><span class="chip chip-ts">TS 1.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The agent calls <code>lookup_order</code>, receives the details, and on the very next turn asks the customer for the order number and status it just retrieved. A request log for the second turn shows a <code>messages</code> array containing exactly one user message and no <code>tool_result</code> block. What is the most likely cause?<br />
+A. The harness builds each request from the latest user message alone instead of appending tool results to the running conversation history.<br />
+B. The <code>lookup_order</code> result exceeded the tool-result size limit and was silently truncated before it could be added to the request.<br />
+C. The model is treating the tool result as untrusted data and deliberately re-confirming it with the customer, as its guidelines require.<br />
+D. The second request's <code>tool_choice</code> was set to <code>"auto"</code>, which lets the model ignore earlier tool results when it decides to ask the user instead.</p>
+<p class="q-head" id="q15"><span class="chip chip-q">Q15</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>First-contact resolution is 61%. Logs show two patterns: the agent escalates straightforward replacement requests whenever the customer writes angrily, and it approves requests that policy never addresses, such as refunding a competitor's shipping fee. Which TWO changes should you make?<br />
+A. Add explicit escalation criteria to the system prompt, with few-shot examples of when to escalate versus resolve autonomously.<br />
+B. Have the agent acknowledge frustration and offer a resolution when the issue is within its ability, escalating only if the customer insists.<br />
+C. Route messages whose tone classifier output falls below a negativity threshold straight to <code>escalate_to_human</code> without investigation.<br />
+D. Require the agent to rate its certainty from 1 to 10 before each resolution and escalate whenever the rating is below 7 out of 10.</p>
+<h2 id="scenario-b-code-generation-with-claude-code-q16q30">Scenario B: Code Generation with Claude Code — Q16–Q30</h2>
+<blockquote class="scenario">
+<p>You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.</p>
+</blockquote>
+<p class="q-head" id="q16"><span class="chip chip-q">Q16</span><span class="chip chip-ts">TS 3.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The tech lead's Claude Code sessions always apply the team's error-handling wrapper and naming scheme. A developer who joined two weeks ago gets generic code that ignores both, despite cloning the same repository. The lead keeps the conventions in <code>~/.claude/CLAUDE.md</code>. What should change so this does not recur with the next hire?<br />
+A. The new developer should run <code>/init</code> in the repository so Claude Code regenerates the project configuration from the lead's settings.<br />
+B. The conventions should move into the project's <code>CLAUDE.md</code> and be committed, since user-level files never leave the lead's machine.<br />
+C. The conventions should be added to <code>.claude/settings.json</code> under a shared <code>instructions</code> key so they ship with the repository to everyone.<br />
+D. The lead should share the file and the new developer should place an identical copy at <code>~/.claude/CLAUDE.md</code> on their own machine as well.</p>
+<p class="q-head" id="q17"><span class="chip chip-q">Q17</span><span class="chip chip-ts">TS 3.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The root <code>CLAUDE.md</code> has reached 1,900 lines covering testing, API conventions, deployment, database access, and front-end styling. Developers report that Claude increasingly ignores specific rules, and nobody wants to edit the file. Which restructuring is most maintainable?<br />
+A. Move the rarely used sections into separate files pulled in with <code>@path</code> imports from the root file, keeping one entry point.<br />
+B. Keep one file but add a table of contents and numbered sections so the model can locate the rule that applies to its current task.<br />
+C. Convert each section into a skill under <code>.claude/skills/</code> that developers invoke when they are working in that area of the code.<br />
+D. Split the content into topic files in <code>.claude/rules/</code> (testing, api-conventions, deployment), each small enough to review and own.</p>
+<p class="q-head" id="q18"><span class="chip chip-q">Q18</span><span class="chip chip-ts">TS 3.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The same prompt yields convention-following code on one developer's laptop but not on another's, and on a third machine behaviour shifts between sessions. You suspect the set of memory files being loaded differs. What is the quickest way to confirm which <code>CLAUDE.md</code> and rule files each session is using?<br />
+A. Run <code>/compact</code> in each session and compare the compaction summaries, which list the instruction files in effect.<br />
+B. Diff the three developers' <code>~/.claude.json</code> files, since that is where Claude Code records which memory files it loads.<br />
+C. Run <code>/memory</code> in each session to see the memory files in effect, then compare the lists across the three machines.<br />
+D. Run each session with <code>--verbose</code> and compare the tool-call logs to see which files were read at startup.</p>
+<p class="q-head" id="q19"><span class="chip chip-q">Q19</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The team's <code>/analyze-deps</code> skill walks the dependency graph and prints about 30,000 tokens of module listings into the conversation. Afterwards developers find Claude loses track of the task they were working on. Which <code>SKILL.md</code> change addresses this?<br />
+A. Set <code>context: fork</code> so the skill runs in an isolated subagent context and returns only its summary to the conversation.<br />
+B. Set <code>allowed-tools</code> to <code>Read</code> and <code>Grep</code> only, so the skill cannot produce the large Bash outputs that flood the context.<br />
+C. Add <code>argument-hint: "&lt;package&gt;"</code> so developers scope each run to one package and the listing shrinks to a manageable size.<br />
+D. Move the skill into <code>~/.claude/skills/</code> so its output accumulates in the user's personal context rather than the project session.</p>
+<p class="q-head" id="q20"><span class="chip chip-q">Q20</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>The project's <code>/gen-migration</code> skill has two problems: engineers often invoke it with no arguments and it guesses a table name, and last week it ran a shell command that deleted a local test database while "cleaning up". Which TWO <code>SKILL.md</code> frontmatter settings address these?<br />
+A. <code>context: fork</code>, so that any destructive command the skill runs is confined to the forked subagent and cannot reach the main session.<br />
+B. <code>disable-model-invocation: true</code>, so the skill never runs unless an engineer invokes it explicitly and therefore supplies its arguments.<br />
+C. <code>argument-hint</code> documenting the required table and change type in the slash-command menu, so engineers see what they must pass.<br />
+D. <code>disallowed-tools: Bash</code>, so the skill cannot run shell commands, which is how the frontmatter restricts a skill's tool access.</p>
+<p class="q-head" id="q21"><span class="chip chip-q">Q21</span><span class="chip chip-ts">TS 3.3</span><span class="chip chip-mode">single answer</span></p>
+<p>SQL migration files live in <code>migrations/</code> folders inside each of seven service directories. You want strict naming and rollback conventions applied whenever Claude edits any migration, and not loaded when it edits React components. Which mechanism fits?<br />
+A. A <code>CLAUDE.md</code> inside each of the seven <code>migrations/</code> folders, each holding its own copy of the naming and rollback conventions.<br />
+B. A <code>migrations.md</code> file imported into the root <code>CLAUDE.md</code> through an <code>@path</code> line, so it loads with the rest of the project.<br />
+C. A <code>/migration-rules</code> skill with <code>context: fork</code> that developers run before editing any migration file in any service.<br />
+D. A <code>.claude/rules/migrations.md</code> file with frontmatter <code>paths: ["**/migrations/*.sql"]</code>, so it loads only for matching files.</p>
+<p class="q-head" id="q22"><span class="chip chip-q">Q22</span><span class="chip chip-ts">TS 3.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A production alert points to a <code>NullPointerException</code> in <code>parseDate()</code> with a clear stack trace; the fix is a one-line guard in one file. A developer habitually enters plan mode, reads 12 minutes of planning output, then applies the one-line change. What should the team's guidance say for this class of task?<br />
+A. Use plan mode but limit it to the single file named in the stack trace, so the plan stays short and relevant.<br />
+B. Use direct execution; a well-scoped single-file fix with a known cause gains nothing from a separate planning phase.<br />
+C. Use the Explore subagent to confirm no other call sites are affected, then apply the change in direct execution.<br />
+D. Use plan mode only when the stack trace spans more than one file; otherwise ask Claude for a plan in chat first.</p>
+<p class="q-head" id="q23"><span class="chip chip-q">Q23</span><span class="chip chip-ts">TS 3.4</span><span class="chip chip-mode">single answer</span></p>
+<p>You are migrating from one HTTP client library to another across 52 files. Two viable approaches exist, a compatibility shim versus a direct rewrite, each with different test implications. Which workflow suits the task?<br />
+A. Direct execution from the start with a detailed instruction specifying the shim approach, since it is the lower-risk option.<br />
+B. Plan mode for the whole task, approving each of the 52 file changes individually before it is applied to the codebase.<br />
+C. Plan mode to explore the codebase and choose between the approaches, then direct execution to implement the chosen migration.<br />
+D. The Explore subagent to inventory the 52 call sites, then direct execution of the rewrite guided by that inventory alone.</p>
+<p class="q-head" id="q24"><span class="chip chip-q">Q24</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">single answer</span></p>
+<p>You ask Claude to "convert our legacy log lines into the new structured format". Three attempts produce three different field orders and inconsistent timestamp handling, despite a two-paragraph description. How should you communicate the transformation?<br />
+A. Provide two or three real log lines paired with the exact structured output each should produce.<br />
+B. Provide the JSON schema of the target format and ask Claude to validate every converted line against it.<br />
+C. Ask Claude to interview you about the format's edge cases first, then attempt the conversion once more.<br />
+D. Provide the parser source code that will consume the output, so Claude can infer the format it must satisfy.</p>
+<p class="q-head" id="q25"><span class="chip chip-q">Q25</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>You are adding a caching layer to a service in a domain your team knows poorly. The first implementation has three bugs that interact: stale reads after invalidation, a race during warm-up, and inconsistent TTLs. Fixing any one in isolation has so far re-broken another. Which TWO practices should you apply?<br />
+A. Use the interview pattern first: have Claude question you about invalidation, failure modes, and consistency before implementing.<br />
+B. Fix the bugs one per message, running the test suite after each fix, so every change is verified before the next is introduced.<br />
+C. Ask Claude to add logging around the cache so the three bugs can be observed in production for a week before any is fixed.<br />
+D. Describe all three interacting bugs together in a single detailed message so the fix can account for how they affect one another.</p>
+<p class="q-head" id="q26"><span class="chip chip-q">Q26</span><span class="chip chip-ts">TS 3.6</span><span class="chip chip-mode">single answer</span></p>
+<p>A cron job runs <code>claude "Summarize today's merged PRs as a changelog"</code> every night and pipes stdout to a release tool. The job never finishes; the scheduler kills it after six hours, and its log shows the interactive session banner and an empty prompt. What should the command be?<br />
+A. <code>claude --headless "Summarize today's merged PRs as a changelog"</code>, which disables the terminal UI for scheduled runs.<br />
+B. <code>CI=true claude "Summarize today's merged PRs as a changelog"</code>, since Claude Code detects CI environments and skips the prompt.<br />
+C. <code>echo "Summarize today's merged PRs as a changelog" | claude</code>, so the prompt arrives on stdin and no interactive input is needed.<br />
+D. <code>claude -p "Summarize today's merged PRs as a changelog"</code>, which runs the prompt non-interactively and writes the result to stdout.</p>
+<p class="q-head" id="q27"><span class="chip chip-q">Q27</span><span class="chip chip-ts">TS 1.7</span><span class="chip chip-mode">single answer</span></p>
+<p>Last week you ran a long investigation session mapping how the payments module handles retries. Since then a refactor touched 40 of the 55 files that session analysed. You need to continue the work today. Which approach is most reliable?<br />
+A. Resume the session by name and list the 40 changed files so the model re-reads them before continuing.<br />
+B. Start a new session seeded with a structured summary of last week's findings plus the list of changed files.<br />
+C. Fork the old session so the stale analysis is preserved on one branch while the new work proceeds on the other.<br />
+D. Resume the session and ask the model to re-verify any file it cites before relying on its earlier notes.</p>
+<p class="q-head" id="q28"><span class="chip chip-q">Q28</span><span class="chip chip-ts">TS 5.4</span><span class="chip chip-mode">select TWO</span></p>
+<p>Three hours into exploring a 400,000-line monolith, Claude begins describing "typical repository patterns" instead of the <code>OrderRepository</code> class it inspected an hour earlier, and it reverses an earlier answer about which module owns tax calculation. Which TWO practices counter this?<br />
+A. Open a second session in parallel and ask it the same questions, keeping whichever answer cites a real file path.<br />
+B. Have Claude keep a scratchpad file of key findings (class names, paths, ownership decisions) and consult it before answering.<br />
+C. Run <code>/compact</code> once the key findings are saved, so verbose discovery output stops crowding the working context.<br />
+D. Re-run the earlier exploration commands verbatim so the relevant files are back in recent context before asking again.</p>
+<p class="q-head" id="q29"><span class="chip chip-q">Q29</span><span class="chip chip-ts">TS 1.6</span><span class="chip chip-mode">single answer</span></p>
+<p>You ask Claude Code to "add comprehensive tests to this legacy codebase": 600 files, no existing tests. A fixed pipeline that generated tests file by file in alphabetical order produced 200 trivial tests for utility modules and none for the order-processing core. Which decomposition suits the task?<br />
+A. An adaptive plan: map the structure, find high-impact areas, then build a prioritized test plan revised as dependencies emerge.<br />
+B. A two-stage chain: generate tests for every file as before, then run a second pass that deletes tests judged trivial.<br />
+C. A coverage-driven pipeline: run the test suite with coverage after each file and continue with the least-covered file next.<br />
+D. A dependency-ordered pipeline: sort files by the number of modules importing them and generate tests in that fixed order.</p>
+<p class="q-head" id="q30"><span class="chip chip-q">Q30</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
+<p>An engineer asks Claude to explain how a refund request flows through a 900-file service before changing it. Claude begins reading files in directory order; after 40 files the context is nearly full and the flow is still unexplained. How should Claude approach the task instead?<br />
+A. Use Glob to list every file whose name contains "refund", read all of them in one pass, and summarize from there.<br />
+B. Ask the engineer for the entry-point file and read only the files that engineer names, avoiding any search of its own.<br />
+C. Use Grep to find entry points (route handlers, "refund" symbols), then Read those files and follow their imports step by step.<br />
+D. Read the directory tree with Bash, pick the ten largest files as the likely core, and read those before anything else.</p>
+<h2 id="scenario-c-multi-agent-research-system-q31q45">Scenario C: Multi-Agent Research System — Q31–Q45</h2>
+<blockquote class="scenario">
+<p>You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.</p>
+</blockquote>
+<p class="q-head" id="q31"><span class="chip chip-q">Q31</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">single answer</span></p>
+<p>A user asks "What year was the Kyoto Protocol adopted?" The coordinator runs web search, document analysis, synthesis, and report generation, taking six minutes to produce a four-page report for a one-line fact. 35% of queries look like this. What should the coordinator do differently?<br />
+A. Add a fast path: answer from the coordinator's own knowledge when the question is a single fact, and run the pipeline otherwise.<br />
+B. Analyse each query's requirements and invoke only the subagents it needs, calling just the web search subagent for simple facts.<br />
+C. Keep the full pipeline but give the report generator a one-paragraph output format for any query under fifteen words long.<br />
+D. Run the subagents in parallel rather than sequentially so the full pipeline finishes in under two minutes for every query.</p>
+<p class="q-head" id="q32"><span class="chip chip-q">Q32</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>Reports on broad topics such as "global semiconductor supply chain risks" show two problems: the two web search subagents return 60% overlapping sources, and subtopics such as export controls and rare-earth inputs are missing even after synthesis. Which TWO coordinator changes fix these?<br />
+A. Partition the research scope so each search subagent owns distinct subtopics or source types, minimizing duplicated work.<br />
+B. After synthesis, evaluate the output for coverage gaps, re-delegate targeted searches for missing subtopics, and re-run synthesis.<br />
+C. Have the two search subagents exchange their source lists directly before searching so they avoid covering the same ground.<br />
+D. Have the search subagents cache extra context around every source so later gaps can be filled without new searches.</p>
+<p class="q-head" id="q33"><span class="chip chip-q">Q33</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The coordinator's output reads "I will now delegate the web search to the search subagent", but no subagent ever runs and the coordinator answers from its own knowledge. Each subagent <code>AgentDefinition</code> has a clear description, system prompt, and tool list. Which configuration is most likely missing?<br />
+A. A <code>delegation: true</code> flag on the coordinator's <code>AgentDefinition</code>, without which it can describe but not perform delegation.<br />
+B. <code>"Task"</code> in each subagent's own <code>allowedTools</code>, so that the subagent is permitted to accept work from the coordinator.<br />
+C. A <code>description</code> on the coordinator's own <code>AgentDefinition</code> that lists the subagents it may delegate to by name.<br />
+D. <code>"Task"</code> in the coordinator's <code>allowedTools</code>, without which it has no tool with which to spawn a subagent at all.</p>
+<p class="q-head" id="q34"><span class="chip chip-q">Q34</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The coordinator spawns the web search, document analysis, and two topic-specific search subagents across four consecutive turns, waiting for each to finish. The four tasks are independent and total research time is 11 minutes. How do you run them concurrently?<br />
+A. Have the coordinator emit all four Task tool calls in one response, so the harness runs the subagents in parallel.<br />
+B. Set <code>tool_choice: "any"</code> on the coordinator so each turn is guaranteed to spawn at least one subagent without delay.<br />
+C. Have the coordinator spawn one subagent that itself spawns the other three, so the nested calls overlap in time.<br />
+D. Split the coordinator into four coordinators, one per subagent, and merge their outputs in a final synthesis step.</p>
+<p class="q-head" id="q35"><span class="chip chip-q">Q35</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">select TWO</span></p>
+<p>The synthesis subagent often replies "Which findings should I synthesize?", and when it does produce a report it cites "the search results" without URLs or document names. The coordinator's prompt to it is "Synthesize the findings from the previous agents." Which TWO changes fix this?<br />
+A. Set the synthesis subagent's <code>AgentDefinition</code> <code>memory</code> field to <code>project</code> so it can read whatever the other subagents stored during the run.<br />
+B. Have the synthesis subagent call the search tools itself to re-fetch every cited source, so it sees the URLs and titles first-hand.<br />
+C. Include the complete search results and document analysis outputs in the synthesis prompt, since it cannot see the coordinator's history.<br />
+D. Pass findings in a structured format that separates content from metadata (source URL, document name, page) so attribution survives.</p>
+<p class="q-head" id="q36"><span class="chip chip-q">Q36</span><span class="chip chip-ts">TS 1.6</span><span class="chip chip-mode">single answer</span></p>
+<p>The pipeline is fixed: search, analyse, synthesize, report. While researching a pharmaceutical merger, document analysis surfaces a regulatory filing naming three previously unknown subsidiaries. Nothing follows up on them and the final report omits them. Which decomposition approach fits this kind of task?<br />
+A. A longer fixed chain that inserts a second search-and-analyse round after the first, so late discoveries get one follow-up.<br />
+B. A fixed chain with a wider first search step, using three search subagents so initial coverage captures such entities early.<br />
+C. Dynamic decomposition, in which the coordinator creates new subtasks from what the intermediate findings reveal as it goes.<br />
+D. A fixed chain in which the analysis subagent appends an "open leads" section that the report generator lists as further reading.</p>
+<p class="q-head" id="q37"><span class="chip chip-q">Q37</span><span class="chip chip-ts">TS 1.7</span><span class="chip chip-mode">single answer</span></p>
+<p>A 20-minute analysis of 80 documents has completed. You want to compare two synthesis strategies, thematic grouping versus chronological narrative, from that same analysed baseline without redoing the analysis. What should you use?<br />
+A. Resume the session, request the thematic synthesis, then request the chronological one in the same session and compare.<br />
+B. Save the analysis output to a file and start two new sessions that each read the file before synthesizing.<br />
+C. Ask the synthesis subagent to produce both versions in one pass so they share exactly the same inputs.<br />
+D. Fork the session (<code>fork_session</code>) into two independent branches from the completed analysis, one per synthesis strategy.</p>
+<p class="q-head" id="q38"><span class="chip chip-q">Q38</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">single answer</span></p>
+<p>An engineer proposes letting the web search subagent hand results straight to the document analysis subagent, bypassing the coordinator, to save about 20 seconds per task. What is the strongest reason to decline?<br />
+A. The coordinator's context would fill faster, because it would receive the analysis output without having seen the search output first.<br />
+B. Routing every exchange through the coordinator preserves observability, consistent error handling, and controlled information flow.<br />
+C. Subagents run in isolated contexts and so cannot address one another; only the coordinator can pass messages between them.<br />
+D. The document analysis subagent would need the web search tools added to its <code>allowedTools</code> before it could accept the results.</p>
+<p class="q-head" id="q39"><span class="chip chip-q">Q39</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The document analysis subagent has a single tool, <code>analyze_document</code>, described as "analyzes a document". The coordinator uses it for three jobs: pulling numeric data points, producing summaries, and checking a claim against a source. Output is inconsistent, and a summary often arrives when a data table was wanted. What is the best fix?<br />
+A. Split it into <code>extract_data_points</code>, <code>summarize_content</code>, and <code>verify_claim_against_source</code>, each with its own contract.<br />
+B. Keep one tool but add a required <code>mode</code> enum parameter (<code>data</code>, <code>summary</code>, <code>verify</code>) and describe each mode in the schema.<br />
+C. Keep one tool and have the coordinator call it twice per job, keeping whichever result matches the expected output shape.<br />
+D. Keep one tool and add six few-shot examples to the subagent's system prompt, two for each of the three jobs it performs.</p>
+<p class="q-head" id="q40"><span class="chip chip-q">Q40</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The synthesis subagent has the same web search tools as the search subagent. Logs show it running its own searches mid-synthesis, pulling in sources the search subagent had rejected, and producing reports that contradict the analysed findings. What should you change?<br />
+A. Add a PostToolUse hook on the synthesis subagent that discards any search result not already present in the analysed findings.<br />
+B. Instruct the synthesis subagent to search only when a finding lacks a source, and to label any source it adds itself.<br />
+C. Remove the web search tools from the synthesis subagent's tool set, leaving only the tools its role requires.<br />
+D. Give the search subagent a <code>reject_source</code> tool whose output the synthesis subagent must honour before searching.</p>
+<p class="q-head" id="q41"><span class="chip chip-q">Q41</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The document analysis subagent has a generic <code>fetch_url</code> tool. In 12% of runs it fetches news sites, forum threads, and advertising pages instead of the assigned documents, and once pulled a 9 MB PDF unrelated to the topic. What is the best remedy?<br />
+A. Keep <code>fetch_url</code> but add an allowlist of acceptable domains to its description so the model knows which sites it may fetch.<br />
+B. Replace <code>fetch_url</code> with a <code>load_document</code> tool that accepts only identifiers from the assigned document set and rejects others.<br />
+C. Keep <code>fetch_url</code> and have the coordinator review every fetched URL after the run, discarding findings from unapproved sources.<br />
+D. Replace <code>fetch_url</code> with a <code>fetch_url_safe</code> tool that enforces a 2 MB size limit and strips advertising content from pages.</p>
+<p class="q-head" id="q42"><span class="chip chip-q">Q42</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">single answer</span></p>
+<p>Your research system connects to a web search MCP server. You add a second server exposing a citation database. An engineer plans to add a "switch_server" tool so the coordinator can activate one server at a time, believing only one server's tools can be live. What should you tell them?<br />
+A. Only one MCP server is active per session, so the switch tool is needed; alternatively merge both servers into one.<br />
+B. Both servers are available, but their tools must be namespaced manually in the system prompt to avoid name collisions.<br />
+C. Both servers are available, but each subagent must declare in its own <code>AgentDefinition</code> which server's tools it uses.<br />
+D. Tools from every configured server are discovered at connection time and available simultaneously, so no switching is needed.</p>
+<p class="q-head" id="q43"><span class="chip chip-q">Q43</span><span class="chip chip-ts">TS 5.3</span><span class="chip chip-mode">single answer</span></p>
+<p>During one run the document analysis subagent failed for every academic source because the paywall proxy was down. The final report went out as usual with no indication that an entire source class was missing, and a reader cited it as comprehensive. How should the synthesis output change?<br />
+A. Annotate coverage: state which findings are well supported and which topic areas have gaps because sources were unavailable.<br />
+B. Withhold the report whenever any source class fails, and reissue it only after the failed subagent has been rerun successfully.<br />
+C. Add a footer listing every subagent error encountered during the run, copied verbatim from the error logs for transparency.<br />
+D. Lower the report's overall confidence rating to "partial" so readers know some sources were unavailable during the run.</p>
+<p class="q-head" id="q44"><span class="chip chip-q">Q44</span><span class="chip chip-ts">TS 5.6</span><span class="chip chip-mode">select TWO</span></p>
+<p>A report on electric-vehicle adoption states "EV share reached 51% in 2024". Two credible sources in the findings gave 42% and 51%, and synthesis kept one without comment. The report also no longer shows which source supports any given claim. Which TWO changes fix this?<br />
+A. Require subagents to output claim-source mappings (source URL or document name, excerpt) that synthesis must preserve and merge.<br />
+B. Have synthesis prefer the source with the larger sample size when statistics conflict, and cite that source alone.<br />
+C. Annotate conflicting statistics in the report with their respective sources rather than selecting one value.<br />
+D. Have the document analysis subagent resolve conflicts before synthesis by discarding the older of two conflicting figures.</p>
+<p class="q-head" id="q45"><span class="chip chip-q">Q45</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">single answer</span></p>
+<p>Your internal corpus holds 2,400 research memos. For every task the document analysis subagent makes 15 to 20 exploratory <code>list_documents</code> and <code>search_titles</code> calls just to learn what exists, consuming a third of its context before it selects anything. Which MCP capability addresses this?<br />
+A. An MCP prompt template that asks the subagent to request only the five most recent memos relevant to the current topic.<br />
+B. A <code>search_titles</code> tool description that lists the most common memo categories so the subagent can query more narrowly.<br />
+C. MCP resources exposing the corpus catalog (titles, dates, abstracts), so the subagent sees what exists without exploring.<br />
+D. A <code>recent_documents</code> tool that returns the 50 most recently added memos, so the subagent can start from a smaller set.</p>
+<h2 id="scenario-d-structured-data-extraction-q46q60">Scenario D: Structured Data Extraction — Q46–Q60</h2>
+<blockquote class="scenario">
+<p>You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.</p>
+</blockquote>
+<p class="q-head" id="q46"><span class="chip chip-q">Q46</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The invoice extractor prompts "Respond only with a JSON object matching this structure." 4% of responses fail <code>json.loads()</code> because of trailing commas, markdown fences, or an explanatory sentence before the object. Which approach removes this failure class?<br />
+A. Keep the prompt and add a lenient parser that strips fences, trailing commas, and any text before the first brace.<br />
+B. Keep the prompt and add a retry that re-sends the response with the parser error attached until valid JSON is returned.<br />
+C. Validate each response against the schema with Pydantic and send the invalid 4% to a human review queue for manual entry.<br />
+D. Define an <code>extract_invoice</code> tool whose input schema is the invoice structure and read the extraction from the <code>tool_use</code> block.</p>
+<p class="q-head" id="q47"><span class="chip chip-q">Q47</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The invoice schema marks <code>po_number</code> as required. 18% of invoices carry no purchase order, and for those the model returns plausible but fabricated PO numbers that downstream reconciliation then fails to match. What is the right fix?<br />
+A. Make <code>po_number</code> optional and nullable in the schema so the model can return null when the document has none.<br />
+B. Keep the field required and add a rule to the prompt that the model must write "NONE" when no PO appears.<br />
+C. Keep the field required and have reconciliation discard any PO number it cannot match against the ERP.<br />
+D. Keep the field required and add few-shot examples of invoices with PO numbers so the model learns the format.</p>
+<p class="q-head" id="q48"><span class="chip chip-q">Q48</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">select TWO</span></p>
+<p>Incoming documents mix invoices, receipts, and purchase orders, each with its own extraction tool. With <code>tool_choice: "auto"</code> the model sometimes answers in prose instead of calling a tool, and dates arrive in six different formats that break downstream parsing even when the schema is satisfied. Which TWO changes help?<br />
+A. Force <code>extract_invoice</code> with <code>tool_choice</code> on every document, since invoices are the most common type and the others can be mapped later.<br />
+B. Set <code>tool_choice: "any"</code> so the model must call one of the extraction tools while still choosing the one that fits the document.<br />
+C. Add a <code>date_format</code> string field to each schema so the model reports which format it found, for downstream conversion.<br />
+D. Add explicit format normalization rules to the prompt (dates as YYYY-MM-DD, amounts as decimals) alongside the strict schemas.</p>
+<p class="q-head" id="q49"><span class="chip chip-q">Q49</span><span class="chip chip-ts">TS 4.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A Pydantic validator rejects 6% of extractions because <code>invoice_date</code> arrives as "March 3rd, 2026" rather than ISO 8601. The retry currently re-sends the identical prompt and fails again about half the time. What should the retry request include?<br />
+A. The original document and a stronger instruction that all dates must be ISO 8601, with the previous attempt omitted.<br />
+B. The original document, the failed extraction, and the specific validation error naming the field and the expected format.<br />
+C. The failed extraction and the validation error only, since the document itself has already been processed once.<br />
+D. The original document and a one-line example of a correctly formatted date, without the previous attempt or the error.</p>
+<p class="q-head" id="q50"><span class="chip chip-q">Q50</span><span class="chip chip-ts">TS 4.4</span><span class="chip chip-mode">single answer</span></p>
+<p>For 3% of service contracts, <code>contract_end_date</code> fails validation on all three retries even with error feedback. Investigation shows the end date is defined only in a separate amendment that is never sent to the model. What should the pipeline do?<br />
+A. Raise the retry limit for this field to ten, since the error feedback loop usually converges given enough attempts.<br />
+B. Instruct the model to infer the end date from the contract's stated term when the document gives no explicit date.<br />
+C. Stop retrying this failure class and route the documents to a step that attaches the amendment or to human review.<br />
+D. Mark <code>contract_end_date</code> optional for all contracts so validation passes and downstream systems treat it as unknown.</p>
+<p class="q-head" id="q51"><span class="chip chip-q">Q51</span><span class="chip chip-ts">TS 4.4</span><span class="chip chip-mode">select TWO</span></p>
+<p>Extractions pass JSON schema validation, yet in 6% of invoices the line items do not sum to the extracted total, and some source documents are themselves internally inconsistent. The schema catches neither case. Which TWO changes catch them?<br />
+A. Extract a <code>calculated_total</code> (sum of line items) alongside <code>stated_total</code> and flag records where the two disagree.<br />
+B. Tighten the schema with <code>additionalProperties: false</code> and numeric <code>minimum</code> constraints so malformed totals fail validation.<br />
+C. Run a second extraction with a different model and accept the record only when both models agree on the total.<br />
+D. Add a <code>conflict_detected</code> boolean the model sets when the source document's own figures contradict each other.</p>
+<p class="q-head" id="q52"><span class="chip chip-q">Q52</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>Lab reports often state quantities informally ("roughly half a litre", "a few grams over the limit"). The extractor converts these into precise numbers such as 500 ml, which downstream systems then treat as measured values. Instructions to "only extract stated values" have not changed this. What should you add?<br />
+A. Two to four few-shot examples showing informal quantities extracted as approximations with an <code>is_approximate</code> flag, not invented precision.<br />
+B. A stricter schema that types every quantity as an integer with <code>minimum</code> and <code>maximum</code> bounds taken from the lab's reference ranges.<br />
+C. A second extraction pass that re-reads the document and strips any number that does not appear verbatim in the source text.<br />
+D. A <code>units</code> enum on each quantity so the model must classify every value as metric, imperial, or unspecified before reporting it.</p>
+<p class="q-head" id="q53"><span class="chip chip-q">Q53</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The vendor-statement prompt has accumulated 40 explicit rules ("if the vendor is Acme, the account number is in the footer…"). Each new vendor layout breaks extraction until another rule is added, and the prompt is now 3,000 tokens. Which approach generalizes to vendors you have not seen?<br />
+A. Group the 40 rules by document region (header, footer, table) so the model applies the right subset to each new layout.<br />
+B. Replace the rules with a vendor lookup table loaded by a tool call, so the prompt stays short as vendors are added.<br />
+C. Replace the rules with a single instruction to locate each field by its label wherever it appears in the document.<br />
+D. Replace the rules with two to four few-shot examples that show the reasoning for locating fields across varied layouts.</p>
+<p class="q-head" id="q54"><span class="chip chip-q">Q54</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">single answer</span></p>
+<p>Contracts must be extracted within 30 hours of arrival under a customer SLA. Volume is 8,000 documents a day, and nobody waits on an individual result. You want the Message Batches API's 50% saving. How often should you submit batches?<br />
+A. Once a day at midnight, so each batch is as large as possible and the per-batch overhead is minimized.<br />
+B. Every 4 hours, with each batch containing the documents that arrived since the previous submission.<br />
+C. Every 12 hours, since batches typically complete in well under two hours and the SLA leaves ample margin.<br />
+D. Every 30 hours, matching the SLA window so that each document is submitted exactly once within its deadline.</p>
+<p class="q-head" id="q55"><span class="chip chip-q">Q55</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>A nightly batch of 5,000 documents returned 140 failures, all because the document exceeded the context limit. A new document type arrives next week with a 20,000-document backlog. Which TWO practices should you adopt?<br />
+A. Resubmit the whole 5,000-document batch with a larger <code>max_tokens</code> so the oversized documents complete this time.<br />
+B. Resubmit only the 140 failed documents, identified by their <code>custom_id</code>, after chunking each oversized document.<br />
+C. Refine the extraction prompt on a sample of the new document type before submitting the 20,000-document backlog.<br />
+D. Split the 20,000 backlog into batches of 500 so that any failure affects a small, easily re-run group.</p>
+<p class="q-head" id="q56"><span class="chip chip-q">Q56</span><span class="chip chip-ts">TS 4.6</span><span class="chip chip-mode">single answer</span></p>
+<p>After each extraction, the same session is asked "Review your extraction for errors." The review almost never changes anything, yet human audits find a 4% field-level error rate. What should you change?<br />
+A. Replace the review instruction with a checklist of the ten most common error types so the session has concrete targets.<br />
+B. Enable extended thinking for the review turn so the session reasons for longer before confirming its own extraction.<br />
+C. Run the review in a separate instance that receives the document and the extraction but none of the original reasoning.<br />
+D. Ask the session to extract the document a second time and keep the record only if its two extractions agree.</p>
+<p class="q-head" id="q57"><span class="chip chip-q">Q57</span><span class="chip chip-ts">TS 4.1</span><span class="chip chip-mode">single answer</span></p>
+<p>A second-pass "anomaly flagger" marks extractions for human review. 55% of flags are noise ("amount seems large", "unusual vendor"), and reviewers now ignore all flags, including real ones. Adding "only flag high-confidence problems" changed nothing. What should you change?<br />
+A. Attach a 1–10 rating to each flag and show reviewers only those rated 8 or above, hiding the rest from the review queue.<br />
+B. Cap the flagger at three flags per document so reviewers see only the most serious problems it finds in each document.<br />
+C. Give the flagger the reviewers' recent dismissals as context and ask it to avoid flags that resemble the dismissed ones.<br />
+D. Replace the vague instruction with explicit flag criteria, such as line items that do not sum to the stated total.</p>
+<p class="q-head" id="q58"><span class="chip chip-q">Q58</span><span class="chip chip-ts">TS 5.5</span><span class="chip chip-mode">single answer</span></p>
+<p>Aggregate extraction accuracy is 97%, and leadership wants human review cut from 100% to 10% of documents. A quick look shows handwritten intake forms at 78% accuracy, and the <code>tax_id</code> field at 89% even on typed forms. How should you proceed?<br />
+A. Measure accuracy by document type and field before cutting review anywhere, and keep a stratified sample of high-confidence extractions.<br />
+B. Cut review to 10% for typed forms now, keep 100% for handwritten forms, and revisit the split once the handwritten rate improves.<br />
+C. Cut review to 10% across the board, since 97% exceeds the target, and add a monthly spot check of 50 randomly chosen documents.<br />
+D. Keep review at 100% until handwritten accuracy reaches 97%, then cut to 10% for all document types at once in a single step.</p>
+<p class="q-head" id="q59"><span class="chip chip-q">Q59</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The pipeline defines <code>extract_metadata</code>, <code>enrich_vendor</code>, and <code>enrich_tax_codes</code> tools. The enrichment tools depend on the metadata, yet in 14% of runs the model calls an enrichment tool first with guessed values. How do you guarantee the order?<br />
+A. Set <code>tool_choice: "any"</code> for the opening request so the model must begin with a tool call, relying on descriptions for order.<br />
+B. Force <code>extract_metadata</code> via <code>tool_choice: {"type": "tool", "name": "extract_metadata"}</code> on the first request, then <code>"auto"</code> after.<br />
+C. Add a <code>requires_metadata: true</code> flag to each enrichment tool's schema so the model sees the dependency when choosing a tool.<br />
+D. Merge the three tools into one <code>process_document</code> tool, so enrichment always runs even when metadata extraction finds nothing usable.</p>
+<p class="q-head" id="q60"><span class="chip chip-q">Q60</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">single answer</span></p>
+<p>You are using Claude to build the post-processing library that normalizes extracted amounts, dates, and vendor names. Each round of "please fix the edge cases" changes behaviour somewhere else, and after five rounds the team cannot say which cases work. How should you run the next iteration?<br />
+A. Ask Claude to write a specification document first, review it with the team, and then regenerate the library from the approved spec.<br />
+B. Freeze the current library, ask Claude to annotate every function with its handled edge cases, and fix only the unannotated gaps.<br />
+C. Write a test suite covering expected behaviour, edge cases, and performance, then iterate by sharing the failing tests after each attempt.<br />
+D. Split the library into three modules (amounts, dates, vendors) and iterate on one module per session to limit side effects.</p></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../m6/">Previous: Module 6: The Six Exam Scenarios</a><a class="pager-next" href="../mock-1-key/">Next: Mock Exam 1 — Answer Key</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="mocks";window.__BUILD_HASH="d674958542";</script>
+  
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

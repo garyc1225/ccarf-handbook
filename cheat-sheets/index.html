@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cheat sheets · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="cheat-sheets" data-root="../" data-progress-total="0">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Cheat sheets</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#module-1-agentic-architecture-orchestration" data-label="Module 1: Agentic Architecture &amp; Orchestration">M1</a><a href="#module-2-tool-design-mcp-integration" data-label="Module 2: Tool Design &amp; MCP Integration">M2</a><a href="#module-3-claude-code-configuration-workflows" data-label="Module 3: Claude Code Configuration &amp; Workflows">M3</a><a href="#module-4-prompt-engineering-structured-output" data-label="Module 4: Prompt Engineering &amp; Structured Output">M4</a><a href="#module-5-context-management-reliability" data-label="Module 5: Context Management &amp; Reliability">M5</a><a href="#module-6-one-minute-summaries" data-label="Module 6: one-minute summaries">M6</a><a href="#the-five-judgments-the-exam-keeps-testing" data-label="The five judgments the exam keeps testing">Judgments</a></nav>
+  <main id="content" class="content"><h1 id="cheat-sheets">Cheat sheets</h1>
+<p>Every module's last-ten-minutes review on one page. Each heading links back to its module.</p>
+<h2 id="module-1-agentic-architecture-orchestration"><a href="../m1/#10-cheat-sheet">Module 1: Agentic Architecture &amp; Orchestration</a></h2>
+<ul>
+<li>Loop: send → read <code>stop_reason</code> → <code>tool_use</code>: run tools, append <code>tool_result</code> blocks by <code>tool_use_id</code>, send again → <code>end_turn</code>: return text. Cap is a safety net only (TS 1.1).</li>
+<li>Model-driven = Claude picks the next tool from context; decision tree = code picks in advance (TS 1.1).</li>
+<li>Hub-and-spoke: all subagent traffic through the coordinator for observability, error handling and controlled information flow (TS 1.2).</li>
+<li>Subagents start empty; the Task prompt is the only channel in, the final message the only channel out (TS 1.2, TS 1.3).</li>
+<li>Coordinator: decompose, delegate, aggregate, scale subagents to complexity; narrow decomposition → gaps despite success; refinement loop = gap check → targeted re-delegation → re-synthesis (TS 1.2).</li>
+<li>Spawning: Task tool; <code>allowedTools</code> must include "Task" (current docs: Agent tool, <code>"Agent"</code>). AgentDefinition = description + prompt + tools (+ model) (TS 1.3).</li>
+<li>Pass complete findings as claim + source URL + document + page + date; several Task calls in one response = parallel; prompts state goals and criteria, not procedures (TS 1.3).</li>
+<li>Prompt = probabilistic, non-zero failure rate; hook or gate = deterministic. Money, identity, policy limits need the latter (TS 1.4, TS 1.5).</li>
+<li>PreToolUse = intercept the outgoing call (deny refund &gt; $500 → escalate; block refund without verified customer ID; modify input). PostToolUse = transform the result (normalize timestamps, ISO 8601, status codes) (TS 1.5).</li>
+<li>Multi-concern: split → parallel investigation with shared context → one answer. Handoff = customer ID, root cause, refund amount, recommended action (TS 1.4).</li>
+<li>Prompt chaining for predictable work (per-file passes + cross-file pass); adaptive decomposition for open-ended tasks (map → high-impact → prioritized plan → adapt) (TS 1.6).</li>
+<li><code>--resume &lt;session-name&gt;</code> when prior context is mostly valid, naming the changed files; new session + structured summary when results are stale; <code>fork_session</code> to branch divergent approaches from one baseline (TS 1.7).</li>
+</ul>
+<h2 id="module-2-tool-design-mcp-integration"><a href="../m2/#10-cheat-sheet">Module 2: Tool Design &amp; MCP Integration</a></h2>
+<ul>
+<li><strong>Descriptions first.</strong> Input formats, example queries, edge cases, boundaries ("use X instead for…"); three to four sentences minimum.</li>
+<li><strong>Overlap → rename and narrow</strong> (<code>analyze_content</code> → <code>extract_web_results</code>). <strong>One tool, three jobs → split</strong> (<code>extract_data_points</code>, <code>summarize_content</code>, <code>verify_claim_against_source</code>).</li>
+<li><strong>Prompt words are triggers.</strong> Audit the system prompt for keywords that echo tool names.</li>
+<li><strong>MCP errors:</strong> execution failures go in the result with <code>isError: true</code> so the model sees them; protocol errors are JSON-RPC and never ran.</li>
+<li><strong>Four categories:</strong> transient (retry, bounded), validation (fix input), business (<code>retriable: false</code>, friendly explanation), permission (escalate). Always <code>errorCategory</code> + <code>isRetryable</code> + readable text.</li>
+<li><strong>Local recovery first;</strong> propagate only unresolved errors with partial results and attempts. <strong>Outage ≠ empty result.</strong></li>
+<li><strong>4–5 tools per role, not 18.</strong> Omitted <code>tools</code> means everything. Cross-role <code>verify_fact</code> for the 85% case; coordinator for the rest. <code>load_document</code> over <code>fetch_url</code>.</li>
+<li><strong><code>tool_choice</code>:</strong> <code>auto</code> may answer in text; <code>any</code> must call some tool; <code>{"type":"tool","name":"…"}</code> must call that tool. Force the first step, then <code>auto</code>. Current docs: the newest models reject <code>any</code> and forced selection and recommend <code>auto</code> with strict tool use; the exam tests the classic three.</li>
+<li><strong>Scopes:</strong> <code>.mcp.json</code> = project, committed, team (approval on first load). <code>~/.claude.json</code> = user, private, all projects.</li>
+<li><strong><code>${GITHUB_TOKEN}</code></strong> and <code>${VAR:-default}</code> expand at runtime in <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code>, <code>headers</code>. Never commit a token.</li>
+<li><strong>Discovery:</strong> all servers' tools available simultaneously as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>; <code>mcp__server__*</code> allows a server.</li>
+<li><strong>MCP tools win adoption</strong> with descriptions that explain capabilities and outputs; Grep is the competition. <strong>Resources = content catalogs</strong> (<code>@server:protocol://path</code>); <strong>tools = actions.</strong></li>
+<li><strong>Community server for Jira/GitHub/Postgres; custom only for team-specific workflows.</strong></li>
+<li><strong>Grep = contents. Glob = paths. Read = whole file. Write = create/overwrite. Edit = unique anchor, else Read + Write. Bash = shell.</strong></li>
+<li><strong>Explore incrementally:</strong> Grep entry points → Read → follow imports. Wrappers: list exported names, then Grep each.</li>
+<li><strong>Drift:</strong> Task tool → Agent tool; current Claude Code also has a "local" MCP scope, defers MCP tools through tool search, and may route Grep/Glob through Bash on macOS/Linux.</li>
+</ul>
+<h2 id="module-3-claude-code-configuration-workflows"><a href="../m3/#10-cheat-sheet">Module 3: Claude Code Configuration &amp; Workflows</a></h2>
+<ul>
+<li><strong>Hierarchy:</strong> <code>~/.claude/CLAUDE.md</code> (user, never in the repo) → <code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code> (project, shared) → <code>subdir/CLAUDE.md</code> (on demand). Concatenated, not overridden. Personal project notes: <code>CLAUDE.local.md</code>, added to <code>.gitignore</code>.</li>
+<li><strong><code>@import</code>:</strong> <code>@path/to/file</code>, relative to the importer, four hops max, literal inside backticks. Organizes; does not save context.</li>
+<li><strong><code>.claude/rules/</code>:</strong> no <code>paths:</code> = loads at launch like <code>CLAUDE.md</code>; <code>paths: ["glob"]</code> = loads only when Claude reads, writes, or edits a matching file. Personal: <code>~/.claude/rules/</code>.</li>
+<li><strong>Glob over directory:</strong> scattered file types (<code>**/*.test.tsx</code>, <code>**/*.tf</code>) → rule with <code>paths:</code>. One tree → subdirectory <code>CLAUDE.md</code>.</li>
+<li><strong><code>/memory</code>:</strong> lists and opens memory files across user and project scopes. First step for "inconsistent across sessions." Current docs also point to <code>/context all</code>.</li>
+<li><strong>Commands:</strong> <code>.claude/commands/name.md</code> → <code>/name</code> (team); <code>~/.claude/commands/</code> (personal); subfolder → <code>/folder:name</code>; body gets <code>$ARGUMENTS</code>.</li>
+<li><strong>Skills:</strong> <code>.claude/skills/&lt;name&gt;/SKILL.md</code> (team) or <code>~/.claude/skills/</code> (personal, new name). Current docs: commands merged into skills; command files still work.</li>
+<li><strong>Frontmatter:</strong> <code>context: fork</code> (isolated subagent, returns summary; pair with <code>agent:</code>), <code>allowed-tools</code> (scope tool access; current docs: pre-approves, <code>disallowed-tools</code> removes), <code>argument-hint: [param]</code>, <code>disable-model-invocation: true</code>.</li>
+<li><strong>Skills vs <code>CLAUDE.md</code>:</strong> always-loaded universal standards → <code>CLAUDE.md</code>. On-demand procedure → skill.</li>
+<li><strong>Plan mode:</strong> Shift+Tab, <code>/plan</code> prefix, or <code>claude --permission-mode plan</code>. Reads and proposes; no edits until approval.</li>
+<li><strong>Plan when:</strong> large-scale, multiple valid approaches, architectural, many files (45+). <strong>Execute directly when:</strong> single file, clear stack trace. <strong>Combine:</strong> plan, then execute the plan.</li>
+<li><strong>Explore subagent:</strong> read-focused discovery in its own context; returns a summary. Spawned via the Task tool (now the Agent tool).</li>
+<li><strong>Iterate:</strong> 2–3 input/output examples beat prose. Tests first (behavior, edge cases, performance), then share failures. Interview pattern for unfamiliar domains. Interacting issues → one message; independent → sequential.</li>
+<li><strong>CI:</strong> <code>-p</code>/<code>--print</code> (non-interactive). <code>--output-format json</code> (<code>result</code>, <code>session_id</code>). <code>--json-schema</code> → validated <code>structured_output</code>, print mode only, check the field exists. <code>--allowedTools</code>, <code>--max-turns</code> to keep the run bounded.</li>
+<li><strong>CI context and quality:</strong> <code>CLAUDE.md</code> loads in <code>-p</code> runs (current docs: not with <code>--bare</code>). Put testing standards, valuable-test criteria, fixtures, review criteria there. Separate review instance, never self-review; prior findings → only new or unaddressed; existing test files → no duplicates.</li>
+</ul>
+<h2 id="module-4-prompt-engineering-structured-output"><a href="../m4/#10-cheat-sheet">Module 4: Prompt Engineering &amp; Structured Output</a></h2>
+<ul>
+<li><strong>Explicit criteria beat confidence wording.</strong> Report/skip lists; a code example per severity level; disable a noisy category until fixed (TS 4.1).</li>
+<li><strong>Few-shot: 2–4 targeted examples</strong> with the reasoning for the chosen action. For format, borderline judgment, varied document structures, and acceptable-versus-genuine pairs. A distractor for tool ordering (TS 4.2).</li>
+<li><strong>Structured output = <code>tool_use</code> with an <code>input_schema</code>.</strong> <code>stop_reason</code> is <code>tool_use</code>. Kills syntax errors, not semantic ones (TS 4.3).</li>
+<li><strong><code>tool_choice</code>:</strong> <code>auto</code> may return text; <code>any</code> must call some tool (unknown type); <code>{"type": "tool", "name": "…"}</code> must call that tool (first step before enrichment) (TS 4.3).</li>
+<li><strong>Schema design:</strong> nullable or optional for information that may be absent; <code>enum</code> with <code>"other"</code> plus detail and <code>"unclear"</code>; normalization rules beside the schema (TS 4.3).</li>
+<li><strong>Retry with error feedback:</strong> document + failed output + specific errors. Fixes format and structure; useless for absent information, which you route. <strong>Self-checking fields:</strong> <code>calculated_total</code> with <code>stated_total</code>, <code>conflict_detected</code>; <code>detected_pattern</code> for dismissal analysis (TS 4.4).</li>
+<li><strong>Batches API:</strong> 50% cost, 24-hour window, no latency SLA, <code>custom_id</code> correlates request and response, results in any order, one response per request so no multi-turn client-tool calling (TS 4.5).</li>
+<li><strong>SLA arithmetic:</strong> worst case = interval + 24 h; a 30-hour SLA means submitting every 4 h. Refine on a sample first; resubmit only <code>errored</code> or <code>expired</code> <code>custom_id</code>s, chunked if oversized; SLA-bound failures go synchronous (TS 4.5).</li>
+<li><strong>Independent instance beats self-review</strong>; extended thinking does not substitute. <strong>Per-file + integration passes</strong> fix attention dilution (TS 4.6).</li>
+<li><strong>Calibrated versus raw confidence:</strong> calibrated field-level confidence, validated against labeled data, may route review (TS 4.6); raw self-reported confidence must not gate escalation (Module 5, TS 5.2).</li>
+</ul>
+<h2 id="module-5-context-management-reliability"><a href="../m5/#10-cheat-sheet">Module 5: Context Management &amp; Reliability</a></h2>
+<ul>
+<li>Case facts block: exact IDs, amounts, dates, statuses, promises; rebuilt every turn; outside the summary; one entry per issue (TS 5.1).</li>
+<li>Trim tool results to relevant fields before they enter context (40+ to 5); still send full history every request (TS 5.1).</li>
+<li>Lost in the middle: summary first, headers per source, question last, long data at the top (TS 5.1).</li>
+<li>Upstream agents return structured facts, citations, relevance scores, dates and methods, not prose and reasoning (TS 5.1, 5.6).</li>
+<li>Escalate on explicit human request (immediately), policy gap or exception, no meaningful progress. Never on sentiment or self-reported confidence (TS 5.2).</li>
+<li>Angry but simple: acknowledge, offer the fix, escalate if repeated. Several matches: ask for another identifier (TS 5.2).</li>
+<li>Subagent failure report: failure type, attempted query, partial results, alternatives; local retry first; access failure is not an empty result; never silent success or whole-workflow termination; coverage annotations (TS 5.3).</li>
+<li>Long exploration: scratchpad file; delegate verbose questions to subagents (the guide's Task tool; current Claude Code: Agent tool); phase summaries seed new subagents; state exports plus manifest; <code>/compact</code> when the window fills (TS 5.4).</li>
+<li>Before automating extractions: accuracy by document type and field; field-level confidence calibrated on a labeled set; stratified sampling of high-confidence outputs; route low-confidence and contradictory sources to humans first (TS 5.5).</li>
+<li>One confidence rule: a model's number about itself is evidence only once checked against labels. Calibrated field-level confidence validated on labeled data may route review (TS 5.5; Module 4, TS 4.6); raw self-reported confidence must not gate escalation (TS 5.2) or extraction trust (TS 5.5).</li>
+<li>Provenance: claim-source mappings with excerpts and dates through synthesis; keep both conflicting values with attribution; established versus contested sections; tables for finance, prose for news, lists for technical findings (TS 5.6).</li>
+</ul>
+<h2 id="module-6-one-minute-summaries">Module 6: one-minute summaries</h2>
+<h3 id="scenario-1-customer-support-resolution-agent"><a href="../m6/#scenario-1-customer-support-resolution-agent">Scenario 1: Customer Support Resolution Agent</a></h3>
+<ul>
+<li>Four tools: <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code>, <code>escalate_to_human</code>. Target 80%+ first-contact resolution.</li>
+<li>Order of operations that touches money is enforced in code: a prerequisite gate for verification, a tool-call interception hook for the $500 threshold. Prompts are for everything that can tolerate occasional failure.</li>
+<li>Tool selection problems start with descriptions. Error handling problems start with structured <code>isError</code> metadata and retryable flags.</li>
+<li>Escalate on explicit requests, policy gaps, and lack of progress. Do not escalate on sentiment or self-reported confidence. Ask for identifiers when matches are ambiguous.</li>
+<li>Keep transactional facts in a persistent case facts block; trim 40-field tool outputs to the 5 fields that matter.</li>
+<li>Hand off to humans with customer ID, root cause, refund amount, and recommended action.</li>
+</ul>
+<h3 id="scenario-2-code-generation-with-claude-code"><a href="../m6/#scenario-2-code-generation-with-claude-code">Scenario 2: Code Generation with Claude Code</a></h3>
+<ul>
+<li>Three CLAUDE.md levels: user (<code>~/.claude/CLAUDE.md</code>, personal), project (root or <code>.claude/CLAUDE.md</code>, shared), directory (subdirectory files). Only the project level reaches teammates.</li>
+<li>Modularize with <code>@import</code> and <code>.claude/rules/</code>; scope rules with <code>paths:</code> globs when a convention spans directories. Check what is loaded with <code>/memory</code>.</li>
+<li>Commands: <code>.claude/commands/</code> is project, <code>~/.claude/commands/</code> is personal. Skills add <code>context: fork</code>, <code>allowed-tools</code>, <code>argument-hint</code>.</li>
+<li>Plan mode for large, multi-approach, architectural work; direct execution for small, clear changes; Explore subagent for verbose discovery.</li>
+<li>Refine iteratively with 2 to 3 input/output examples, tests first, the interview pattern, and one message for interacting fixes.</li>
+<li>Sessions: <code>--resume &lt;session-name&gt;</code> when context is still valid, <code>fork_session</code> to branch, a fresh session with a summary when tool results are stale.</li>
+</ul>
+<h3 id="scenario-3-multi-agent-research-system"><a href="../m6/#scenario-3-multi-agent-research-system">Scenario 3: Multi-Agent Research System</a></h3>
+<ul>
+<li>Hub-and-spoke: the coordinator decomposes, delegates, aggregates, handles errors, and runs the refinement loop. Nothing bypasses it.</li>
+<li>Subagents start empty. Pass complete prior findings in their prompts as structured data with source metadata. Spawn them in parallel with several Task calls in one response. <code>allowedTools</code> must include "Task".</li>
+<li>Narrow decomposition is the root cause when a report misses whole sectors while every subagent succeeded.</li>
+<li>Tools: 4 or 5 per agent, differentiated names and descriptions, a scoped <code>verify_fact</code> for high-frequency cross-role needs, constrained tools in place of generic ones.</li>
+<li>Errors: local recovery first, then structured context (failure type, attempted query, partial results, alternatives). Empty results are not failures. Never suppress, never terminate the whole run.</li>
+<li>Provenance: claim-source mappings survive synthesis, conflicts are annotated with attribution, dates travel with data, and reports separate established from contested findings.</li>
+</ul>
+<h3 id="scenario-4-developer-productivity-with-claude"><a href="../m6/#scenario-4-developer-productivity-with-claude">Scenario 4: Developer Productivity with Claude</a></h3>
+<ul>
+<li>Grep for contents, Glob for paths, Read to follow what Grep found, Edit for unique anchors, Read then Write when Edit cannot find a unique match.</li>
+<li>Explore incrementally from entry points. For wrappers, enumerate exports first, then search each.</li>
+<li><code>.mcp.json</code> is the project scope with <code>${VAR}</code> expansion; <code>~/.claude.json</code> is the user scope. All servers' tools are available together. Rich descriptions make the agent prefer capable MCP tools over Grep; MCP resources expose catalogs without exploratory calls.</li>
+<li>Delegate verbose discovery to subagents or the Explore subagent; keep the main agent on coordination.</li>
+<li>Fight context degradation with scratchpad files, phase summaries, and <code>/compact</code>; recover from crashes with manifests.</li>
+<li>Open-ended tasks such as testing a legacy codebase use adaptive decomposition, not a fixed pipeline.</li>
+</ul>
+<h3 id="scenario-5-claude-code-for-continuous-integration"><a href="../m6/#scenario-5-claude-code-for-continuous-integration">Scenario 5: Claude Code for Continuous Integration</a></h3>
+<ul>
+<li><code>-p</code> / <code>--print</code> for non-interactive runs; <code>--output-format json</code> plus <code>--json-schema</code> for structured, machine-parseable findings.</li>
+<li><code>CLAUDE.md</code> is how the CI instance learns testing standards, fixtures, and review criteria.</li>
+<li>Review with an independent instance, never the session that generated the code. For large PRs, per-file passes plus a cross-file integration pass.</li>
+<li>Precision comes from explicit categorical criteria and severity definitions with code examples, not from "be conservative". Disable a noisy category temporarily rather than lose trust in all of them.</li>
+<li>Few-shot examples fix output format and teach acceptable-versus-genuine distinctions. <code>detected_pattern</code> makes dismissals analyzable.</li>
+<li>Re-reviews include prior findings and report only new or unaddressed issues. Test generation gets the existing tests in context.</li>
+<li>Batches for overnight and weekly work at 50% cost; synchronous for anything that blocks a merge.</li>
+</ul>
+<h3 id="scenario-6-structured-data-extraction"><a href="../m6/#scenario-6-structured-data-extraction">Scenario 6: Structured Data Extraction</a></h3>
+<ul>
+<li>Tool use with a JSON schema is the reliable path to structured output. It removes syntax errors, not semantic ones.</li>
+<li><code>tool_choice</code>: "auto" may answer in text, "any" must call some tool, forced selection must call the named tool. Force <code>extract_metadata</code> first when order matters.</li>
+<li>Schema design: nullable fields prevent fabrication, "other" plus detail and "unclear" keep enums honest, normalization rules live in the prompt.</li>
+<li>Validate, then retry with document plus failed output plus specific errors. Retries fix format and structure; absent information needs a human.</li>
+<li><code>calculated_total</code> versus <code>stated_total</code> and <code>conflict_detected</code> turn semantic checks into fields.</li>
+<li>Batches: 50% cheaper, up to 24 hours, no SLA, no multi-turn tool calls, <code>custom_id</code> for correlation and selective resubmission. Refine on a sample first.</li>
+<li>Review workflow: segment accuracy by document type and field, calibrate field-level confidence on labeled data, route low confidence to humans, and keep sampling high-confidence output.</li>
+</ul>
+<h2 id="the-five-judgments-the-exam-keeps-testing"><a href="../m6/#the-five-judgments-the-exam-keeps-testing">The five judgments the exam keeps testing</a></h2>
+<p>Six systems, one exam. The same five trade-offs recur across the scenarios; when a question does not obviously belong to a task statement, it is usually one of these.</p>
+<ol>
+<li><strong>Hooks versus prompt instructions.</strong> When a rule must hold every time and a miss costs money, identity or policy compliance, enforce it in code: a PreToolUse gate or interception hook, a PostToolUse normalizer, a tool schema, <code>--json-schema</code> in CI. Prompts shape judgment where an occasional miss is acceptable. Scenario 1 (verification gate, $500 hook, Question 1), Scenario 2 (<code>paths:</code> rules apply deterministically where prose in CLAUDE.md relies on inference, Question 6), Scenario 5 (<code>--json-schema</code>), Scenario 6 (a nullable field beats "never guess", Q2).</li>
+<li><strong>Richer tool descriptions before few-shot examples or a router.</strong> When the model picks the wrong tool, fix the description first: input formats, example queries, edge cases, boundaries. Few-shot examples come second; a routing layer or classifier bypasses the model and is the distractor. Scenario 1 (Question 2), Scenario 3 (<code>analyze_content</code> versus <code>analyze_document</code>), Scenario 4 (Grep preferred over a more capable MCP tool).</li>
+<li><strong>Explicit criteria over vague confidence.</strong> State the decision boundary and show it with examples; do not route on self-reported confidence, sentiment or "be conservative". A confidence score earns a routing role only after calibration against labeled data. Scenario 1 (Question 3), Scenario 5 (review categories, severity definitions with code examples), Scenario 6 (field-level confidence calibrated on a validation set, stratified sampling).</li>
+<li><strong>Isolate context and trim tool output.</strong> Verbose discovery goes to a subagent or the Explore subagent and comes back as a summary; tool output is trimmed to the fields that matter; facts that must survive live in a case facts block, a scratchpad or a structured handoff; <code>/compact</code> and phase summaries when the window fills. Scenario 1 (40 fields to 5, case facts), Scenario 2 (Explore, <code>context: fork</code>, <code>/compact</code>), Scenario 3 (subagents start empty, findings passed as structured records), Scenario 4 (Explore, scratchpad, manifests), Scenario 5 (per-file passes against attention dilution, Question 12).</li>
+<li><strong>Batch versus realtime by latency tolerance.</strong> The Message Batches API is 50% cheaper, can take up to 24 hours, has no latency SLA, cannot run a tool loop inside a request, and correlates results by <code>custom_id</code>. Use it for anything nobody is waiting on; keep synchronous calls for blocking checks and interactive agents. Scenario 5 (Question 11), Scenario 6 (100 documents overnight, resubmit failed <code>custom_id</code>s).</li>
+</ol></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../mock-2-key/">Previous: Mock Exam 2 — Answer Key</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="cheat";window.__BUILD_HASH="d674958542";</script>
+  
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

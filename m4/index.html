@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Module 4: Prompt Engineering &amp; Structured Output · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="m4" data-root="../" data-progress-total="10">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Module 4: Prompt Engineering &amp; Structured Output</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#1-why-the-exam-tests-this" data-label="Why the exam tests this">1</a><a href="#2-terminology" data-label="Terminology">2</a><a href="#3-core-ideas-and-intuition" data-label="Core ideas and intuition">3</a><a href="#4-how-it-works" data-label="How it works">4</a><a href="#5-decision-rules-and-trade-offs" data-label="Decision rules and trade-offs">5</a><a href="#6-anti-patterns-and-distractors" data-label="Anti-patterns and distractors">6</a><a href="#7-worked-scenario" data-label="Worked scenario">7</a><a href="#8-practice-questions" data-label="Practice questions">8</a><a href="#9-common-mistakes-and-red-flags" data-label="Common mistakes and red flags">9</a><a href="#10-cheat-sheet" data-label="Cheat sheet">10</a><a href="#sources" data-label="Sources">Sources</a><a href="#task-statement-coverage-map" data-label="Task-statement coverage map">Coverage</a></nav>
+  <main id="content" class="content"><h1 id="module-4-prompt-engineering-structured-output">Module 4: Prompt Engineering &amp; Structured Output</h1>
+<blockquote class="breadcrumb">
+<p>Domain 4 · Weight 20% of the exam · Task statements 4.1–4.6 · Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<p>This domain is about making Claude's output dependable enough to act on without a human reading it first. The exam asks one judgment repeatedly: when output quality disappoints, do you fix it with a sharper <em>criterion</em>, a worked <em>example</em>, a <em>schema</em>, a <em>validation loop</em>, a different <em>API mode</em>, or a different <em>review architecture</em>?</p>
+<h2 id="1-why-the-exam-tests-this">1. Why the exam tests this</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s1"> Done</label></p>
+<p>Domain 4 carries 20% of the exam, roughly 12 of 60 items. It is a primary domain for two of the guide's scenarios. Scenario 5 (Claude Code for Continuous Integration) wants "prompts that provide actionable feedback and minimize false positives". Scenario 6 (Structured Data Extraction) "validates the output using JavaScript Object Notation (JSON) schemas" and "must handle edge cases gracefully and integrate with downstream systems".</p>
+<p>The six levers in the question above are the six task statements, in order: criterion (TS 4.1), example (TS 4.2), schema (TS 4.3), validation loop (TS 4.4), API mode (TS 4.5), review architecture (TS 4.6). Review findings (Scenario 5) drive TS 4.1, 4.2 and 4.6; extracted records (Scenario 6) drive TS 4.3, 4.4 and 4.5.</p>
+<h2 id="2-terminology">2. Terminology</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s2"> Done</label></p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+<th>How it appears in questions</th>
+<th>Related terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schema</td>
+<td>A written contract listing the fields an output must have and each field's type.</td>
+<td>"Validated against a JSON schema": the domain's central noun.</td>
+<td>JSON Schema</td>
+</tr>
+<tr>
+<td>JSON Schema</td>
+<td>The standard notation for a JSON object's fields, types, and allowed values.</td>
+<td>What <code>input_schema</code> is written in.</td>
+<td>Pydantic</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>Of the findings reported, the share that are real.</td>
+<td>"71% dismissed" means 29% precision.</td>
+<td>False positive</td>
+</tr>
+<tr>
+<td>False positive (FP)</td>
+<td>A reported finding that is wrong or not actionable.</td>
+<td>Given per category; one noisy category makes developers skip the bot.</td>
+<td>Precision</td>
+</tr>
+<tr>
+<td>Explicit criteria</td>
+<td>A rule naming exactly what to flag and what to skip, with a concrete code example per severity level; a noisy category is disabled while its rule is rewritten.</td>
+<td>The answer when "be conservative" or "only high-confidence findings" has failed; those distractors do not improve precision.</td>
+<td>Few-shot examples</td>
+</tr>
+<tr>
+<td>Few-shot examples</td>
+<td>2–4 worked input/output pairs in the prompt that show the exact output shape and, for borderline cases, the reasoning behind the chosen action, so the model generalizes the judgment to new cases.</td>
+<td>Lever for <em>format</em> and <em>ambiguous-case judgment</em>; a distractor for tool ordering, and for tool selection when descriptions are minimal.</td>
+<td>Explicit criteria</td>
+</tr>
+<tr>
+<td><code>tool_use</code> with an <code>input_schema</code></td>
+<td>A tool whose <code>input_schema</code> (its parameters, written as a JSON Schema) <em>is</em> the output schema; the <code>tool_use</code> block carries the JSON.</td>
+<td>"Most reliable approach for schema-compliant output".</td>
+<td><code>stop_reason</code></td>
+</tr>
+<tr>
+<td><code>stop_reason</code></td>
+<td>Why Claude stopped, on every response. The exam uses <code>tool_use</code> ("run this tool and send me the result") and <code>end_turn</code> ("I am finished").</td>
+<td>"<code>stop_reason</code> is <code>tool_use</code>" marks a structured response.</td>
+<td><code>tool_use</code></td>
+</tr>
+<tr>
+<td><code>tool_choice</code></td>
+<td>Whether Claude may, must, or must-use-a-named tool.</td>
+<td><code>auto</code> causes prose instead of JSON; <code>any</code> for an unknown document type; forced when one extraction must run first.</td>
+<td>Enrichment</td>
+</tr>
+<tr>
+<td>Structured outputs / strict tools</td>
+<td>Current docs: <code>strict: true</code> on a tool, or <code>output_config.format</code> with a JSON schema.</td>
+<td>Named only in the guide's appendix ("strict mode for syntax error elimination").</td>
+<td><code>tool_use</code></td>
+</tr>
+<tr>
+<td>Syntax vs semantic error</td>
+<td>Syntax: non-conforming JSON. Semantic: valid JSON with wrong <em>values</em>.</td>
+<td>"Schemas eliminate syntax errors, not semantic errors".</td>
+<td>Validation-retry loop</td>
+</tr>
+<tr>
+<td>Required, optional, nullable field</td>
+<td>Required fields must appear; optional ones may be omitted; nullable ones may hold <code>null</code>. A required field for absent information forces a hallucination, a plausible value the source never stated.</td>
+<td>Fabricated tax IDs; nullable is the fix.</td>
+<td><code>enum</code></td>
+</tr>
+<tr>
+<td><code>enum</code></td>
+<td>A fixed list of allowed values, plus <code>"other"</code> with a free-text detail field for categories beyond the list and <code>"unclear"</code> for cases the document does not settle.</td>
+<td>Fix when categories exceed the list; prevents forced guessing.</td>
+<td>Nullable field</td>
+</tr>
+<tr>
+<td>Normalization rules</td>
+<td>Prompt rules naming target formats (ISO 8601 dates such as 2025-03-04, currency codes, units).</td>
+<td>Added <em>alongside</em> a strict schema.</td>
+<td>Schema</td>
+</tr>
+<tr>
+<td>Pydantic</td>
+<td>A Python library that checks data against a declared typed model; its <code>ValidationError</code> text is the specific error fed back on retry.</td>
+<td>"When Pydantic or JSON schema validation fails…"</td>
+<td>Validation-retry loop</td>
+</tr>
+<tr>
+<td>Validation-retry loop</td>
+<td>Validate; on failure re-ask with the document, the failed output, and the <em>specific</em> errors. Useless when the value is absent from the source: route to a human or fetch the document.</td>
+<td>Fix for format errors; "same prompt again" is the distractor.</td>
+<td>Pydantic</td>
+</tr>
+<tr>
+<td><code>detected_pattern</code></td>
+<td>Field recording which code construct triggered a finding.</td>
+<td>Enables analysis of dismissed patterns.</td>
+<td>Explicit criteria</td>
+</tr>
+<tr>
+<td><code>conflict_detected</code></td>
+<td>Boolean the model sets when <code>stated_total</code> differs from the <code>calculated_total</code> it computes from the line items.</td>
+<td>Self-correcting flow that routes inconsistent documents to review.</td>
+<td>Syntax vs semantic error</td>
+</tr>
+<tr>
+<td>SLA (service-level agreement)</td>
+<td>The turnaround you have promised, such as results within 30 hours.</td>
+<td>"Guarantee a 30-hour SLA with 24-hour batch processing".</td>
+<td>Message Batches API</td>
+</tr>
+<tr>
+<td>Synchronous API</td>
+<td>The normal Messages API: send one request and wait for its response.</td>
+<td>Right when someone waits or a tool loop must run.</td>
+<td>Agentic loop</td>
+</tr>
+<tr>
+<td>Agentic loop</td>
+<td>Send the conversation history (the full messages array, the model's only memory) to Claude, run any tool it asks for, append the result, repeat until Claude says it is finished.</td>
+<td>Cannot live inside a batch request.</td>
+<td>Synchronous API</td>
+</tr>
+<tr>
+<td>Message Batches API</td>
+<td>Asynchronous bulk endpoint: 50% saving, 24-hour window, no latency SLA. One response per request, so no multi-turn client-tool calling; submit every <em>S</em> hours so that <em>S</em> + 24 fits the SLA.</td>
+<td>Right for overnight jobs; wrong when someone waits.</td>
+<td><code>custom_id</code></td>
+</tr>
+<tr>
+<td><code>custom_id</code></td>
+<td>Your identifier on each batch request, echoed on its result.</td>
+<td>Results arrive in any order; failures resubmitted by <code>custom_id</code>.</td>
+<td>Chunking</td>
+</tr>
+<tr>
+<td>Chunking</td>
+<td>Splitting an oversized document into parts that fit the context window.</td>
+<td>The fix for <code>errored</code> results that exceeded the context length.</td>
+<td><code>custom_id</code></td>
+</tr>
+<tr>
+<td>Enrichment</td>
+<td>Later steps that add data to an extracted record, such as a vendor lookup.</td>
+<td>The reason to force one extraction tool first.</td>
+<td><code>tool_choice</code></td>
+</tr>
+<tr>
+<td>Independent review instance</td>
+<td>A second session that reviews an artifact with only the artifact and the criteria, and nothing from the session that produced it.</td>
+<td>The fix when "review your own code" approved buggy output, because a generator keeps its reasoning in context and rarely questions it; beats stronger wording or extended thinking.</td>
+<td>Subagent</td>
+</tr>
+<tr>
+<td>Subagent</td>
+<td>A separate agent instance with its own system prompt, tools and context, spawned for one subtask.</td>
+<td>How an independent review instance runs in Claude Code.</td>
+<td>Independent review instance</td>
+</tr>
+<tr>
+<td>Extended thinking</td>
+<td>Letting the model reason longer before it answers.</td>
+<td>A self-review distractor: more effort from the same context.</td>
+<td>Independent review instance</td>
+</tr>
+<tr>
+<td>Multi-pass review</td>
+<td>Per-file passes, then a cross-file integration pass; the cure for attention dilution, where quality drops when one pass covers too much.</td>
+<td>Fix for inconsistent review of a 14-file PR.</td>
+<td>Prompt chaining</td>
+</tr>
+<tr>
+<td>Field-level confidence (calibration)</td>
+<td>A confidence value the model attaches to each extracted field or finding; usable for routing only after calibration against labelled data.</td>
+<td>Routes review attention; never the sole escalation gate (Domain 5).</td>
+<td>Explicit criteria</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-core-ideas-and-intuition">3. Core ideas and intuition</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s3"> Done</label></p>
+<h3 id="ts-41-design-prompts-with-explicit-criteria-to-improve-precision-and-reduce-false-positives">TS 4.1 — Design prompts with explicit criteria to improve precision and reduce false positives</h3>
+<p>A review prompt is a specification. "Check that comments are accurate" leaves the model to decide what accurate means, so it flags stale wording and tone. "Flag a comment only when the behaviour it claims contradicts what the code actually does" names the one condition that counts and, by omission, everything that does not. The exam calls this <em>explicit criteria over vague instructions</em> (TS 4.1).</p>
+<p>The tempting shortcut is a confidence filter: "be conservative", "only report high-confidence findings". The guide is blunt that this fails to improve precision. The model has no shared definition of "conservative", and its self-assessed confidence is poorly calibrated. A categorical criterion changes <em>what counts</em>. Official guidance agrees: the test of a prompt is whether a colleague with minimal context could follow it.</p>
+<p>The business reason is <strong>developer trust</strong>. If the "comment accuracy" category is 70% noise, developers do not learn to skip that category; they learn to skip the bot. High false-positive categories undermine confidence in the accurate ones. Three skills follow:</p>
+<ul>
+<li><strong>Report/skip lists.</strong> Name what to report (bugs, security defects, data-loss paths) and what to skip (minor style, local conventions), instead of confidence-based filtering.</li>
+<li><strong>Temporarily disable high-FP categories.</strong> Turn the noisy category off, rewrite its criteria, measure precision on a sample, re-enable.</li>
+<li><strong>Severity with concrete examples.</strong> "Assign severity by impact" yields the same null dereference (an unchecked-empty-value bug) labelled critical in one file and low in another. Give each level a definition <em>and</em> a code snippet.</li>
+</ul>
+<p>So what: the option that <em>names categories and criteria</em> beats the option that <em>adjusts confidence, tone, or model size</em>.</p>
+<h3 id="ts-42-apply-few-shot-prompting-to-improve-output-consistency-and-quality">TS 4.2 — Apply few-shot prompting to improve output consistency and quality</h3>
+<p>Few-shot prompting places a few worked examples in the prompt: input, desired output, often the reasoning. The guide calls it the most effective technique for consistently formatted, actionable output when detailed instructions alone are inconsistent (TS 4.2). The exam's number is 2–4 <em>targeted</em> examples; current docs suggest 3–5 for general use.</p>
+<p>Four jobs, each an exam cue:</p>
+<ol>
+<li><strong>Format demonstration.</strong> When findings arrive sometimes as prose and sometimes as bullets, show the exact shape: location, issue, severity, suggested fix. The model copies structure more reliably than it follows a description of it.</li>
+<li><strong>Ambiguous-case handling.</strong> Where the right action is debatable (which tool for an ambiguous request, whether a branch-level gap counts as missing coverage), show the borderline input and the reasoning for the chosen action. The reasoning is what transfers.</li>
+<li><strong>Generalization.</strong> Good examples teach a judgment the model applies to novel patterns. That is why 2–4 diverse examples beat 20: a long list invites matching only the listed cases, costs tokens, and still misses the next variant.</li>
+<li><strong>Reducing hallucination in extraction.</strong> Required fields come back empty or invented when the value appears in an unexpected form. Typical forms: an informal measurement ("about forty-two participants"); a table rather than the abstract; an inline citation rather than a bibliography; a method detail embedded in prose. One example per <em>document structure</em> shows where values hide and that absence is legitimate.</li>
+</ol>
+<p>For false positives in code review, the best example is a <em>pair</em>. Put an acceptable pattern (a test-only global with an explanatory comment) beside a genuine issue (the same global in production code), with one sentence on why only the latter is flagged.</p>
+<p>Know when few-shot is the distractor. The guide's samples use it as a wrong answer for tool <em>ordering</em> (fix: a programmatic prerequisite, Domain 1) and, when descriptions are minimal, as a first step for tool <em>selection</em> (fix: richer descriptions, Domain 2).</p>
+<p>So what: few-shot fixes judgment and format; it never fixes enforcement or discoverability.</p>
+<h3 id="ts-43-enforce-structured-output-using-tool-use-and-json-schemas">TS 4.3 — Enforce structured output using tool use and JSON schemas</h3>
+<p>When a downstream system must parse Claude's output, do not ask for JSON in prose. Define a tool whose <code>input_schema</code> is your output schema, ask Claude to "call" it, and read the <code>tool_use</code> block, which arrives with <code>stop_reason: "tool_use"</code> (TS 4.3). The guide names this the most reliable approach to schema-compliant output because it eliminates JSON <em>syntax</em> errors. Current docs call the hardened form <em>structured outputs</em>: <code>strict: true</code> on a tool, or <code>output_config.format</code> with a JSON schema, where the API itself blocks output that does not fit. Without <code>strict: true</code>, the docs say inputs can still carry wrong types or omit required fields, so keep the validator.</p>
+<p>A schema cannot make the <em>values</em> right: line items that do not sum to the total, a date in the wrong field, a tax ID the document never showed. These semantic errors are the subject of TS 4.4.</p>
+<p><code>tool_choice</code> decides whether a tool is called at all:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"auto"</code></td>
+<td>May call a tool or answer in text. Default when tools are supplied.</td>
+<td>A text answer is acceptable; wrong for extraction.</td>
+</tr>
+<tr>
+<td><code>"any"</code></td>
+<td>Must call a tool, but chooses which.</td>
+<td>Several schemas, unknown document type; the model classifies by choosing.</td>
+</tr>
+<tr>
+<td><code>{"type": "tool", "name": "extract_metadata"}</code></td>
+<td>Must call that specific tool.</td>
+<td>One extraction must precede enrichment in follow-up turns.</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>any</code> or a forced tool the response <em>starts</em> with the tool call, with no preamble. Drift note: current docs say the newest models reject <code>any</code> and forced selection and recommend <code>auto</code> plus strict tools or structured outputs; the exam tests the three-value model above. Current docs also list a fourth value, <code>none</code>, which forbids any tool call and is the default when no tools are supplied; it is not in the guide.</p>
+<p>Schema design decides extraction accuracy:</p>
+<ul>
+<li><strong>Required versus optional.</strong> A required field for information the source may lack is an order to fabricate. Make it optional, or required but nullable, with "return null if the document does not state this".</li>
+<li><strong>Enum with <code>"other"</code> plus detail, and <code>"unclear"</code>.</strong> <code>"other"</code> with a free-text detail field handles categories beyond your list; <code>"unclear"</code> beats a forced guess and gives you something to route on.</li>
+<li><strong>Normalization rules in the prompt.</strong> A schema says <code>invoice_date</code> is a string, not that it is "2025-03-04" rather than "03/04/2025". Put format rules (ISO 8601 dates, currency codes, units) beside the schema.</li>
+</ul>
+<p>A compact extraction tool applying every rule:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;extract_invoice&quot;,
+  &quot;description&quot;: &quot;Extract one invoice. Return null for any field the document does not state; never infer.&quot;,
+  &quot;input_schema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;tax_id&quot;: {&quot;type&quot;: [&quot;string&quot;, &quot;null&quot;], &quot;description&quot;: &quot;Null if absent from the document.&quot;},
+      &quot;invoice_date&quot;: {&quot;type&quot;: [&quot;string&quot;, &quot;null&quot;], &quot;description&quot;: &quot;ISO 8601, YYYY-MM-DD; null if absent.&quot;},
+      &quot;payment_terms&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;net_30&quot;, &quot;net_60&quot;, &quot;due_on_receipt&quot;, &quot;unclear&quot;, &quot;other&quot;]},
+      &quot;payment_terms_detail&quot;: {&quot;type&quot;: [&quot;string&quot;, &quot;null&quot;], &quot;description&quot;: &quot;Literal terms text when payment_terms is other.&quot;},
+      &quot;line_items&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;description&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;amount&quot;: {&quot;type&quot;: &quot;number&quot;}}, &quot;required&quot;: [&quot;description&quot;, &quot;amount&quot;]}},
+      &quot;stated_total&quot;: {&quot;type&quot;: [&quot;number&quot;, &quot;null&quot;]},
+      &quot;calculated_total&quot;: {&quot;type&quot;: &quot;number&quot;, &quot;description&quot;: &quot;Sum of line_items.amount.&quot;},
+      &quot;conflict_detected&quot;: {&quot;type&quot;: &quot;boolean&quot;, &quot;description&quot;: &quot;True if stated_total differs from calculated_total.&quot;}
+    },
+    &quot;required&quot;: [&quot;tax_id&quot;, &quot;invoice_date&quot;, &quot;payment_terms&quot;, &quot;line_items&quot;, &quot;calculated_total&quot;, &quot;conflict_detected&quot;]
+  }
+}
+</code></pre>
+<p>So what: the exam rewards the design that makes <em>honest</em> output schema-valid. If the only schema-valid answer is a fabricated one, the schema is wrong.</p>
+<h3 id="ts-44-implement-validation-retry-and-feedback-loops-for-extraction-quality">TS 4.4 — Implement validation, retry, and feedback loops for extraction quality</h3>
+<p>Schema compliance starts validation; it does not end it. After the <code>tool_use</code> block arrives, check the shape with a schema validator, then check the meaning with your own business rules: do the line items add up? Pydantic, the Python library for this, declares the fields as a typed model with validators for business rules; its <code>ValidationError</code> text becomes the retry feedback. On failure, the exam's pattern is <strong>retry-with-error-feedback</strong> (TS 4.4): a follow-up request containing the original document, the failed extraction, and the <em>specific</em> errors, such as "invoice_date must match YYYY-MM-DD; received 03/04/2025".</p>
+<p>Know the limits. Retries fix <em>format and structural</em> errors: wrong date notation, a value in the wrong field, a missing array wrapper. Retries cannot fix <em>absent information</em>: a purchase order that says "terms per master agreement MSA-2291" when that agreement was never provided. What retries produce there is fabrication. Tell the two apart from the error pattern, then route absent-information cases to a human or an upstream fetch of the missing document.</p>
+<p>Two design moves turn validation into a feedback loop. <strong>Self-correcting fields:</strong> ask for <code>calculated_total</code> beside <code>stated_total</code> and a <code>conflict_detected</code> boolean, so the model declares disagreement instead of silently choosing a number. <strong><code>detected_pattern</code> on findings:</strong> record which construct triggered each review finding (for example <code>nullable_return_unchecked</code>). Grouping dismissals by pattern shows which patterns are noise, which tells you what to disable and which criterion to rewrite under TS 4.1.</p>
+<p>So what: classify the error first, then choose retry, route, or redesign.</p>
+<h3 id="ts-45-design-efficient-batch-processing-strategies">TS 4.5 — Design efficient batch processing strategies</h3>
+<p>The Message Batches API accepts many normal Messages requests at once and processes them asynchronously (TS 4.5). Hold these exactly: <strong>50% saving</strong>, results when every request finishes <strong>or at 24 hours</strong>, and <strong>no guaranteed latency SLA</strong>. Most batches finish within an hour, but nothing promises it, so design for the window. At 24 hours the API marks any unfinished request <code>expired</code>. You poll one field, <code>processing_status</code>, until it moves from <code>in_progress</code> to <code>ended</code>.</p>
+<p>Each request carries a <strong><code>custom_id</code></strong> you choose, echoed on its result. Results return in any order, so <code>custom_id</code> is how you match request to response and pick what to resubmit.</p>
+<p>One structural limit: a batch request produces exactly one response. You may include tool definitions and the model may answer with a <code>tool_use</code> block, but the batch cannot execute your client tool and continue. Server tools that Anthropic runs, such as web search, do execute inside a batched request. The guide calls this <strong>no multi-turn tool calling within a single request</strong>. A client-tool loop needs the normal request-and-wait API; batches are for one-question, one-answer jobs.</p>
+<p>Batch fits work nobody is waiting on: overnight technical-debt reports, weekly audits, nightly test generation, bulk extraction. It is wrong for anything a person waits on, such as a pre-merge check, however quickly it "usually" finishes.</p>
+<p>The exam makes you do the SLA arithmetic. Submitting accumulated documents every <em>S</em> hours gives a worst case of <em>S</em> + 24 hours. For a 30-hour SLA, <em>S</em> can be at most 6; the guide's 4-hour window leaves a 2-hour margin. When the SLA leaves no room for a second 24-hour window, a failed request cannot be re-batched in time, so failures that matter go to the synchronous API.</p>
+<p>Two operational skills. <strong>Resubmit only <code>errored</code> or <code>expired</code> <code>custom_id</code>s</strong> with the fix the error demands, usually chunking an oversized document. <strong>Refine on a sample first</strong>: run 50 documents synchronously before submitting 5,000, because a batch iteration costs a day and a sample iteration costs minutes.</p>
+<p>So what: batch when nobody waits and no client tool must run mid-request; otherwise pay full price.</p>
+<h3 id="ts-46-design-multi-instance-and-multi-pass-review-architectures">TS 4.6 — Design multi-instance and multi-pass review architectures</h3>
+<p>Two architecture facts about review, both about <em>context</em>, not capability.</p>
+<p><strong>Self-review is weak because the reviewer inherits the author's reasoning.</strong> When the session that generated code reviews it, the generation reasoning is still in context, so the model confirms its assumptions rather than questioning them. Stronger wording or extended thinking only reasons harder from the same start. The fix is an <strong>independent review instance</strong> (TS 4.6): a second session given the code, the specification, and the criteria, and nothing from the generator's transcript. In Claude Code this is a fresh session or a subagent, which "starts with a fresh, isolated context window"; Module 1 §2 defines this as session context isolation. Current docs add one exception: a <em>forked</em> subagent inherits the parent conversation, so a fork is not an independent reviewer.</p>
+<p><strong>Single-pass review of many files dilutes attention.</strong> A 14-file pull request reviewed at once gets detailed feedback on some files and superficial comments on others, misses obvious bugs, and contradicts itself across files. The fix is <strong>multi-pass review</strong>: per-file passes for local issues, then a separate integration pass for cross-file data flow. This is prompt chaining, sequential passes with focused scope (Domain 1, TS 1.6). A larger context window adds capacity, not attention. Keeping only findings that appear in two of three runs throws away the real bugs the model catches only sometimes.</p>
+<p><strong>Confidence self-report, used correctly.</strong> In a verification pass, have the model attach a confidence value to each finding, the same <strong>field-level confidence</strong> that extraction attaches to each field. Asking for the number does not make it calibrated, which is why Domain 5 rejects self-reported confidence as an escalation <em>gate</em>. Once checked against findings a human has already judged, the scores route: post the high ones automatically and send the low ones to a person. Module 5 (TS 5.5) covers the calibration.</p>
+<p>So what: the fix for a weak reviewer is a different starting context, not more effort.</p>
+<h3 id="how-this-connects-to-the-other-domains">How this connects to the other domains</h3>
+<p><strong>Prompt levers fix judgment and format; code and configuration levers fix enforcement and discoverability.</strong> Domain 1 owns the agentic loop and prompt chaining (TS 1.6 is the per-file-then-integration chain) and explains why batches cannot host a loop. Domain 2 introduces <code>tool_choice</code> in TS 2.3 and owns tool descriptions, the fix few-shot cannot provide. Domain 3 runs CI with <code>-p</code> and <code>--json-schema</code>; this domain makes that output worth posting. Domain 5 takes over at calibration and conflict annotation.</p>
+<h2 id="4-how-it-works">4. How it works</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s4"> Done</label></p>
+<p><strong>Structured extraction is a loop: schema-shaped output, then your validator decides between retry and human review</strong></p>
+<p><em>How to read this:</em> top to bottom is one document's journey. Slate = the model, sand = your code, sage = downstream systems, paper = artifacts, accent = the decision that matters and where it sends the hard cases.</p>
+<pre class="mermaid" data-diagram="1">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+D[&quot;① Document + normalization rules&quot;]:::paper --> M[&quot;② Claude with extract tool&quot;]:::slate
+M -->|&quot;tool_use input&quot;| S[&quot;③ Schema-valid JSON, syntax OK&quot;]:::paper
+S --> V{&quot;④ Meaning OK?&quot;}:::sand
+V -->|pass| OK[&quot;⑤ Downstream system&quot;]:::sage
+V -->|fail| R{&quot;⑥ Fixable by retry?&quot;}:::accent
+R -->|&quot;format or structure&quot;| F[&quot;⑦ Retry with error feedback&quot;]:::sand
+F --> M
+R -->|&quot;information absent&quot;| H[&quot;⑧ Human review queue&quot;]:::accent</pre>
+
+<ol>
+<li>① The document plus normalization rules the schema cannot express (TS 4.3).</li>
+<li>② Claude gets the extraction tool under <code>tool_choice</code> <code>any</code> or a named tool; prose is impossible (see the §3 drift note).</li>
+<li>③ The <code>tool_use</code> input is syntactically valid; syntax errors end here.</li>
+<li>④ Your validator checks meaning: totals reconcile, nullable fields are null, not invented (TS 4.4).</li>
+<li>⑤ Clean records load with no human in the loop.</li>
+<li>⑥ Classify the failure: format and structure are retryable; absence is not.</li>
+<li>⑦ Re-enters ② with the validator's error text appended.</li>
+<li>⑧ Absent or contradictory information goes to a human or an upstream fetch.</li>
+</ol>
+<p><strong><code>tool_choice</code> answers two questions: must a tool be called, and do you already know which one</strong></p>
+<p><em>How to read this:</em> follow the two decisions downward. Sand = design decisions your code makes, paper = the setting you choose, slate = the model's possible responses, accent = the outcome that breaks an extraction parser. <code>none</code> is omitted; see the §3 drift note.</p>
+<pre class="mermaid" data-diagram="2">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+Q{&quot;① Must a tool be called?&quot;}:::sand
+Q -->|no| A[&quot;② tool_choice auto&quot;]:::paper
+A --> AT[&quot;③ Text or tool_use&quot;]:::accent
+Q -->|yes| S{&quot;④ Do you know which tool?&quot;}:::sand
+S -->|&quot;model decides&quot;| ANY[&quot;⑤ tool_choice any&quot;]:::paper
+ANY --> AO[&quot;⑥ Some tool_use, always&quot;]:::slate
+S -->|&quot;you decide&quot;| T[&quot;⑦ Forced: named tool&quot;]:::paper
+T --> TO[&quot;⑧ Named tool_use, always&quot;]:::slate
+TO --> N[&quot;⑨ Enrichment in follow-up turns&quot;]:::sand</pre>
+
+<ol>
+<li>① If a text answer is acceptable, force nothing.</li>
+<li>② <code>auto</code> is the default whenever tools are supplied (TS 4.3).</li>
+<li>③ Under <code>auto</code> the model may answer in prose, which breaks a JSON parser.</li>
+<li>④ If a tool must be called, decide who chooses it.</li>
+<li>⑤ <code>any</code> when several schemas exist and the document type is unknown.</li>
+<li>⑥ The response is guaranteed to start with a <code>tool_use</code> block.</li>
+<li>⑦ Forced selection, <code>{"type": "tool", "name": "extract_metadata"}</code>, names one tool.</li>
+<li>⑧ That tool is called first; your code runs it.</li>
+<li>⑨ Enrichment follows in later turns under <code>auto</code> or <code>any</code>.</li>
+</ol>
+<p><strong>Batch versus real time is decided by who waits, and the worst case is the submission interval plus 24 hours</strong></p>
+<p><em>How to read this:</em> top to bottom is the decision, then what you do with the results. Slate = decision points, sage = the API, sand = your retry code, paper = artifacts, accent = failure handling.</p>
+<pre class="mermaid" data-diagram="3">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+W{&quot;① Does a caller wait?&quot;}:::slate
+W -->|&quot;yes, blocking&quot;| RT[&quot;② Synchronous Messages API&quot;]:::sage
+W -->|&quot;no, latency-tolerant&quot;| TC{&quot;③ Tool loop mid-request?&quot;}:::slate
+TC -->|yes| RT
+TC -->|no| B[&quot;④ Batches API, 50% cost&quot;]:::sage
+B --> RES[&quot;⑤ Results keyed by custom_id&quot;]:::paper
+RES --> FAIL{&quot;⑥ errored or expired?&quot;}:::accent
+FAIL -->|yes| RESUB[&quot;⑦ Resubmit failures, with fix&quot;]:::sand
+FAIL -->|no| DONE[&quot;⑧ Downstream&quot;]:::sage</pre>
+
+<ol>
+<li>① A pre-merge check has a developer waiting; an overnight report does not (TS 4.5).</li>
+<li>② Blocking work uses the synchronous API; there is no batch SLA.</li>
+<li>③ A workflow that must execute a client tool mid-request also stays synchronous.</li>
+<li>④ Latency-tolerant single-shot work goes to the Batches API at 50% cost; schedule submissions so that interval + 24 h fits the SLA.</li>
+<li>⑤ Results arrive in any order; match them by <code>custom_id</code>.</li>
+<li>⑥ <code>errored</code> and <code>expired</code> results need action.</li>
+<li>⑦ Resubmit only those <code>custom_id</code>s with the fix the error demands, such as chunking.</li>
+<li>⑧ Successful results flow downstream.</li>
+</ol>
+<p><strong>Review quality comes from where the reviewer's context starts, not from how hard it is told to think</strong></p>
+<p><em>How to read this:</em> left to right is the review pipeline. Slate = model instances and passes, paper = artifacts, sand = routing code and humans, sage = the destination, accent = the weak path, overriding slate; the dashed arrow marks that path.</p>
+<pre class="mermaid" data-diagram="4">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+PR[&quot;① 14-file PR&quot;]:::paper --> SELF[&quot;② Same-session self-review&quot;]:::accent
+SELF -.->|&quot;inherits own reasoning&quot;| MISS[&quot;③ Misses subtle bugs&quot;]:::accent
+PR --> IND[&quot;④ Independent instance&quot;]:::slate
+IND --> PF[&quot;⑤ Per-file passes&quot;]:::slate
+IND --> IP[&quot;⑥ Integration pass&quot;]:::slate
+PF --> FIND[&quot;⑦ Tagged findings&quot;]:::paper
+IP --> FIND
+FIND --> RT{&quot;⑧ Route by confidence&quot;}:::sand
+RT -->|high| POST[&quot;⑨ Post inline comment&quot;]:::sage
+RT -->|low| HUM[&quot;⑩ Human triage&quot;]:::sand</pre>
+
+<ol>
+<li>① A Claude-generated 14-file pull request (TS 4.6).</li>
+<li>② Self-review by the generating session is the weak path.</li>
+<li>③ It confirms its own reasoning instead of questioning it.</li>
+<li>④ An independent instance receives only the code, the spec, and the criteria.</li>
+<li>⑤ Per-file passes give every file the same depth.</li>
+<li>⑥ A separate integration pass follows cross-file data flow.</li>
+<li>⑦ Each finding carries severity, a <code>detected_pattern</code>, and a confidence.</li>
+<li>⑧ Confidence routes attention once calibrated against a labelled set.</li>
+<li>⑨ High-confidence findings post automatically as inline comments.</li>
+<li>⑩ Low-confidence findings go to a human.</li>
+</ol>
+<h2 id="5-decision-rules-and-trade-offs">5. Decision rules and trade-offs</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s5"> Done</label></p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>If…</th>
+<th>Choose…</th>
+<th>Because…</th>
+<th>Not… because…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A review category has a high FP rate and developers tune out</td>
+<td>Disable it, rewrite its criterion as an explicit rule with examples, measure, re-enable (TS 4.1)</td>
+<td>Trust returns now; the fix is measured</td>
+<td>"Be conservative", because the criterion is wrong, not the threshold</td>
+</tr>
+<tr>
+<td>Severity labels are inconsistent</td>
+<td>Criteria plus a code example per level (TS 4.1)</td>
+<td>Matching examples is consistent; "impact" is not</td>
+<td>A finer numeric scale, because granularity without criteria is noise</td>
+</tr>
+<tr>
+<td>Output shape varies or borderline cases are mishandled</td>
+<td>2–4 few-shot examples of the exact shape, with reasoning for ambiguous cases (TS 4.2)</td>
+<td>The most reliable format lever; reasoning generalises</td>
+<td>More prose or 20 examples, because prose already failed and lists teach matching</td>
+</tr>
+<tr>
+<td>Required fields return empty from varied layouts</td>
+<td>Examples of extraction from each document structure (TS 4.2)</td>
+<td>Shows where values hide and that absence is legitimate</td>
+<td>A stronger "search the whole document" instruction, because the failure is recognition, not effort</td>
+</tr>
+<tr>
+<td>A downstream system must parse the output</td>
+<td><code>tool_use</code> with an <code>input_schema</code> (TS 4.3)</td>
+<td>Eliminates syntax errors</td>
+<td>"Always respond in JSON", because prose leaks</td>
+</tr>
+<tr>
+<td>Several schemas, unknown type; or one extraction must run first</td>
+<td><code>tool_choice: "any"</code>; or force the named tool, then continue in follow-up turns (TS 4.3)</td>
+<td><code>any</code> guarantees a call and lets the model classify; forcing fixes ordering</td>
+<td>The reverse, because each picks the wrong tool</td>
+</tr>
+<tr>
+<td>The source may lack a value, or categories are open-ended</td>
+<td>Nullable or optional fields with "return null when absent"; <code>enum</code> with <code>"other"</code> plus detail and <code>"unclear"</code> (TS 4.3)</td>
+<td>Honest output becomes schema-valid</td>
+<td>A regex or longer enum, because fabrications match patterns and categories keep arriving</td>
+</tr>
+<tr>
+<td>Validation fails on format or structure; or because information is absent</td>
+<td>Retry with the document, the failed extraction, and the specific errors; or route to a human or fetch the missing document (TS 4.4)</td>
+<td>The model can correct what it sees but cannot invent what is absent</td>
+<td>Identical retries, because nothing changed and retries encourage fabrication</td>
+</tr>
+<tr>
+<td>Values must reconcile</td>
+<td><code>calculated_total</code>, <code>stated_total</code>, <code>conflict_detected</code> (TS 4.4)</td>
+<td>A semantic signal for the validator</td>
+<td>Trusting schema compliance, because schemas do not check arithmetic</td>
+</tr>
+<tr>
+<td>Nobody waits on the result; or someone blocks on it</td>
+<td>Batches API at 50% cost; or the synchronous API (TS 4.5)</td>
+<td>Batch trades latency for price and has no SLA</td>
+<td>The reverse, because synchronous pays double for unused speed and "usually fast" is not a guarantee</td>
+</tr>
+<tr>
+<td>An SLA of <em>T</em> hours applies to batched work</td>
+<td>Submit every <em>S</em> hours with <em>S</em> + 24 at most <em>T</em>, with margin; failures go synchronous if a second window will not fit (TS 4.5)</td>
+<td>Worst case is interval plus window</td>
+<td>One daily batch, because 48 hours rarely fits</td>
+</tr>
+<tr>
+<td>A batch has <code>errored</code> or <code>expired</code> results, or a large batch is about to start</td>
+<td>Resubmit only those <code>custom_id</code>s with fixes such as chunking; refine on a sample first (TS 4.5)</td>
+<td>Pays once for successes; sample iterations cost minutes, batch iterations a day</td>
+<td>Resubmitting everything unchanged, because it repeats cost and failure</td>
+</tr>
+<tr>
+<td>Generated code must be reviewed</td>
+<td>A second independent instance with code and criteria only (TS 4.6)</td>
+<td>No inherited reasoning to confirm</td>
+<td>Stronger self-review or extended thinking, because the limit is context, not effort</td>
+</tr>
+<tr>
+<td>A large multi-file PR gets inconsistent review</td>
+<td>Per-file passes plus an integration pass (TS 4.6)</td>
+<td>Consistent depth and explicit cross-file analysis</td>
+<td>A larger context window, because attention dilution is not capacity</td>
+</tr>
+<tr>
+<td>Reviewer capacity is limited</td>
+<td>Field-level confidence from a verification pass, calibrated, to route attention (TS 4.6)</td>
+<td>Spends human time where the model is least sure</td>
+<td>Confidence as the sole escalation gate, because uncalibrated self-reports are unreliable (Domain 5)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-anti-patterns-and-distractors">6. Anti-patterns and distractors</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s6"> Done</label></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Distractor you will see</th>
+<th>Why it is wrong</th>
+<th>What the right answer does instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Add 'be conservative' or 'only high-confidence findings'"</td>
+<td>No precision gain; the criterion is wrong, not the threshold (TS 4.1)</td>
+<td>Report/skip lists and severity criteria with code examples</td>
+</tr>
+<tr>
+<td>"Switch to a larger model or bigger context window" or "keep only findings seen in two of three runs"</td>
+<td>Attention dilution and vague criteria are not capacity problems; consensus voting suppresses intermittent real bugs (TS 4.6)</td>
+<td>Per-file plus integration passes; explicit criteria; <code>detected_pattern</code> analysis</td>
+</tr>
+<tr>
+<td>"Add 15–20 few-shot examples covering every case"</td>
+<td>Teaches matching rather than generalisation; inflates tokens (TS 4.2)</td>
+<td>2–4 targeted examples with reasoning</td>
+</tr>
+<tr>
+<td>"Use few-shot to enforce tool ordering", or to fix tool selection when descriptions are minimal, as a first step</td>
+<td>Ordering needs programmatic gates (Domain 1); selection needs richer descriptions first (Domain 2); few-shot handles residual ambiguity</td>
+<td>Reserve few-shot for judgment and format</td>
+</tr>
+<tr>
+<td>"Tell the model to always respond in valid JSON"</td>
+<td>Probabilistic; prose and fences leak (TS 4.3)</td>
+<td><code>tool_use</code> with an <code>input_schema</code></td>
+</tr>
+<tr>
+<td>"Make every field required so nothing is missing"</td>
+<td>Required for absent information is an instruction to fabricate (TS 4.3)</td>
+<td>Nullable or optional with "return null when absent"</td>
+</tr>
+<tr>
+<td>"Leave <code>tool_choice</code> on <code>auto</code>" or "force one tool when the type is unknown"</td>
+<td><code>auto</code> permits text; forcing applies one schema to every type</td>
+<td><code>any</code>, with forced selection only when a step must run first</td>
+</tr>
+<tr>
+<td>"Retry failures with the same prompt up to five times"</td>
+<td>Identical input, identical failure; for absent information, fabrication (TS 4.4)</td>
+<td>Specific error feedback; route absent-information cases</td>
+</tr>
+<tr>
+<td>"Batch the pre-merge check; it usually finishes in under an hour"</td>
+<td>No latency SLA; developers may wait 24 hours (TS 4.5)</td>
+<td>Synchronous for blocking work; batch for overnight and weekly jobs</td>
+</tr>
+<tr>
+<td>"Resubmit the whole batch" or "run the client tool loop inside a batch"</td>
+<td>Pays twice for successes; a batch request yields one response and cannot continue a client-tool loop</td>
+<td>Resubmit only <code>errored</code> or <code>expired</code> <code>custom_id</code>s with fixes; keep loops synchronous</td>
+</tr>
+<tr>
+<td>"Ask the generating session to review its own code carefully"</td>
+<td>It keeps its generation reasoning and confirms it (TS 4.6)</td>
+<td>An independent instance without the generator's context</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-worked-scenario">7. Worked scenario</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s7"> Done</label></p>
+<p><strong>Scenario:</strong> Structured Data Extraction. You extract invoice data from scanned supplier documents into an ERP system, validating against a JSON schema; edge cases must be handled gracefully.</p>
+<p><strong>Symptom →</strong> Finance reports three problems. 11% of extracted <code>tax_id</code> values fail the registry lookup; those invoices show no tax ID, yet the field is always filled. 8% of invoices load with a total that does not match the line items, found only at month-end. 6% of responses are prose ("This appears to be a credit note…") instead of a tool call, crashing the parser. The schema makes <code>tax_id</code> a required string, has no total cross-check, and runs with <code>tool_choice: "auto"</code>. The team proposes retrying registry failures three times.</p>
+<p><strong>Diagnosis →</strong> Three failure classes, three levers. Fabricated tax IDs are schema design: a required, non-nullable field for information the source may lack is an instruction to invent (TS 4.3). Mismatched totals are semantic errors no schema catches; they need a self-checking field and a validator (TS 4.4). Prose responses are <code>tool_choice</code>: <code>auto</code> permits text (TS 4.3). The proposed retry fixes none of them; it cannot produce a tax ID that is not on the page (TS 4.4).</p>
+<p><strong>Fix →</strong> Three levers for three failure classes:</p>
+<ol>
+<li><strong>Fabricated tax IDs.</strong> Make <code>tax_id</code> nullable with "null if no tax ID appears"; add <code>"unclear"</code> and <code>"other"</code> plus detail to the enums (TS 4.3).</li>
+<li><strong>Mismatched totals.</strong> Add <code>calculated_total</code>, <code>stated_total</code>, and <code>conflict_detected</code> so the model reconciles the line items and declares disagreement; the validator recomputes the sum (TS 4.4).</li>
+<li><strong>Prose responses.</strong> Set <code>tool_choice: "any"</code> across the invoice, credit-note, and receipt tools so every response is a tool call; put normalization rules beside the schema (TS 4.3).</li>
+</ol>
+<p>Then wire the loop: retry format failures with the specific error appended; route <code>conflict_detected: true</code> and missing-tax-ID cases to a human queue (TS 4.4). Tune the prompt on 50 sample invoices synchronously, then batch the backlog keyed by <code>custom_id</code>, because nobody is waiting (TS 4.5).</p>
+<p><strong>Shape is checked first and retried; meaning is checked second and routed to a person, never retried</strong></p>
+<p><em>How to read this:</em> left to right is one invoice through the redesigned pipeline. Slate = the model, sand = your validator, sage = the ERP, paper = artifacts, accent = the check and the path that used to be silent errors.</p>
+<pre class="mermaid" data-diagram="5">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+INV[&quot;① Invoice text + rules&quot;]:::paper --> EX[&quot;② Extract tools, tool_choice any&quot;]:::slate
+EX -->|&quot;tool_use input&quot;| OUT[&quot;③ Extraction with conflict flag&quot;]:::paper
+OUT --> FMT{&quot;④ Schema and format valid?&quot;}:::sand
+FMT -->|&quot;no: retry with errors&quot;| EX
+FMT -->|yes| SEM{&quot;⑤ conflict_detected?&quot;}:::accent
+SEM -->|&quot;false, totals reconcile&quot;| ERP[&quot;⑥ ERP import&quot;]:::sage
+SEM -->|&quot;true, or tax_id null&quot;| HR[&quot;⑦ Human review queue&quot;]:::accent</pre>
+
+<ol>
+<li>① The invoice text arrives with normalization rules for dates and currency (TS 4.3).</li>
+<li>② Three extraction tools under <code>tool_choice: "any"</code>: the model must call one, so prose cannot crash the parser.</li>
+<li>③ The input carries a nullable <code>tax_id</code>, both totals, and a <code>conflict_detected</code> flag the model sets itself.</li>
+<li>④ Your validator checks the shape first; a malformed date or number goes back to ② with the specific error appended (TS 4.4).</li>
+<li>⑤ Then it reads the meaning: <code>conflict_detected</code> came from the model's own arithmetic; the validator recomputes the sum to confirm.</li>
+<li>⑥ Reconciled records import to the ERP (enterprise resource planning system) with no human in the loop.</li>
+<li>⑦ A source conflict or a missing tax ID goes to a human; a retry would only fabricate.</li>
+</ol>
+<p><strong>Why the alternatives lose →</strong> <em>Retry registry failures</em> cannot create information absent from the document. <em>A regex on <code>tax_id</code></em> only makes fabricated IDs look valid. <em>Forcing <code>extract_invoice</code></em> removes prose but misclassifies credit notes. <em>"Be careful about totals"</em> is vague where a reconciliation field is deterministic. <em>Running the backlog synchronously</em> pays double for a job nobody waits on.</p>
+<h2 id="8-practice-questions">8. Practice questions</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s8"> Done</label></p>
+<p>Answer all 10, then check the key. Multiple-response items say how many to select.</p>
+<p class="q-head" id="q1"><span class="chip chip-q">Q1</span><span class="chip chip-ts">TS 4.1</span><span class="chip chip-mode">single answer</span></p>
+<p>Your CI review bot posts findings in four categories. "Misleading comment" findings are 38% of posts and developers dismiss 71% of them; the bug and security categories hold 92% precision. Most engineers now skip the bot entirely. What is the most effective immediate action?<br />
+A. Add "only report findings you are highly confident about" to the review prompt.<br />
+B. Temporarily disable the misleading-comment category, rewrite its criterion as "flag only when the claimed behaviour contradicts the code's actual behaviour" with examples, and re-enable it after measuring precision on a sample.<br />
+C. Switch to a larger model so it makes fewer mistakes across all categories.<br />
+D. Post a finding only if it appears in two of three independent review runs.</p>
+<p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>A pipeline extracts <code>sample_size</code> from clinical trial PDFs. The field is null for 23% of documents, yet in each the value is present. It is spelled out in a methodology paragraph ("we enrolled forty-two participants") or sits in a results table, rather than appearing as "n=42" in the abstract. The prompt already says "find the sample size wherever it appears". What is the best fix?<br />
+A. Make <code>sample_size</code> a required integer so the model must supply a value.<br />
+B. Add 2–4 few-shot examples showing correct extraction from an abstract, from methodology prose, and from a table.<br />
+C. Add 15 examples covering every phrasing seen in the corpus so far.<br />
+D. Increase <code>max_tokens</code> so the model has more room to search the document.</p>
+<p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
+<p>A vendor-onboarding pipeline defines <code>extract_metadata</code> plus three enrichment tools (<code>lookup_registry</code>, <code>score_risk</code>, <code>match_contract</code>) under <code>tool_choice: "auto"</code>. In 14% of runs the first response is an enrichment call or a text summary, so enrichment runs on empty metadata. Which change most directly guarantees that extraction happens first?<br />
+A. Set <code>tool_choice</code> to <code>{"type": "tool", "name": "extract_metadata"}</code> on the first request, then continue enrichment in follow-up turns under <code>auto</code>.<br />
+B. Set <code>tool_choice</code> to <code>"any"</code> so the first response is always a tool call.<br />
+C. Add few-shot examples of conversations in which <code>extract_metadata</code> is called first.<br />
+D. Add "Always call extract_metadata before any other tool" to the system prompt.</p>
+<p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 4.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A purchase-order extractor fails validation on 9% of documents. 6% are date-format mismatches ("03/04/2025" where ISO 8601 is required). 3% are missing <code>delivery_terms</code> because the PO says "terms per master agreement MSA-2291" and that agreement is not in the input. The loop retries every failure three times with the identical prompt. What is the best redesign?<br />
+A. Retry format failures with the document, the failed extraction, and the specific error appended; route the master-agreement cases to a human or an upstream document fetch.<br />
+B. Raise the retry limit to five for all failures.<br />
+C. Make <code>delivery_terms</code> required with a default value of "standard" so validation passes.<br />
+D. Relax the validator to accept any date format and normalise dates downstream.</p>
+<p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">single answer</span></p>
+<p>You extract clauses from 20,000 contracts a month. Legal needs each contract's results within 36 hours of arrival; nothing else is time-sensitive. Engineering proposes one Message Batches API submission at midnight. Which design meets the SLA at the lowest cost?<br />
+A. Submit a batch every 8 hours (worst case 8 + 24 = 32 hours) and send any <code>errored</code> or <code>expired</code> requests, identified by <code>custom_id</code>, through the synchronous API, because a second batch window would breach the SLA.<br />
+B. Keep the single midnight batch; most batches finish within an hour, so the 36-hour SLA is safe.<br />
+C. Move all contract extraction to the synchronous Messages API to guarantee latency.<br />
+D. Keep the single midnight batch and request a priority processing SLA for the batch endpoint.</p>
+<p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 4.6</span><span class="chip chip-mode">single answer</span></p>
+<p>An agent generates database migration scripts and is then told in the same session: "Carefully review the script you just wrote for bugs. Think step by step before approving." It approves nearly every script, and three of the last eleven shipped with off-by-one errors. What change most effectively catches these defects?<br />
+A. Send each script, the target schema, and the review criteria to a second independent Claude instance with no access to the generator's transcript.<br />
+B. Strengthen the self-review instruction and enable extended thinking so the generator reasons longer.<br />
+C. Have the generator rate its own confidence from 1 to 10 and ship only scripts rated 8 or above.<br />
+D. Limit each script to 50 lines so the generator can review it in one pass.</p>
+<p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 4.1</span><span class="chip chip-mode">single answer</span></p>
+<p>Your review prompt says "assign a severity of critical, high, medium, or low based on impact". On one PR an identical unchecked null dereference is labelled critical in one file and low in another. What is the most effective fix?<br />
+A. Define each severity level with explicit criteria and a concrete code example that belongs to that level.<br />
+B. Replace the four labels with a 1–100 numeric score for finer granularity.<br />
+C. Run the review three times and post the median severity for each finding.<br />
+D. Add "be consistent when assigning severity across files" to the prompt.</p>
+<p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>A CI test-generation review produces findings whose shape differs every run, sometimes paragraphs and sometimes bullets, often without the file location. It also flags an intentional test-only global as a defect in 30% of runs. Which TWO changes most directly address these problems?<br />
+A. Add 2–4 few-shot examples that demonstrate the exact output shape: location, issue, severity, and suggested fix.<br />
+B. Add few-shot examples that place the acceptable pattern (the commented test-only global) beside a genuine issue, with one line of reasoning on why only the latter is flagged.<br />
+C. Add "Be consistent and avoid false positives" to the system prompt.<br />
+D. Add 20 examples so every pattern in the codebase is covered.</p>
+<p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 4.6</span><span class="chip chip-mode">single answer</span></p>
+<p>A release branch touching 22 files across three services is reviewed in one Claude Code pass. The first files get line-level findings and the last ones get "looks fine", two real cross-service bugs are missed, and a naming pattern is flagged in one file and praised in another. What change most effectively fixes this?<br />
+A. Review each file in its own pass for local issues, then run a separate integration pass that follows data flow across the three services.<br />
+B. Move to a model with a larger context window so the whole branch fits in one pass.<br />
+C. Add "review every file with equal thoroughness and stay consistent" to the prompt.<br />
+D. Have the reviewer rate its confidence per finding and post only those rated 8 of 10 or higher.</p>
+<p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>Your first overnight batch of 5,000 inspection reports returns 1,900 schema-valid results with dates in the wrong fields, traced to a prompt flaw, plus 140 <code>errored</code> results for exceeding the context length. Which TWO actions should you take before the next run?<br />
+A. Refine the prompt against about 50 sample reports on the synchronous API until first-pass accuracy is high, then resubmit the 1,900 affected reports and the chunked 140.<br />
+B. Chunk the 140 context-length failures, identified by <code>custom_id</code>, so they fit before resubmitting them.<br />
+C. Resubmit all 5,000 reports immediately with the same prompt to see whether results differ.<br />
+D. Move the whole workload to the synchronous API.</p>
+<h3 id="answer-key">Answer key</h3>
+<p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
+
+<p>Disabling the noisy category restores trust now, and an explicit criterion fixes the cause before re-enabling. A: confidence wording, a threshold the model cannot see. C: a model swap for a criterion problem. D: consensus voting, which suppresses intermittent real catches.</p>
+<p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">B</span></p>
+
+<p>The values sit in structures the model does not recognise; one example per structure teaches where they hide. A: a required field that forces fabrication. C: an exhaustive list that teaches matching, not generalisation. D: an output-length fix for a recognition failure.</p>
+<p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+
+<p>Forcing the named tool makes the first response that call; enrichment continues in later turns. B: a guaranteed call, but the model may still pick an enrichment tool first. C: few-shot for tool ordering, which stays probabilistic (Domain 1). D: an instruction the model may or may not follow.</p>
+<p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A</span></p>
+
+<p>Error feedback fixes format errors and cannot fix absent information, so those cases are routed. B: identical retries that encourage fabrication. C: fabrication by default value. D: hiding the error downstream.</p>
+<p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A</span></p>
+
+<p>Worst case is interval plus the 24-hour window, 32 hours fits 36, and failures go synchronous because a second window will not fit. B: a 48-hour worst case excused by "usually fast". C: paying double for work nobody waits on. D: asking for an SLA that batches do not have.</p>
+<p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+
+<p>An independent instance without the generator's reasoning catches what self-review confirms. B: harder thinking from the same context. C: an uncalibrated self-reported confidence gate. D: shrinking the artifact when inherited context is the defect.</p>
+<p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
+
+<p>Each level with criteria and a matching code example makes classification consistent. B: finer granularity without criteria is noisier. C: a median of three runs still rests on an undefined "impact". D: a vague "be consistent" instruction.</p>
+<p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A, B</span></p>
+
+<p>Format demonstration fixes the shape; acceptable-versus-genuine pairs cut false positives while enabling generalisation. C: a vague instruction defining neither shape nor criterion. D: an exhaustive example set that teaches matching.</p>
+<p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
+
+<p>Per-file passes give every file the same depth, and the integration pass is where cross-service bugs live. B: capacity is not attention. C: a vague instruction for a structural problem. D: an uncalibrated confidence gate that leaves the depth problem untouched.</p>
+<p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A, B</span></p>
+
+<p>Sample refinement maximises first-pass success before the affected reports re-run, and <code>custom_id</code> identifies the 140 to chunk, so successes are never re-paid. C: the same prompt reproducing the same semantic errors at full cost. D: paying double for overnight work nobody waits on.</p>
+<h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s9"> Done</label></p>
+<p>Words in a stem that signal a distractor. Read for them before you read the options.</p>
+<ul>
+<li>"Be conservative", "high-confidence only", "be consistent": a threshold or tone word where the question wants a category or an example (TS 4.1).</li>
+<li>"Add examples" when descriptions are "minimal" or a step "must" run first: richer descriptions or a programmatic gate come first; few-shot handles residual ambiguity (TS 4.2).</li>
+<li>"Required so nothing is missing" or "a default value" for a field the source may lack: both are instructions to fabricate (TS 4.3).</li>
+<li>"Retry up to N times" with no error feedback: identical input, identical failure; first ask whether the information is on the page at all (TS 4.4).</li>
+<li>"Usually finishes in under an hour" in a batch stem: no SLA exists; if someone waits, the answer is synchronous (TS 4.5).</li>
+<li>"Carefully", "think step by step", "larger model", "bigger context window", "two of three runs" for a review-quality symptom: effort, capacity, and voting are not a fresh context or focused passes (TS 4.6).</li>
+</ul>
+<h2 id="10-cheat-sheet">10. Cheat sheet</h2>
+<p><label class="done"><input type="checkbox" data-key="m4:s10"> Done</label></p>
+<ul>
+<li><strong>Explicit criteria beat confidence wording.</strong> Report/skip lists; a code example per severity level; disable a noisy category until fixed (TS 4.1).</li>
+<li><strong>Few-shot: 2–4 targeted examples</strong> with the reasoning for the chosen action. For format, borderline judgment, varied document structures, and acceptable-versus-genuine pairs. A distractor for tool ordering (TS 4.2).</li>
+<li><strong>Structured output = <code>tool_use</code> with an <code>input_schema</code>.</strong> <code>stop_reason</code> is <code>tool_use</code>. Kills syntax errors, not semantic ones (TS 4.3).</li>
+<li><strong><code>tool_choice</code>:</strong> <code>auto</code> may return text; <code>any</code> must call some tool (unknown type); <code>{"type": "tool", "name": "…"}</code> must call that tool (first step before enrichment) (TS 4.3).</li>
+<li><strong>Schema design:</strong> nullable or optional for information that may be absent; <code>enum</code> with <code>"other"</code> plus detail and <code>"unclear"</code>; normalization rules beside the schema (TS 4.3).</li>
+<li><strong>Retry with error feedback:</strong> document + failed output + specific errors. Fixes format and structure; useless for absent information, which you route. <strong>Self-checking fields:</strong> <code>calculated_total</code> with <code>stated_total</code>, <code>conflict_detected</code>; <code>detected_pattern</code> for dismissal analysis (TS 4.4).</li>
+<li><strong>Batches API:</strong> 50% cost, 24-hour window, no latency SLA, <code>custom_id</code> correlates request and response, results in any order, one response per request so no multi-turn client-tool calling (TS 4.5).</li>
+<li><strong>SLA arithmetic:</strong> worst case = interval + 24 h; a 30-hour SLA means submitting every 4 h. Refine on a sample first; resubmit only <code>errored</code> or <code>expired</code> <code>custom_id</code>s, chunked if oversized; SLA-bound failures go synchronous (TS 4.5).</li>
+<li><strong>Independent instance beats self-review</strong>; extended thinking does not substitute. <strong>Per-file + integration passes</strong> fix attention dilution (TS 4.6).</li>
+<li><strong>Calibrated versus raw confidence:</strong> calibrated field-level confidence, validated against labeled data, may route review (TS 4.6); raw self-reported confidence must not gate escalation (Module 5, TS 5.2).</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>CCAR-F Exam Guide v1.0 (task statements 4.1–4.6, scenarios, sample questions) — <code>source/CCAR-F-Exam-Guide-v1.0.txt</code></li>
+<li>Define tools: <code>tool_choice</code> values and restrictions — https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools</li>
+<li>Structured outputs: <code>output_config.format</code>, <code>strict: true</code> — https://platform.claude.com/docs/en/build-with-claude/structured-outputs</li>
+<li>Strict tool use: non-strict inputs can carry wrong types or omit required fields — https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use</li>
+<li>Batch processing: <code>custom_id</code>, result types, what can be batched — https://platform.claude.com/docs/en/build-with-claude/batch-processing</li>
+<li>Prompting best practices: examples, chaining — https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices</li>
+<li>Reduce hallucinations — https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations</li>
+<li>Increase output consistency — https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency</li>
+<li>Claude Code subagents: isolated context windows — https://code.claude.com/docs/en/sub-agents</li>
+</ul>
+<h2 id="task-statement-coverage-map">Task-statement coverage map</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Task statement</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TS 4.1 Design prompts with explicit criteria to improve precision and reduce false positives</td>
+<td>§3, §5 rows 1–2, §6 rows 1–2, Q1, Q7</td>
+</tr>
+<tr>
+<td>TS 4.2 Apply few-shot prompting to improve output consistency and quality</td>
+<td>§3, §5 rows 3–4, §6 rows 3–4, Q2, Q8</td>
+</tr>
+<tr>
+<td>TS 4.3 Enforce structured output using tool use and JSON schemas</td>
+<td>§3, §4 diagrams 1–2, §5 rows 5–7, §6 rows 5–7, §7, Q3</td>
+</tr>
+<tr>
+<td>TS 4.4 Implement validation, retry, and feedback loops for extraction quality</td>
+<td>§3, §4 diagram 1, §5 rows 8–9, §6 row 8, §7, Q4</td>
+</tr>
+<tr>
+<td>TS 4.5 Design efficient batch processing strategies</td>
+<td>§3, §4 diagram 3, §5 rows 10–12, §6 rows 9–10, §7, Q5, Q10</td>
+</tr>
+<tr>
+<td>TS 4.6 Design multi-instance and multi-pass review architectures</td>
+<td>§3, §4 diagram 4, §5 rows 13–15, §6 rows 2 and 11, Q6, Q9</td>
+</tr>
+</tbody>
+</table></div></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../m3/">Previous: Module 3: Claude Code Configuration &amp; Workflows</a><a class="pager-next" href="../m5/">Next: Module 5: Context Management &amp; Reliability</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
+  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

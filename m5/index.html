@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Module 5: Context Management &amp; Reliability · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="m5" data-root="../" data-progress-total="10">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Module 5: Context Management &amp; Reliability</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#1-why-the-exam-tests-this" data-label="Why the exam tests this">1</a><a href="#2-terminology" data-label="Terminology">2</a><a href="#3-core-ideas-and-intuition" data-label="Core ideas and intuition">3</a><a href="#4-how-it-works" data-label="How it works">4</a><a href="#5-decision-rules-and-trade-offs" data-label="Decision rules and trade-offs">5</a><a href="#6-anti-patterns-and-distractors" data-label="Anti-patterns and distractors">6</a><a href="#7-worked-scenario" data-label="Worked scenario">7</a><a href="#8-practice-questions" data-label="Practice questions">8</a><a href="#9-common-mistakes-and-red-flags" data-label="Common mistakes and red flags">9</a><a href="#10-cheat-sheet" data-label="Cheat sheet">10</a><a href="#sources" data-label="Sources">Sources</a><a href="#task-statement-coverage-map" data-label="Task-statement coverage map">Coverage</a></nav>
+  <main id="content" class="content"><h1 id="module-5-context-management-reliability">Module 5: Context Management &amp; Reliability</h1>
+<blockquote class="breadcrumb">
+<p>Domain 5 · Weight 15% of the exam · Task statements 5.1–5.6 · Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<p>This domain asks two linked questions: what can the model see right now, and what should the system do when seeing is not enough? The judgment tested is the same throughout. Spot where a specific fact is being silently destroyed: a summary, the middle of a long input, a generic error, a uniform format. Then choose the fix that preserves the fact, not the fix that adds capacity or a vaguer instruction.</p>
+<h2 id="1-why-the-exam-tests-this">1. Why the exam tests this</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s1"> Done</label></p>
+<p>Weight 15%, roughly 9 of 60 items. Four of the six scenarios list this domain as primary: Scenarios 1 (Customer Support), 2 (Code Generation), 3 (Multi-Agent Research) and 6 (Structured Data Extraction). Since the exam draws 4 of 6 scenarios, you will meet this domain in at least two.</p>
+<p>A passing candidate can decide:</p>
+<ul>
+<li>whether a wrong number late in a session is a summarization or a position problem (TS 5.1);</li>
+<li>when an agent escalates at once, offers help first, or asks for one more identifier (TS 5.2);</li>
+<li>what a failing subagent must return so the coordinator can finish (TS 5.3);</li>
+<li>how to keep a long codebase exploration grounded (TS 5.4);</li>
+<li>what evidence justifies reducing human review (TS 5.5);</li>
+<li>how a cited report keeps its citations, dates and disagreements through synthesis (TS 5.6).</li>
+</ul>
+<p>Four of these are about facts surviving the system (TS 5.1, 5.3, 5.4, 5.6); two are about when a person belongs in the loop (TS 5.2, 5.5).</p>
+<h2 id="2-terminology">2. Terminology</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s2"> Done</label></p>
+<p>Coordinator, subagent, synthesis agent, hook and Agent SDK are Module 1 terms.</p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+<th>How it appears in questions</th>
+<th>Related terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context window</td>
+<td>Everything the model can read while writing one response: system prompt, prior messages, tool results, tool definitions, its own output.</td>
+<td>"context is nearly full"</td>
+<td>Token budget</td>
+</tr>
+<tr>
+<td>Token budget</td>
+<td>The room a request has before the window is full; every item in it spends some.</td>
+<td>"a limited token budget"</td>
+<td>Context window</td>
+</tr>
+<tr>
+<td>Context degradation</td>
+<td>Recall and accuracy fall gradually as the window fills, before any hard limit.</td>
+<td>"inconsistent answers", "typical patterns"</td>
+<td>Scratchpad file, /compact</td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>The code around the model that sends requests, runs the tools Claude asks for, appends results and hosts hooks; the Agent SDK and Claude Code are ready-made harnesses.</td>
+<td>"the harness summarizes every 10 turns"</td>
+<td>Hook</td>
+</tr>
+<tr>
+<td>Progressive summarization</td>
+<td>Repeatedly replacing older turns with a shorter summary.</td>
+<td>distractor: "summarize more often"</td>
+<td>Case facts block</td>
+</tr>
+<tr>
+<td>Context extraction / structured fact extraction</td>
+<td>The exam's name for building the case facts block: pulling exact facts into a structured block the summary cannot touch.</td>
+<td>"extract transactional facts"</td>
+<td>Case facts block</td>
+</tr>
+<tr>
+<td>Case facts block / context layer</td>
+<td>Exact transactional facts (IDs, amounts, dates, statuses, promises) rebuilt every turn, kept outside the summarized history; a per-issue context layer does the same for multi-issue sessions.</td>
+<td>"wrong refund amount after 20 turns"; "return plus billing dispute in one chat"</td>
+<td>Context extraction</td>
+</tr>
+<tr>
+<td>Lost in the middle</td>
+<td>Models read the start and end of a long input reliably but may skip the middle.</td>
+<td>"report omits sources 3 to 5"</td>
+<td>Position-aware ordering</td>
+</tr>
+<tr>
+<td>Position-aware ordering</td>
+<td>Key-findings summary first, long data at the top, section headers, question at the end.</td>
+<td>"how should the coordinator arrange the input"</td>
+<td>Lost in the middle</td>
+</tr>
+<tr>
+<td>Tool result accumulation / field trimming</td>
+<td>Every tool output stays in context and crowds out what matters; cut each result to the needed fields before appending it.</td>
+<td>"40+ fields per lookup, 5 relevant"</td>
+<td>PostToolUse hook (Module 1)</td>
+</tr>
+<tr>
+<td>Full conversation history</td>
+<td>The API remembers nothing between calls, so each request carries every prior turn.</td>
+<td>"forgets what the customer said two turns ago"</td>
+<td>tool_result</td>
+</tr>
+<tr>
+<td>Structured subagent output</td>
+<td>Typed fields (key facts, citations, relevance scores, dates, method) instead of prose and reasoning chains.</td>
+<td>"synthesis agent runs out of context"</td>
+<td>Claim-source mapping</td>
+</tr>
+<tr>
+<td>Methodological context</td>
+<td>How a finding was produced: sample size, method, caveats.</td>
+<td>"the n=40 caveat disappeared"</td>
+<td>Contested finding</td>
+</tr>
+<tr>
+<td>Escalation trigger</td>
+<td>One of three: an explicit human request (escalate immediately, no investigation first), a policy gap or exception (policy silent or ambiguous on the exact request), or no meaningful progress.</td>
+<td>"let me talk to a person"; "competitor price match; policy covers own-site only"</td>
+<td>Identifier clarification</td>
+</tr>
+<tr>
+<td>Sentiment-based escalation; self-reported confidence</td>
+<td>The two unreliable proxies: tone does not track difficulty, and a model wrongly confident on a hard case rates itself highly.</td>
+<td>distractors: "negativity threshold", "rate 1 to 10, route below 6"</td>
+<td>Calibration</td>
+</tr>
+<tr>
+<td>Identifier clarification</td>
+<td>On several matches, ask for another identifier instead of picking by heuristic.</td>
+<td>"three customers named J. Rivera"</td>
+<td>Escalation trigger</td>
+</tr>
+<tr>
+<td>First-contact resolution (FCR)</td>
+<td>Share of cases resolved without a handoff.</td>
+<td>"55% FCR against 80%"</td>
+<td>Escalation trigger</td>
+</tr>
+<tr>
+<td>Few-shot examples</td>
+<td>2–4 worked input/output pairs in the prompt that show the exact output shape and, for borderline cases, the reasoning behind the chosen action, so the model generalizes the judgment to new cases.</td>
+<td>"criteria with few-shot examples"</td>
+<td>Module 4 (TS 4.2)</td>
+</tr>
+<tr>
+<td>Structured error context</td>
+<td>Failure type, attempted query, partial results, alternatives.</td>
+<td>correct answer when a subagent times out</td>
+<td>Access failure</td>
+</tr>
+<tr>
+<td>Access failure vs empty result</td>
+<td>Could not reach the source (timeout, HTTP 503; needs a retry decision) versus reached it and found nothing (a valid answer).</td>
+<td>"503 returned as empty success"</td>
+<td>Silent suppression</td>
+</tr>
+<tr>
+<td>Generic error status; silent suppression</td>
+<td>A one-word failure ("search unavailable") that hides what was tried; a failure returned as an empty success.</td>
+<td>"confident but thin reports"</td>
+<td>Structured error context</td>
+</tr>
+<tr>
+<td>Local recovery</td>
+<td>The subagent retries transient failures itself and passes to the coordinator only what it could not fix, with partial results and what it attempted.</td>
+<td>"retry inside the subagent"</td>
+<td>Structured error context</td>
+</tr>
+<tr>
+<td>Coverage annotation</td>
+<td>A synthesis note on which findings are well supported and where failed sources left gaps.</td>
+<td>"annotate coverage gaps"</td>
+<td>Contested finding</td>
+</tr>
+<tr>
+<td>Scratchpad file</td>
+<td>A file the agent writes key findings to and reads back later.</td>
+<td>"record class names and paths as it goes"</td>
+<td>Context degradation</td>
+</tr>
+<tr>
+<td>Subagent delegation</td>
+<td>A verbose question runs in a subagent's own context (spawned by the guide's Task tool); only its summary returns.</td>
+<td>"isolate discovery output"</td>
+<td>Phase summary</td>
+</tr>
+<tr>
+<td>Phase summary</td>
+<td>Written findings of one phase, placed at the top of the next phase's subagent prompts.</td>
+<td>"before spawning the next subagents"</td>
+<td>Manifest</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>Index of each agent's exported state and status, loaded by the coordinator on resume.</td>
+<td>"crash at minute 70 lost everything"</td>
+<td>Phase summary</td>
+</tr>
+<tr>
+<td><code>/compact</code></td>
+<td>Claude Code command that summarizes the conversation to free context; accepts a focus instruction. Still summarization.</td>
+<td>"context fills with discovery output"</td>
+<td>Scratchpad file</td>
+</tr>
+<tr>
+<td>Aggregate accuracy vs segment analysis</td>
+<td>One headline number ("97%") can hide weak segments; break accuracy down by document type and field.</td>
+<td>"97% overall but…"</td>
+<td>Stratified sampling</td>
+</tr>
+<tr>
+<td>Stratified random sampling</td>
+<td>Sampling every segment, including high-confidence outputs, to measure error rates and catch new patterns.</td>
+<td>"ongoing measurement after automation"</td>
+<td>Calibration</td>
+</tr>
+<tr>
+<td>Field-level confidence (calibration)</td>
+<td>A confidence value the model attaches to each extracted field or finding; usable for routing only after calibration against labelled data.</td>
+<td>"route review attention"; "set the threshold using the validation set"</td>
+<td>Stratified sampling</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>Where a fact came from and how it got here: source, excerpt, date, method.</td>
+<td>"attribution disappeared"</td>
+<td>Claim-source mapping</td>
+</tr>
+<tr>
+<td>Claim-source mapping</td>
+<td>Claim linked to source URL or document, excerpt and date, carried through synthesis.</td>
+<td>"the report cites 'studies show'"</td>
+<td>Structured subagent output</td>
+</tr>
+<tr>
+<td>Contested finding</td>
+<td>Credible sources disagree; keep each value with its source.</td>
+<td>"two sources, 12% and 7%"</td>
+<td>Temporal data</td>
+</tr>
+<tr>
+<td>Temporal data</td>
+<td>Publication or collection dates, so different years are not read as contradictions.</td>
+<td>"2023 figure versus 2024 figure"</td>
+<td>Contested finding</td>
+</tr>
+<tr>
+<td>Content-appropriate rendering</td>
+<td>Finance as tables, news as prose, technical findings as lists.</td>
+<td>"everything became bullet points"</td>
+<td>Contested finding</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-core-ideas-and-intuition">3. Core ideas and intuition</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s3"> Done</label></p>
+<h3 id="ts-51-manage-conversation-context-to-preserve-critical-information-across-long-interactions">TS 5.1 — Manage conversation context to preserve critical information across long interactions</h3>
+<p><em>Facts at risk: amounts, dates, IDs, promises. Lossy steps: the summary, the middle of a long input.</em></p>
+<p><strong>The window is finite working memory.</strong> The Messages API is stateless: it remembers nothing between calls, so your code resends the prior turns in <code>messages</code> every time. Drop a turn and the model never knew it happened, which is why complete conversation history matters for coherence (TS 5.1). The trade-off: the window fills, and official docs say plainly that accuracy and recall degrade as token count grows. Every item spends the same token budget, so the job is not to send less history but to control what enters it.</p>
+<p><strong>Progressive summarization destroys numbers first.</strong> A harness that summarizes older turns every N turns turns "$247.50 refund on order 88213, promised by 15 May" into "the customer wants a refund for a recent order". Amounts, percentages, dates, order numbers, statuses and customer-stated expectations are what summaries compress away and what a refund depends on (TS 5.1). The fix is a <strong>case facts block</strong>: transactional facts extracted as they appear, rebuilt every turn, and placed in each prompt outside the summarized history. The guide calls this step context extraction or structured fact extraction. For multi-issue sessions keep a separate <strong>context layer</strong> of structured issue data (order IDs, amounts, statuses per issue) so issue 2 never blurs into issue 1.</p>
+<pre><code class="language-text">CASE FACTS (authoritative; refreshed every turn)
+customer_id: C-4471 (verified)
+issue 1: order 88213 · 247.50 USD · delivered 2026-05-02 · return requested · damaged
+issue 2: invoice 1192 · 39.00 USD · disputed charge · open
+expectation: refund to original card by 2026-05-15
+</code></pre>
+<p><strong>Tool results consume tokens out of proportion to relevance.</strong> A <code>lookup_order</code> call may return 40 or more fields; for a return, five matter (order ID, items, order date, delivery status, amount paid). Trim to relevant fields before appending (TS 5.1), inside the tool, in a PostToolUse hook (Module 1), or in the harness. Current Claude Code docs show a hook that keeps only the last 100 lines of test output; the example rewrites the command in PreToolUse, and PostToolUse can do the same to the result. The API can also clear old tool results server-side (beta). Knowing these exist is enough.</p>
+<p><strong>Lost in the middle.</strong> Models reliably process the beginning and end of a long input and may omit findings from the middle (TS 5.1). Fix it with placement: a key-findings summary at the beginning, detailed results under explicit section headers, the instruction at the end. Current docs add: long-form data at the top, each document wrapped in XML-style tags such as <code>&lt;document source="…"&gt;</code>.</p>
+<p><strong>Fix the upstream agent.</strong> Upstream produces the data; downstream consumes it. When the downstream agent has a limited token budget, have upstream agents return structured data (key facts, citations, relevance scores) instead of verbose content and reasoning chains (TS 5.1). Require metadata too: dates, source locations, methodological context. Without it, synthesis cannot tell a 2021 figure from a 2024 one or a peer-reviewed sample from a blog post.</p>
+<h3 id="ts-52-design-effective-escalation-and-ambiguity-resolution-patterns">TS 5.2 — Design effective escalation and ambiguity resolution patterns</h3>
+<p><em>Not a fact-survival statement: this one asks when a person belongs in the loop.</em></p>
+<p><strong>Three triggers, not "hard cases".</strong> Escalate when the customer asks for a human, when policy has a gap or needs an exception, or when the agent cannot make meaningful progress (TS 5.2). Complexity alone is not a trigger. A complex case that policy covers should be resolved. An easy-looking case that policy does not cover (competitor price matching when policy only describes own-site adjustments) must be escalated, because any answer invents policy.</p>
+<p><strong>Explicit request means now.</strong> On "I want a person", call <code>escalate_to_human</code> immediately, without first running lookups to attempt a resolution (TS 5.2). Investigating first reads as refusal.</p>
+<p><strong>Frustration is not a request.</strong> If the customer is angry but the issue is within the agent's capability, acknowledge the frustration and offer the resolution; escalate only if the customer reiterates (TS 5.2). <strong>Sentiment</strong> is therefore an unreliable proxy: tone does not track complexity. <strong>Self-reported confidence</strong> fails for the mirror reason: a model wrongly confident on a hard case reports high confidence.</p>
+<p><strong>Several matches need clarification.</strong> If <code>get_customer</code> returns three records, ask for an additional identifier (email, order number, phone) rather than selecting by recency or name similarity (TS 5.2).</p>
+<p><strong>The fix is criteria plus examples.</strong> When logs show easy cases escalated and policy exceptions handled autonomously, the boundary is unclear. Add explicit escalation criteria with few-shot examples of escalate-versus-resolve to the system prompt (TS 5.2): the proportionate first step before a separate classifier model trained on past tickets. A rule that must never fail (a dollar ceiling) belongs in a hook (Module 1).</p>
+<h3 id="ts-53-implement-error-propagation-strategies-across-multi-agent-systems">TS 5.3 — Implement error propagation strategies across multi-agent systems</h3>
+<p><em>Fact at risk: that a source was never reached. Lossy step: a generic status or an empty success.</em></p>
+<p><strong>The coordinator recovers only from what it can see.</strong> When a subagent times out, the coordinator may retry narrower, reroute, or proceed with partial results; each needs information. <strong>Structured error context</strong> supplies it: failure type, attempted query, partial results, alternative approaches (TS 5.3). A generic "search unavailable" hides all of that.</p>
+<p><strong>Access failure versus empty result.</strong> A timeout or an HTTP 503 means the question was not answered, and someone must decide whether to retry. "No matches" is a successful query. Report them differently (TS 5.3): a failure marked empty becomes a silently incomplete report; an empty result marked failed triggers wasted retries.</p>
+<pre><code class="language-json">{&quot;status&quot;: &quot;error&quot;, &quot;failure_type&quot;: &quot;access_failure&quot;, &quot;detail&quot;: &quot;timeout 30s&quot;,
+ &quot;attempted&quot;: &quot;journal search: EU battery collection 2024&quot;,
+ &quot;partial_results&quot;: [&quot;3 findings from the sources that loaded&quot;],
+ &quot;alternatives&quot;: [&quot;narrow date range&quot;, &quot;query preprint index&quot;], &quot;retryable&quot;: true}
+</code></pre>
+<p>Module 2's MCP tool errors carry the same idea in <code>errorCategory</code> and <code>isRetryable</code> (TS 2.2).</p>
+<p><strong>The right answer sits between two mistakes.</strong> Silently suppressing the error (empty set marked success) blocks recovery and yields confident, thin reports. Terminating the whole workflow on one failure discards every other subagent's work (TS 5.3). Between them, the subagent performs <strong>local recovery</strong> for transient failures (a bounded retry) and passes up only what it could not fix, with what it attempted and its partial results.</p>
+<p><strong>Coverage annotations close the loop.</strong> Synthesis output states which findings are well supported and which topic areas have gaps because sources were unavailable (TS 5.3). "Topic B: not covered, journal API down" is actionable; a smooth paragraph is not.</p>
+<h3 id="ts-54-manage-context-effectively-in-large-codebase-exploration">TS 5.4 — Manage context effectively in large codebase exploration</h3>
+<p><em>Facts at risk: the classes and paths already read. Lossy step: a window full of raw discovery output.</em></p>
+<p><strong>Recognize the symptoms.</strong> In extended sessions the agent gives inconsistent answers and cites "typical patterns" ("a PaymentService would usually…") instead of the specific classes it discovered earlier (TS 5.4). That is context degradation: change how the session stores knowledge rather than asking the model to try harder.</p>
+<p><strong>Scratchpad files.</strong> Have the agent maintain a file such as <code>NOTES.md</code> recording key findings (class names, paths, dependencies, open questions) and reference it for subsequent questions (TS 5.4). The file survives compaction and new sessions.</p>
+<p><strong>Delegate verbose questions.</strong> "Find all test files" or "trace refund flow dependencies" each produce pages. Spawn a subagent per question; raw output stays in its context and only a summary returns, while the main agent keeps high-level coordination (TS 5.4). The guide calls the spawner the Task tool; current Claude Code docs call it the Agent tool and ship a built-in Explore subagent for discovery.</p>
+<p><strong>Summarize before you spawn.</strong> Subagents do not inherit history, so summarize each phase's key findings and put the summary at the top of each next-phase subagent prompt (TS 5.4).</p>
+<p><strong>Design for the crash.</strong> Each agent exports structured state to a known location, and a <strong>manifest</strong> indexes those exports and statuses (TS 5.4). On resume the coordinator loads the manifest and injects each agent's state into its prompt.</p>
+<pre><code class="language-json">{&quot;run_id&quot;: &quot;legacy-map-07&quot;, &quot;phase&quot;: 2,
+ &quot;agents&quot;: {&quot;test-finder&quot;: {&quot;state&quot;: &quot;state/test-finder.json&quot;, &quot;status&quot;: &quot;complete&quot;},
+            &quot;refund-tracer&quot;: {&quot;state&quot;: &quot;state/refund-tracer.json&quot;, &quot;status&quot;: &quot;in_progress&quot;}},
+ &quot;phase_summaries&quot;: [&quot;summaries/phase1.md&quot;]}
+</code></pre>
+<p><strong>Use <code>/compact</code> deliberately.</strong> When discovery output fills the window, <code>/compact</code> summarizes the conversation to free space (TS 5.4). Current docs accept a focus instruction (<code>/compact Focus on the class map</code>) and compact automatically near the limit. Compaction is still summarization, so write facts to the scratchpad first. When prior results are stale rather than long, TS 1.7 applies: start fresh with a structured summary.</p>
+<p>Progressive summarization, <code>/compact</code> and phase summaries are three summarizers with one cure: move the facts out of the summary's reach first (case facts block, scratchpad, seeded prompt). "Summarize more often" is never it.</p>
+<h3 id="ts-55-design-human-review-workflows-and-confidence-calibration">TS 5.5 — Design human review workflows and confidence calibration</h3>
+<p><em>Again about when a person belongs in the loop: which extractions (a document's structured output, Module 4) still need human eyes.</em></p>
+<p><strong>Aggregates hide segments.</strong> "97% overall" can be 99.5% on typed invoices and 80% on handwritten receipts, or 99% on vendor name and 85% on tax (TS 5.5). Analyze accuracy by document type and by field, and confirm every segment meets the bar before automating high-confidence extractions.</p>
+<p><strong>Confidence is useful after calibration.</strong> Have the model output field-level confidence, then calibrate review thresholds on a labeled validation set (TS 5.5). Check that fields marked 0.9 are right about 90% of the time per segment, and move the threshold until the error rate behind it is acceptable. This reconciles with TS 5.2 under one rule: a number the model produces about itself is evidence only after you check it against labels.</p>
+<p><strong>Sample what you trust.</strong> Run stratified random sampling of high-confidence extractions across document types and fields to measure the ongoing error rate and detect novel error patterns such as a new supplier's layout (TS 5.5). Sampling only the low-confidence bucket says nothing about the extractions you stopped reading.</p>
+<p><strong>Route by risk.</strong> Reviewer capacity is limited, so send low-confidence extractions and those with ambiguous or contradictory sources (stated total not matching line items) to humans first (TS 5.5). Module 4's <code>conflict_detected</code> and <code>calculated_total</code> fields feed this routing.</p>
+<h3 id="ts-56-preserve-information-provenance-and-handle-uncertainty-in-multi-source-synthesis">TS 5.6 — Preserve information provenance and handle uncertainty in multi-source synthesis</h3>
+<p><em>Facts at risk: who said it, and when. Lossy step: the synthesis that compresses findings.</em></p>
+<p><strong>Attribution dies in summaries.</strong> Compressed without claim-source mappings, "the 2024 Battery Markets Report puts the EU collection rate at 48%" becomes "studies show about half of batteries are collected", now unverifiable (TS 5.6). Require subagents to output structured <strong>claim-source mappings</strong> (claim, source URL or document name, excerpt) and have downstream agents preserve and merge them through synthesis.</p>
+<pre><code class="language-json">{&quot;claim&quot;: &quot;EU battery collection rate reached 48% in 2023&quot;,
+ &quot;source&quot;: &quot;https://example.org/battery-markets-2024.pdf&quot;, &quot;excerpt&quot;: &quot;collection rate of 48% (2023)&quot;,
+ &quot;published&quot;: &quot;2024-03-11&quot;, &quot;data_year&quot;: 2023, &quot;method&quot;: &quot;member-state reporting, n=27&quot;, &quot;relevance&quot;: 0.9}
+</code></pre>
+<p><strong>Conflicts are information.</strong> If two credible sources say 12% and 7%, keep both, annotated with source attribution (TS 5.6). The document analysis subagent completes its work with the conflicting values included and annotated; the coordinator decides how to reconcile before synthesis. Arbitrary selection is fabrication.</p>
+<p><strong>Dates prevent false contradictions.</strong> Many conflicts are temporal: 12% was 2023, 7% is 2024. Require publication or collection dates in structured outputs so synthesis reads a trend, not a dispute (TS 5.6).</p>
+<p><strong>Structure by certainty, render by type.</strong> Separate well-established findings from contested ones in explicit sections, preserving each source's own characterization and methodological context ("self-reported survey, n=40") (TS 5.6). Render financial data as tables, news as prose, technical findings as structured lists; a uniform format strips columns from numbers and caveats from claims.</p>
+<h3 id="how-this-connects-to-the-other-domains">How this connects to the other domains</h3>
+<p>Module 1 supplies the mechanisms: PostToolUse hooks that trim results (TS 1.5), structured handoff summaries for escalation (TS 1.4), explicit context passing to subagents (TS 1.3), fresh-session resumption (TS 1.7). Module 3's Explore subagent and plan mode (TS 3.4) are the Claude Code faces of TS 5.4's delegation.</p>
+<h2 id="4-how-it-works">4. How it works</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s4"> Done</label></p>
+<p><strong>Exact facts travel outside the summary; the summary is where numbers blur</strong></p>
+<p><em>How to read this:</em> left to right is the path from one tool call to the next prompt. Legend: sage = external tool, sand = your harness code, slate = the model, paper = neutral artifact, accent = the lossy step.</p>
+<pre class="mermaid" data-diagram="1">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+A[&quot;① lookup_order result&lt;br/&gt;40+ fields&quot;]:::sage -->|trim| B[&quot;② Keep 5 fields&quot;]:::sand
+B -->|extract facts| C[&quot;③ Case facts block&quot;]:::sand
+B -->|append| D[&quot;④ Conversation history&quot;]:::paper
+D -->|every N turns| E[&quot;⑤ Progressive summary&quot;]:::accent
+C -->|&quot;exact amounts, dates, IDs&quot;| P[&quot;⑥ Prompt for this turn&quot;]:::slate
+E -->|&quot;narrative, numbers blur&quot;| P
+F[&quot;⑦ Latest customer message&quot;]:::paper -->|at the end| P</pre>
+
+<ol>
+<li>① The tool returns 40 or more fields, most irrelevant to a return.</li>
+<li>② Your code keeps the five relevant fields before anything enters context.</li>
+<li>③ The same step writes transactional facts into the case facts block, rebuilt every turn, never summarized.</li>
+<li>④ The trimmed result joins the history, passed in full on every request.</li>
+<li>⑤ If older history is summarized, this is where "$247.50 by Friday" becomes "a refund soon".</li>
+<li>⑥ The prompt assembles system prompt, case facts, history or summary and new message; exact facts come from ③, not ⑤.</li>
+<li>⑦ The newest message sits at the end, where the model reads reliably.</li>
+</ol>
+<p><strong>Escalate on the three named triggers; treat tone and self-confidence as noise</strong></p>
+<p><em>How to read this:</em> top to bottom is the decision order per message. Legend: paper = input, accent = a gate that can force escalation, slate = the agent's decision, sage = a tool call. Tone is not a gate and does not appear.</p>
+<pre class="mermaid" data-diagram="2">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+S[&quot;① Customer message&quot;]:::paper --> Q1{&quot;② Asked for a human?&quot;}:::accent
+Q1 -->|yes| E[&quot;③ escalate_to_human now&quot;]:::sage
+Q1 -->|no| Q2{&quot;④ Policy covers request?&quot;}:::accent
+Q2 -->|&quot;no or silent&quot;| E
+Q2 -->|yes| Q3{&quot;⑤ Exactly one match?&quot;}:::slate
+Q3 -->|several| ASK[&quot;⑥ Ask for identifier&quot;]:::slate --> Q3
+Q3 -->|one| Q4{&quot;⑦ Making progress?&quot;}:::slate
+Q4 -->|stalled| E
+Q4 -->|yes| R[&quot;⑧ Resolve autonomously&quot;]:::sage</pre>
+
+<ol>
+<li>① The system prompt's criteria, with few-shot examples, decide each message; tone is not a criterion.</li>
+<li>② Asked for a person: escalate at once, no investigation first.</li>
+<li>③ The handoff carries a structured summary because the human cannot see the transcript.</li>
+<li>④ Policy silent or ambiguous on this exact request: escalate even if the case looks easy.</li>
+<li>⑤ Lookups must resolve to one customer before any account action.</li>
+<li>⑥ Several matches: ask for email, order number or phone; never pick by recency.</li>
+<li>⑦ Repeated attempts with no meaningful progress are the third trigger.</li>
+<li>⑧ Within policy, one customer, progressing: resolve. An angry customer with a simple issue lands here too: acknowledge, offer the fix, escalate only if the request is repeated.</li>
+</ol>
+<p><strong>A failed subagent returns what it tried, what it got, and what else could work</strong></p>
+<p><em>How to read this:</em> time runs downward. Legend: solid arrow = call, dashed arrow = return, cross-ended arrow = failed call. The hinge is message ④.</p>
+<pre class="mermaid" data-diagram="3">sequenceDiagram
+participant C as Coordinator
+participant S as Search subagent
+participant W as Web search tool
+C->>S: ① delegate subtopic B with output schema
+S->>W: query B, source set 1
+W-->>S: 12 results
+S->>W: query B, source set 2
+W--xS: ② timeout
+S->>W: ③ local retry, once
+W--xS: timeout again
+S-->>C: ④ structured error with type, attempted query, partial results, alternative
+C->>C: ⑤ choose retry narrowed, reroute, or proceed
+C->>C: ⑥ coverage note for subtopic B in synthesis input</pre>
+
+<ol>
+<li>① The coordinator states the goal and the structured output it expects, including error fields.</li>
+<li>② The second source set times out: an access failure, not an empty result.</li>
+<li>③ The subagent handles the transient failure locally with one bounded retry.</li>
+<li>④ Unable to recover, it returns failure type, what it attempted, the 12 partial results and an alternative: not "search unavailable", not an empty success.</li>
+<li>⑤ With that context the coordinator decides on recovery instead of terminating the run.</li>
+<li>⑥ The synthesis input carries a coverage annotation so the report names its gaps.</li>
+</ol>
+<p><strong>A long exploration survives on files, not on memory</strong></p>
+<p><em>How to read this:</em> states are what the session is doing; arrows are what moves it on. Legend: slate = the model exploring or delegating, sand = artifacts your workflow writes, accent = the degraded state that long exploration drifts into by itself. States ② and ③ avoid it or recover from it.</p>
+<pre class="mermaid" data-diagram="4">stateDiagram-v2
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+state &quot;① Explore phase&quot; as s1
+state &quot;② Write scratchpad&quot; as s2
+state &quot;③ Delegate to subagent&quot; as s3
+state &quot;④ Context degraded&quot; as s4
+state &quot;⑤ Compact or fresh session&quot; as s5
+state &quot;⑥ Export state and manifest&quot; as s6
+state &quot;⑦ Resume from manifest&quot; as s7
+[*] --> s1
+s1 --> s2: records findings
+s2 --> s1: keeps exploring
+s1 --> s3: verbose question
+s3 --> s1: summary returns
+s1 --> s4: many turns pass
+s4 --> s5: typical-pattern answers
+s5 --> s1: scratchpad plus phase summary
+s2 --> s6: phase ends
+s6 --> s7: crash or restart
+s7 --> s1: state injected into prompts
+class s1 slate
+class s3 slate
+class s2 sand
+class s5 sand
+class s6 sand
+class s7 sand
+class s4 accent</pre>
+
+<ol>
+<li>① The main agent explores and coordinates at a high level.</li>
+<li>② Key findings go into a scratchpad file as soon as they are found.</li>
+<li>③ Verbose questions go to a subagent; only the summary returns.</li>
+<li>④ Exploring long enough degrades the window by itself: inconsistent answers, "typical patterns" instead of discovered classes.</li>
+<li>⑤ Recover with <code>/compact</code> or a fresh session; the scratchpad and phase summary carry the facts back in.</li>
+<li>⑥ At each phase boundary every agent exports structured state and a manifest indexes it.</li>
+<li>⑦ After a crash the coordinator loads the manifest and injects each agent's state into its prompt.</li>
+</ol>
+<h2 id="5-decision-rules-and-trade-offs">5. Decision rules and trade-offs</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s5"> Done</label></p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>If…</th>
+<th>Choose…</th>
+<th>Because…</th>
+<th>Not… because…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>amounts, dates or IDs go wrong late in a session</td>
+<td>case facts block refreshed each turn, outside the summary; per-issue context layer (TS 5.1)</td>
+<td>summaries blur numbers; a structured block does not</td>
+<td>summarizing more often: each pass loses more</td>
+</tr>
+<tr>
+<td>tool outputs are large and mostly irrelevant</td>
+<td>trim to relevant fields before appending (TS 5.1)</td>
+<td>accumulation is permanent</td>
+<td>dropping turns: the API needs full history</td>
+</tr>
+<tr>
+<td>synthesis misses middle sources</td>
+<td>summary first, headers, question last; upstream agents return structured findings with metadata (TS 5.1)</td>
+<td>start and end are read reliably; structured output is smaller</td>
+<td>fewer sources: coverage drops</td>
+</tr>
+<tr>
+<td>the customer asks for a human</td>
+<td>escalate immediately (TS 5.2)</td>
+<td>an explicit request is a trigger in itself</td>
+<td>investigating first: it reads as refusal</td>
+</tr>
+<tr>
+<td>angry customer, simple issue</td>
+<td>acknowledge, offer the fix, escalate if repeated (TS 5.2)</td>
+<td>tone does not measure complexity</td>
+<td>a sentiment threshold: it escalates easy cases</td>
+</tr>
+<tr>
+<td>policy is silent on the request</td>
+<td>escalate as a policy gap (TS 5.2)</td>
+<td>an autonomous answer invents policy</td>
+<td>resolving because it looks easy</td>
+</tr>
+<tr>
+<td>a lookup returns several matches</td>
+<td>ask for another identifier (TS 5.2)</td>
+<td>clarification is cheap and certain</td>
+<td>heuristic selection: refunds go astray</td>
+</tr>
+<tr>
+<td>a subagent cannot reach a source</td>
+<td>bounded local retry, then structured error context with partial results and alternatives (TS 5.3)</td>
+<td>the coordinator must choose retry, reroute or proceed</td>
+<td>empty success or a generic status: both hide the failure</td>
+</tr>
+<tr>
+<td>a query finds nothing</td>
+<td>success with an empty result (TS 5.3)</td>
+<td>it is a valid answer</td>
+<td>marking it an error: it triggers retries</td>
+</tr>
+<tr>
+<td>the agent cites "typical patterns"</td>
+<td>scratchpad plus delegation, then <code>/compact</code> or a seeded fresh session (TS 5.4)</td>
+<td>facts persist in files</td>
+<td>a bigger window: degradation is gradual</td>
+</tr>
+<tr>
+<td>a multi-agent run may crash</td>
+<td>state exports plus a manifest loaded on resume (TS 5.4)</td>
+<td>work resumes from the last phase</td>
+<td>session history alone: subagent state is not in it</td>
+</tr>
+<tr>
+<td>leadership wants to automate high-confidence extractions</td>
+<td>segment by document type and field, calibrate on a labeled set, keep stratified sampling running (TS 5.5)</td>
+<td>aggregates hide weak segments; raw scores mislead</td>
+<td>trusting the headline number</td>
+</tr>
+<tr>
+<td>two credible sources disagree</td>
+<td>keep both with attribution and dates; coordinator reconciles (TS 5.6)</td>
+<td>selection is fabrication; dates may explain the gap</td>
+<td>averaging or newest-wins: provenance is lost</td>
+</tr>
+<tr>
+<td>a report mixes finance, news and technical detail</td>
+<td>render by type; separate established from contested (TS 5.6)</td>
+<td>form carries meaning</td>
+<td>one uniform format: tables and caveats die</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-anti-patterns-and-distractors">6. Anti-patterns and distractors</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s6"> Done</label></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Distractor you will see</th>
+<th>Why it is wrong</th>
+<th>What the right answer does instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Tell the summarizer to preserve important details" or "summarize more often"</td>
+<td>compression still blurs numbers</td>
+<td>case facts block outside the summary (TS 5.1)</td>
+</tr>
+<tr>
+<td>"Send only the latest message to save tokens"</td>
+<td>the API is stateless; dropped turns break coherence</td>
+<td>full history, trimmed tool results (TS 5.1)</td>
+</tr>
+<tr>
+<td>"Increase max_tokens" or "use a larger context window"</td>
+<td>neither changes what enters context or where it sits</td>
+<td>trimming, ordering, structured upstream output, scratchpads (TS 5.1, 5.4)</td>
+</tr>
+<tr>
+<td>"Escalate when sentiment is negative"</td>
+<td>tone does not correlate with complexity</td>
+<td>explicit criteria and few-shot examples on the three triggers (TS 5.2)</td>
+</tr>
+<tr>
+<td>"Rate confidence and escalate below a threshold"</td>
+<td>self-reported confidence is poorly calibrated</td>
+<td>explicit criteria on the three triggers (TS 5.2)</td>
+</tr>
+<tr>
+<td>"Attempt one resolution before any escalation"</td>
+<td>ignores the explicit-request trigger</td>
+<td>escalate immediately on request (TS 5.2)</td>
+</tr>
+<tr>
+<td>"Pick the record with the most recent order"</td>
+<td>heuristic selection misidentifies accounts</td>
+<td>ask for an additional identifier (TS 5.2)</td>
+</tr>
+<tr>
+<td>"Return a generic status after retries"</td>
+<td>hides attempted query, partial results, alternatives</td>
+<td>structured error context after bounded local retry (TS 5.3)</td>
+</tr>
+<tr>
+<td>"Return an empty result marked successful"</td>
+<td>silent suppression; confident incomplete reports</td>
+<td>distinguish access failure from empty result (TS 5.3)</td>
+</tr>
+<tr>
+<td>"Terminate the whole workflow"</td>
+<td>discards every other subagent's work</td>
+<td>coordinator chooses retry, reroute or proceed; coverage notes (TS 5.3)</td>
+</tr>
+<tr>
+<td>"Re-read everything before each answer" or "paste the whole transcript into a new session"</td>
+<td>refills the window with stale output</td>
+<td>scratchpad; phase summary; manifest (TS 5.4)</td>
+</tr>
+<tr>
+<td>"97% overall, automate above 0.9" or "sample only low-confidence items"</td>
+<td>aggregates mask segments; the automated bucket goes unmeasured</td>
+<td>segment analysis, calibration, stratified sampling of high-confidence outputs (TS 5.5)</td>
+</tr>
+<tr>
+<td>"Average the conflicting statistics" or "prefer the newest source"</td>
+<td>invents a value or discards provenance</td>
+<td>annotate both with source and date; coordinator reconciles (TS 5.6)</td>
+</tr>
+<tr>
+<td>"Convert everything to bullet points"</td>
+<td>destroys tables and caveats</td>
+<td>content-appropriate rendering; established versus contested sections (TS 5.6)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-worked-scenario">7. Worked scenario</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s7"> Done</label></p>
+<p><strong>Scenario:</strong> Customer Support Resolution Agent (Scenario 1), with <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code> and <code>escalate_to_human</code>; target 80%+ first-contact resolution.</p>
+<p><strong>Symptom →</strong> FCR is 61%. In sessions over 20 turns, 9% of refund confirmations quote a wrong amount or date. Most are two-issue sessions (a return plus a billing dispute); the harness summarized every 10 turns and each <code>lookup_order</code> appended 40+ fields. Meanwhile 18% of escalations happen on the first message when it contains "ridiculous" or "unacceptable", even for standard damage replacements. Customers who type "let me speak to a person" get a lookup and a proposed fix first, and 40% repeat the demand.</p>
+<p><strong>Diagnosis →</strong> Pattern one is progressive summarization plus tool-result accumulation (TS 5.1): numbers and dates go first, and two issues merge once their facts blur. Pattern two is miscalibrated escalation (TS 5.2): the prompt treats sentiment as a trigger and ignores explicit requests.</p>
+<p><strong>Fix →</strong> Trim each <code>lookup_order</code> result to five fields before it enters context. Extract transactional facts into a case facts block with one entry per issue, rebuilt and placed in every prompt outside the summary. Rewrite the escalation criteria with few-shot examples covering the three triggers, the frustrated-but-simple case (acknowledge, offer the fix, escalate only if repeated) and several <code>get_customer</code> matches (ask for another identifier).</p>
+<p><strong>Why the alternatives lose →</strong> Summarizing more often or telling the summarizer to "keep details" still compresses numbers; a larger window delays the problem and leaves the 40-field results in place. A sentiment classifier formalizes the mistake in the logs, and a mandatory resolution attempt would grow the 40% repeat-demand group.</p>
+<p><strong>Exact facts survive 20 turns because they travel outside the summary, and the explicit request beats tone</strong></p>
+<p><em>How to read this:</em> time runs downward. Legend: solid arrow = call or message, dashed arrow = tool return, self-arrow on the agent = harness step. Message ⑦ is the explicit request that forces the handoff.</p>
+<pre class="mermaid" data-diagram="5">sequenceDiagram
+participant U as Customer
+participant A as Agent
+participant O as lookup_order
+participant H as escalate_to_human
+U->>A: ① return on order 88213 and a disputed 39.00 charge
+A->>O: lookup 88213, then invoice 1192
+O-->>A: ② 40+ fields each
+A->>A: ③ trim to 5 fields, write case facts per issue
+Note over A: ④ every prompt = system + case facts + trimmed history + new message
+U->>A: ⑤ this is ridiculous, just fix it
+A->>U: ⑥ acknowledges, offers refund 247.50 on 88213 and opens dispute 1192
+U->>A: ⑦ I want a person
+A->>H: ⑧ handoff with case facts and recommended action</pre>
+
+<ol>
+<li>① Two issues in one message become two case facts entries.</li>
+<li>② Each lookup returns 40+ fields.</li>
+<li>③ The harness keeps five and writes exact amounts, dates and statuses per issue.</li>
+<li>④ Every later prompt carries those facts verbatim, however the history is summarized.</li>
+<li>⑤ Frustration without a request for a human is not a trigger.</li>
+<li>⑥ The agent acknowledges and offers the resolution, quoting the exact amount.</li>
+<li>⑦ An explicit request for a person is a trigger.</li>
+<li>⑧ Escalate immediately, passing case facts and a recommended action so the human can act without the transcript.</li>
+</ol>
+<h2 id="8-practice-questions">8. Practice questions</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s8"> Done</label></p>
+<p>Answer all 10, then check the key. Multiple-response items say how many to select.</p>
+<p class="q-head" id="q1"><span class="chip chip-q">Q1</span><span class="chip chip-ts">TS 5.1</span><span class="chip chip-mode">single answer</span></p>
+<p>Your support agent's sessions average 30 turns. To stay within budget, the harness replaces turns older than 10 with a model-written summary. In 9% of long sessions the agent confirms a refund of $89.99 when the order total was $98.99, or promises the wrong delivery date. Which change most directly fixes this?<br />
+A. Extract amounts, dates, order numbers and statuses into a case facts block at each turn and include it in every prompt outside the summarized history.<br />
+B. Add "preserve all important details" to the summarizer's instructions.<br />
+C. Summarize every 5 turns instead of every 10 so each summary covers less material.<br />
+D. Increase max_tokens so the summarizer can write longer, more complete summaries.</p>
+<p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
+<p>First-contact resolution is 72%. Logs show 18% of escalations occur on the first message when it contains "furious" or "unacceptable", even for standard damage replacements with photo evidence. When customers write "let me talk to a person", the agent first runs get_customer and lookup_order and proposes a fix; 40% then repeat the demand. Which single change addresses both patterns?<br />
+A. Rewrite the escalation criteria with few-shot examples: escalate immediately on an explicit request; for frustrated customers with straightforward issues, acknowledge and offer the resolution, escalating only if they reiterate.<br />
+B. Add a sentiment classifier and escalate automatically when negativity exceeds a threshold.<br />
+C. Require the agent to attempt one resolution before any escalation to protect the FCR target.<br />
+D. Add a PreToolUse hook that blocks <code>escalate_to_human</code> on a session's first message so a resolution is always attempted first.</p>
+<p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 5.3</span><span class="chip chip-mode">single answer</span></p>
+<p>In your research system, the document analysis subagent queries a regulatory filings API. When the API returns HTTP 503, the subagent returns an empty findings list with status "success". Reports on affected topics read confidently but are thin; nobody noticed for nine days. Which change best enables the coordinator to recover?<br />
+A. Return structured error context: failure type (access failure, 503), the attempted query, partial findings from sources that loaded, and suggested alternatives.<br />
+B. Raise an exception that stops the whole run and pages an operator.<br />
+C. Return <code>{"status": "unavailable"}</code> and nothing else; the coordinator's own retry policy takes over.<br />
+D. Keep retrying inside the subagent until the API recovers before returning anything.</p>
+<p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 5.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A developer-productivity agent has spent two hours exploring a 900-file legacy monolith. It now answers questions about the payment module with "typically a PaymentService class would…" although it read PaymentGateway and LedgerWriter earlier, and its answers about the same class contradict each other. What most effectively keeps the rest of the session grounded?<br />
+A. Have the agent record key findings (class names, paths, dependencies) in a scratchpad file as it goes, consult it for later questions, and delegate verbose searches to subagents.<br />
+B. Instruct the agent to re-read every file it has already seen before answering each question.<br />
+C. Switch to a model with a larger context window so the earlier reads fit comfortably.<br />
+D. Start a new session and paste the full two-hour transcript into the first message.</p>
+<p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 5.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>Your extraction pipeline scores 97.2% field accuracy on a 2,000-document labeled validation set. Leadership proposes auto-approving every extraction with model confidence of 0.9 or higher and halving the review team. Which TWO steps should you complete before automating?<br />
+A. Break accuracy down by document type and by field and confirm that every segment meets the target.<br />
+B. Calibrate the threshold per field against the labeled validation set so that 0.9 maps to an acceptable error rate, and route everything below it to review.<br />
+C. Raise the auto-approval threshold to 0.95 across all fields as a uniform safety margin.<br />
+D. Direct the remaining reviewers to sample only extractions below 0.9, since high-confidence outputs have been shown to be safe.</p>
+<p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 5.6</span><span class="chip chip-mode">single answer</span></p>
+<p>A published report states "the market grew 12% last year". One source reported 12% for 2023; another reported 7% for 2024. The synthesis agent used one figure and dropped the attribution. Which change prevents this class of error?<br />
+A. Require subagents to output claim-source mappings with dates and excerpts, and have synthesis keep both values annotated with source and date in a contested or time-series section.<br />
+B. Have the synthesis agent average conflicting figures and report the mean.<br />
+C. Instruct the synthesis agent to prefer the most recent source and discard older figures.<br />
+D. Add a final pass that re-searches the web for every number in the report to attach a citation.</p>
+<p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 5.1</span><span class="chip chip-mode">select TWO</span></p>
+<p>Your coordinator forwards each web-search subagent's full output (about 9,000 tokens including its reasoning) to the synthesis subagent. With six or more sources, synthesis runs short of context and its reports consistently omit findings from the third through fifth sources. Which TWO changes address the problem?<br />
+A. Modify the search subagent to return structured findings (key facts, citations, relevance scores, dates) instead of verbose content and reasoning chains.<br />
+B. Have the coordinator place a key-findings summary at the beginning of the aggregated input and organize the detailed results under explicit section headers, one per source.<br />
+C. Forward only the first and last two sources, since those positions are processed most reliably.<br />
+D. Have the synthesis subagent re-fetch each source URL itself rather than relying on the coordinator's input.</p>
+<p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
+<p>get_customer is called with a stated name and returns three records for "J. Rivera". The agent selects the record with the most recent order and proceeds; 2% of refunds in these cases go to the wrong account. What should the agent do instead?<br />
+A. Ask the customer for an additional identifier (email, order number or phone) whenever a lookup returns more than one match.<br />
+B. Change get_customer to return only the most recently active matching record.<br />
+C. Proceed with the record whose name matches most exactly and note the assumption in the transcript.<br />
+D. Escalate to a human whenever more than one match is returned.</p>
+<p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 5.4</span><span class="chip chip-mode">single answer</span></p>
+<p>An Agent SDK coordinator runs six subagents over about 90 minutes to map a legacy system. A crash at minute 70 lost all progress, and the team re-ran from zero. How should you design for recovery?<br />
+A. Have each subagent export structured state to a known location at each phase boundary. On resume the coordinator loads its manifest and injects each agent's state into its prompt.<br />
+B. Raise the coordinator's maximum turn count so it is less likely to stop before finishing.<br />
+C. Keep all state in the coordinator's conversation history and rely on resuming that session after a crash.<br />
+D. Run the six subagents sequentially so that a crash affects only one of them.</p>
+<p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 5.6</span><span class="chip chip-mode">single answer</span></p>
+<p>Your report generator converts every finding into bullet points. Quarterly revenue tables lose their column alignment, a caveat that one finding came from a self-reported survey of 40 people disappears, and single-source claims sit beside findings supported by five sources with no distinction. Which change fixes the report?<br />
+A. Separate well-established from contested findings in explicit sections, preserve each source's own characterization and caveats, and render financial data as tables, news as prose and technical findings as lists.<br />
+B. Instruct the generator to output everything as one large markdown table for consistency.<br />
+C. Have the generator drop any finding supported by only one source.<br />
+D. Ask the generator to attach a confidence score to each bullet and sort the bullets by it.</p>
+<h3 id="answer-key">Answer key</h3>
+<p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
+
+<p>Progressive summarization blurs numbers and dates; a case facts block keeps transactional facts verbatim in every prompt outside the summary (TS 5.1). B: a vague instruction cannot stop compression. C: more passes lose more. D: max_tokens bounds output length; longer summaries still paraphrase numbers.</p>
+<p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A</span></p>
+
+<p>Both patterns are decision-boundary errors: tone is treated as a trigger and explicit requests are not honored. Explicit criteria with few-shot examples fix both (TS 5.2). B: formalizes the sentiment mistake. C: violates the explicit-request trigger and grows repeat demands. D: makes the second mistake deterministic, refusing a first-message "I want a person" in code; a judgment call is not a rule for a hook.</p>
+<p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+
+<p>Structured error context lets the coordinator retry, reroute or proceed with a coverage note, and distinguishes an access failure from a genuine empty result (TS 5.3). B: terminates the workflow and discards other subagents' work. C: a bare status hides what was attempted and found. D: unbounded retry blocks the pipeline and returns nothing if the outage lasts.</p>
+<p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A</span></p>
+
+<p>"Typical pattern" answers and self-contradiction are the named symptoms of context degradation; scratchpads plus delegation move facts out of the crowded window (TS 5.4). B: re-reading refills the window. C: a larger window delays the same gradual loss. D: pasting the transcript recreates the bloat with stale output; a phase summary is the right seed.</p>
+<p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A, B</span></p>
+
+<p>Aggregate accuracy can hide a weak document type or field, and a raw confidence score becomes a routing signal only after per-field calibration on labeled data (TS 5.5). C: a uniform higher threshold is still uncalibrated and ignores segments. D: sampling only low-confidence outputs leaves the automated bucket unmeasured; stratified sampling must include high-confidence extractions.</p>
+<p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+
+<p>The figures are temporal, not contradictory, and attribution was lost in synthesis; claim-source mappings with dates, kept and reported as contested or as a series, fix both (TS 5.6). B: averaging fabricates a value no source stated. C: newest-wins discards provenance and may hide a trend. D: citations reconstructed afterwards cannot recover the original source.</p>
+<p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A, B</span></p>
+
+<p>The upstream fix shrinks the input and adds the metadata synthesis needs. The ordering fix puts key findings in a reliably read position and gives each source a header so middle sources are not skipped (TS 5.1). C: discards coverage. D: duplicates work and pushes more raw content into the constrained agent.</p>
+<p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
+
+<p>Multiple matches require clarification; another identifier resolves the ambiguity cheaply (TS 5.2). B: hides the ambiguity inside the tool and still guesses. C: name similarity is also a heuristic. D: over-escalates a case the agent can resolve with one question, hurting FCR.</p>
+<p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
+
+<p>Structured state exports plus a manifest loaded on resume are the named crash-recovery design (TS 5.4). B: a higher turn cap does not recover lost work. C: subagent state is not in the coordinator's history, and a 70-minute context carries stale results. D: slower, and completed work is still lost unless persisted.</p>
+<p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
+
+<p>Three provenance failures: lost methodological context, no separation of established from contested findings, and uniform formatting that destroys tables (TS 5.6). B: another uniform format with the same losses. C: single-source findings should be annotated, not deleted. D: a self-reported score restores neither the caveat nor the table.</p>
+<h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s9"> Done</label></p>
+<ul>
+<li>Treating "pass full history" and "trim tool outputs" as opposites. Every turn stays; each tool result enters already trimmed (TS 5.1).</li>
+<li>Reading "complex case" or "angry customer" in a stem as a trigger. Check for the three named triggers first; if none is present, the right answer resolves (TS 5.2).</li>
+<li>Confusing the two confidence stories: self-reported confidence as an escalation proxy is unreliable (TS 5.2); field-level confidence calibrated on labeled data is a legitimate routing signal (TS 5.5).</li>
+<li>Choosing "retry with backoff, then return a generic status". The retry is fine; the generic status is the error (TS 5.3).</li>
+<li>Mixing up the two long-session problems. Still-valid discovery output filling the window calls for a scratchpad, delegation and <code>/compact</code> (TS 5.4). Stale results after a rewrite call for a fresh session seeded with a summary (TS 1.7).</li>
+<li>Picking the option that merely contains the exam's keyword: "summarize more often", "a structured summary of the transcript" and "a confidence score per bullet" are all distractors. Check that the mechanism preserves the fact.</li>
+</ul>
+<h2 id="10-cheat-sheet">10. Cheat sheet</h2>
+<p><label class="done"><input type="checkbox" data-key="m5:s10"> Done</label></p>
+<ul>
+<li>Case facts block: exact IDs, amounts, dates, statuses, promises; rebuilt every turn; outside the summary; one entry per issue (TS 5.1).</li>
+<li>Trim tool results to relevant fields before they enter context (40+ to 5); still send full history every request (TS 5.1).</li>
+<li>Lost in the middle: summary first, headers per source, question last, long data at the top (TS 5.1).</li>
+<li>Upstream agents return structured facts, citations, relevance scores, dates and methods, not prose and reasoning (TS 5.1, 5.6).</li>
+<li>Escalate on explicit human request (immediately), policy gap or exception, no meaningful progress. Never on sentiment or self-reported confidence (TS 5.2).</li>
+<li>Angry but simple: acknowledge, offer the fix, escalate if repeated. Several matches: ask for another identifier (TS 5.2).</li>
+<li>Subagent failure report: failure type, attempted query, partial results, alternatives; local retry first; access failure is not an empty result; never silent success or whole-workflow termination; coverage annotations (TS 5.3).</li>
+<li>Long exploration: scratchpad file; delegate verbose questions to subagents (the guide's Task tool; current Claude Code: Agent tool); phase summaries seed new subagents; state exports plus manifest; <code>/compact</code> when the window fills (TS 5.4).</li>
+<li>Before automating extractions: accuracy by document type and field; field-level confidence calibrated on a labeled set; stratified sampling of high-confidence outputs; route low-confidence and contradictory sources to humans first (TS 5.5).</li>
+<li>One confidence rule: a model's number about itself is evidence only once checked against labels. Calibrated field-level confidence validated on labeled data may route review (TS 5.5; Module 4, TS 4.6); raw self-reported confidence must not gate escalation (TS 5.2) or extraction trust (TS 5.5).</li>
+<li>Provenance: claim-source mappings with excerpts and dates through synthesis; keep both conflicting values with attribution; established versus contested sections; tables for finance, prose for news, lists for technical findings (TS 5.6).</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>CCAR-F Exam Guide v1.0, Domain 5 — <code>source/CCAR-F-Exam-Guide-v1.0.txt</code></li>
+<li>Claude API — Context windows — https://platform.claude.com/docs/en/build-with-claude/context-windows</li>
+<li>Claude API — Messages API reference — https://platform.claude.com/docs/en/api/messages</li>
+<li>Claude API — Prompting best practices, "Long context prompting" — https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices</li>
+<li>Claude Code — Manage costs effectively — https://code.claude.com/docs/en/costs</li>
+<li>Claude Code — Subagents — https://code.claude.com/docs/en/sub-agents</li>
+<li>Claude Agent SDK — Subagents in the SDK — https://code.claude.com/docs/en/agent-sdk/subagents</li>
+<li>Anthropic Engineering — Effective context engineering for AI agents — https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</li>
+<li>Anthropic Engineering — How we built our multi-agent research system — https://www.anthropic.com/engineering/multi-agent-research-system</li>
+</ul>
+<h2 id="task-statement-coverage-map">Task-statement coverage map</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Task statement</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TS 5.1 Conversation context across long interactions</td>
+<td>§3, §4 diagram 1, §5 rows 1–3, §6 rows 1–3, §7, Q1, Q7</td>
+</tr>
+<tr>
+<td>TS 5.2 Escalation and ambiguity resolution</td>
+<td>§3, §4 diagram 2, §5 rows 4–7, §6 rows 4–7, §7, Q2, Q8</td>
+</tr>
+<tr>
+<td>TS 5.3 Error propagation across multi-agent systems</td>
+<td>§3, §4 diagram 3, §5 rows 8–9, §6 rows 8–10, Q3</td>
+</tr>
+<tr>
+<td>TS 5.4 Context in large codebase exploration</td>
+<td>§3, §4 diagram 4, §5 rows 10–11, §6 row 11, Q4, Q9</td>
+</tr>
+<tr>
+<td>TS 5.5 Human review workflows and confidence calibration</td>
+<td>§3, §5 row 12, §6 row 12, Q5</td>
+</tr>
+<tr>
+<td>TS 5.6 Provenance and uncertainty in multi-source synthesis</td>
+<td>§3, §5 rows 13–14, §6 rows 13–14, Q6, Q10</td>
+</tr>
+</tbody>
+</table></div></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../m4/">Previous: Module 4: Prompt Engineering &amp; Structured Output</a><a class="pager-next" href="../m6/">Next: Module 6: The Six Exam Scenarios</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
+  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

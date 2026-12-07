@@ -1,0 +1,130 @@
+{
+ "pages": {
+  "hub": {
+   "diagrams": 0,
+   "checkboxes": 0,
+   "keys": []
+  },
+  "m1": {
+   "diagrams": 4,
+   "checkboxes": 10,
+   "keys": [
+    "m1:s1",
+    "m1:s2",
+    "m1:s3",
+    "m1:s4",
+    "m1:s5",
+    "m1:s6",
+    "m1:s7",
+    "m1:s8",
+    "m1:s9",
+    "m1:s10"
+   ]
+  },
+  "m2": {
+   "diagrams": 5,
+   "checkboxes": 10,
+   "keys": [
+    "m2:s1",
+    "m2:s2",
+    "m2:s3",
+    "m2:s4",
+    "m2:s5",
+    "m2:s6",
+    "m2:s7",
+    "m2:s8",
+    "m2:s9",
+    "m2:s10"
+   ]
+  },
+  "m3": {
+   "diagrams": 5,
+   "checkboxes": 10,
+   "keys": [
+    "m3:s1",
+    "m3:s2",
+    "m3:s3",
+    "m3:s4",
+    "m3:s5",
+    "m3:s6",
+    "m3:s7",
+    "m3:s8",
+    "m3:s9",
+    "m3:s10"
+   ]
+  },
+  "m4": {
+   "diagrams": 5,
+   "checkboxes": 10,
+   "keys": [
+    "m4:s1",
+    "m4:s2",
+    "m4:s3",
+    "m4:s4",
+    "m4:s5",
+    "m4:s6",
+    "m4:s7",
+    "m4:s8",
+    "m4:s9",
+    "m4:s10"
+   ]
+  },
+  "m5": {
+   "diagrams": 5,
+   "checkboxes": 10,
+   "keys": [
+    "m5:s1",
+    "m5:s2",
+    "m5:s3",
+    "m5:s4",
+    "m5:s5",
+    "m5:s6",
+    "m5:s7",
+    "m5:s8",
+    "m5:s9",
+    "m5:s10"
+   ]
+  },
+  "m6": {
+   "diagrams": 8,
+   "checkboxes": 9,
+   "keys": [
+    "m6:how-to-use",
+    "m6:matrix",
+    "m6:s1",
+    "m6:s2",
+    "m6:s3",
+    "m6:s4",
+    "m6:s5",
+    "m6:s6",
+    "m6:the-five-judgments-the-exam-keeps-testing"
+   ]
+  },
+  "mock-1": {
+   "diagrams": 0,
+   "checkboxes": 0,
+   "keys": []
+  },
+  "mock-1-key": {
+   "diagrams": 0,
+   "checkboxes": 0,
+   "keys": []
+  },
+  "mock-2": {
+   "diagrams": 0,
+   "checkboxes": 0,
+   "keys": []
+  },
+  "mock-2-key": {
+   "diagrams": 0,
+   "checkboxes": 0,
+   "keys": []
+  },
+  "cheat-sheets": {
+   "diagrams": 0,
+   "checkboxes": 0,
+   "keys": []
+  }
+ },
+ "build_hash": "d674958542"
+}

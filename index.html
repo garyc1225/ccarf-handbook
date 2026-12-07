@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CCAR-F Exam Prep Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="./css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="./css/content.css?v=d674958542">
+</head>
+<body data-page="hub" data-root="./" data-progress-total="0">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="./">CCAR-F Handbook</a>
+    <span class="page-title">CCAR-F Exam Prep Handbook</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#how-to-use-this-handbook" data-label="How to use this handbook">Use</a><a href="#exam-at-a-glance" data-label="Exam at a glance">Exam</a><a href="#domain-weights" data-label="Domain weights">Weights</a><a href="#modules" data-label="Modules">Modules</a><a href="#domain-scenario-matrix" data-label="Domain ↔ scenario matrix">Matrix</a><a href="#reading-paths" data-label="Reading paths">Paths</a><a href="#conventions" data-label="Conventions">Conventions</a><a href="#which-pattern-when" data-label="Which pattern when">Patterns</a><a href="#glossary" data-label="Master glossary">Glossary</a><a href="#official-links" data-label="Official links">Links</a></nav>
+  <main id="content" class="content"><h1 id="ccar-f-exam-prep-handbook">CCAR-F Exam Prep Handbook</h1>
+<blockquote class="callout">
+<p><strong>Suggested use — start here.</strong> Read Modules 1 → 6 in order over about two weeks (≈ 1 hour a day). Then sit <strong>Mock Exam 1</strong> untimed, score yourself by domain with its Answer Key, and reread the cheat sheets and Terminology tables of your weakest domains. Finish with <strong>Mock Exam 2</strong> under exam conditions: 120 minutes, no notes, aim for 45+ of 60. The night before the exam read only the Module 1–5 cheat sheets, Module 6's one-minute summaries and "The five judgments the exam keeps testing", then stop. Tick the checkbox under each section as you finish it.</p>
+</blockquote>
+<p>The Claude Certified Architect – Foundations exam (code CCAR-F) validates that you can make informed trade-off decisions when building production systems with Claude Code, the Claude Agent SDK, the Claude API and the Model Context Protocol (MCP). Every question is scenario-based: it describes a production symptom inside one of six realistic systems and asks for the best judgment call, not a recalled fact. This handbook is a complete study course for that exam. It was built from the official exam guide, version 1.0 of July 2026, and covers every task statement in the blueprint. Each technical fact was verified against Anthropic's current documentation, every module was independently reviewed, and where the exam's vocabulary has drifted from the current docs, the module says so in one line.</p>
+<h2 id="how-to-use-this-handbook">How to use this handbook</h2>
+<p>Each module is a separate doc in this folder. Every domain module (Modules 1 to 5) has the same ten numbered sections, so you always know where to look:</p>
+<ol>
+<li><strong>Why the exam tests this</strong> — the domain's weight, which scenarios draw on it, and the judgment a passing candidate can make.</li>
+<li><strong>Terminology</strong> — a table of every term, its plain meaning, the cue words a question uses, and the distractor it is paired with.</li>
+<li><strong>Core ideas and intuition</strong> — one subsection per task statement, explaining the central idea in plain language.</li>
+<li><strong>How it works</strong> — annotated diagrams with numbered callouts that walk through the mechanism step by step.</li>
+<li><strong>Decision rules and trade-offs</strong> — an "If… choose… because… not…" table you can apply directly to exam options.</li>
+<li><strong>Anti-patterns and distractors</strong> — the wrong answers you will see, why they are wrong, and what the right answer does instead.</li>
+<li><strong>Worked scenario</strong> — one exam scenario taken from symptom to diagnosis to fix, with the losing alternatives explained.</li>
+<li><strong>Practice questions</strong> — ten items in the exam's voice, with a key that explains every option, right and wrong.</li>
+<li><strong>Common mistakes and red flags</strong> — the slips candidates make under time pressure.</li>
+<li><strong>Cheat sheet</strong> — the whole module compressed to a bulleted page.</li>
+</ol>
+<p>Under every section heading sits a <code>- [ ] Done</code> checkbox. Tick it as you finish, so the folder doubles as your progress tracker.</p>
+<p>Read the modules in order the first time; the domains build on one another, and Module 6 assumes you know all five. Before the exam, reread the cheat sheets, the Terminology tables and Module 6, then sit Mock 2 under time.</p>
+<h2 id="exam-at-a-glance">Exam at a glance</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credential</td>
+<td>Claude Certified Architect – Foundations (CCAR-F)</td>
+</tr>
+<tr>
+<td>Number of items</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Time limit</td>
+<td>120 minutes</td>
+</tr>
+<tr>
+<td>Item format</td>
+<td>Multiple-choice and multiple-response; each item states how many responses to select</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>4 scenarios drawn at random from a bank of 6</td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td>Scaled 100–1,000; cut score 720; criterion-referenced, not graded on a curve</td>
+</tr>
+<tr>
+<td>Score report</td>
+<td>Pass/fail with scaled score, plus percent-correct by domain</td>
+</tr>
+<tr>
+<td>Fee</td>
+<td>$125 USD per attempt</td>
+</tr>
+<tr>
+<td>Validity</td>
+<td>12 months from the date awarded</td>
+</tr>
+<tr>
+<td>Renewal</td>
+<td>Free, non-proctored assessment on the Anthropic Partner Academy if renewed on time; full exam at full fee if the credential lapses</td>
+</tr>
+<tr>
+<td>Retakes</td>
+<td>Waiting periods of 14, 30 and 90 days after the first, second and third failed attempts; at most 4 attempts per rolling 12 months</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>Proctored through Pearson VUE: online proctoring or a Pearson test center</td>
+</tr>
+<tr>
+<td>Cancel or reschedule</td>
+<td>Up to 24 hours before the appointment; changes inside 24 hours forfeit the fee</td>
+</tr>
+<tr>
+<td>Identification</td>
+<td>Valid, unexpired government-issued photo ID; the name must match the registration exactly</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="domain-weights">Domain weights</h2>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Domain</th>
+<th>Weight</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Agentic Architecture &amp; Orchestration</td>
+<td>27%</td>
+<td><a href="m1/">Module 1</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tool Design &amp; MCP Integration</td>
+<td>18%</td>
+<td><a href="m2/">Module 2</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Claude Code Configuration &amp; Workflows</td>
+<td>20%</td>
+<td><a href="m3/">Module 3</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Prompt Engineering &amp; Structured Output</td>
+<td>20%</td>
+<td><a href="m4/">Module 4</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Context Management &amp; Reliability</td>
+<td>15%</td>
+<td><a href="m5/">Module 5</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Domain 1 alone is worth more than a quarter of the exam, so give it the most time. Domain 5 is the lightest by weight but is a primary domain in four of the six scenarios, so its judgment calls show up almost everywhere.</p>
+<h2 id="modules">Modules</h2>
+<ul>
+<li>Module 1: <a href="m1/">Agentic Architecture &amp; Orchestration</a> — the agentic loop and <code>stop_reason</code>, hub-and-spoke coordinators and isolated subagents, the Task tool and <code>allowedTools</code>, hooks versus prompts for enforcement, prompt chaining versus adaptive decomposition, and <code>--resume</code> versus <code>fork_session</code> versus a fresh session.</li>
+<li>Module 2: <a href="m2/">Tool Design &amp; MCP Integration</a> — tool descriptions as the selection mechanism, structured MCP errors with <code>isError</code> and <code>isRetryable</code>, scoping tools per agent, the three <code>tool_choice</code> modes, <code>.mcp.json</code> versus <code>~/.claude.json</code>, MCP resources, and the six built-in tools.</li>
+<li>Module 3: <a href="m3/">Claude Code Configuration &amp; Workflows</a> — the CLAUDE.md hierarchy and <code>@import</code>, commands and skills with their frontmatter, <code>.claude/rules/</code> with <code>paths:</code> globs, plan mode versus direct execution, iterative refinement, and CI runs with <code>-p</code>, <code>--output-format json</code> and <code>--json-schema</code>.</li>
+<li>Module 4: <a href="m4/">Prompt Engineering &amp; Structured Output</a> — explicit criteria over confidence wording, few-shot examples for ambiguous cases, <code>tool_use</code> with JSON schemas, validation and retry loops, the Message Batches API, and independent multi-pass review.</li>
+<li>Module 5: <a href="m5/">Context Management &amp; Reliability</a> — case facts blocks and trimmed tool results, lost-in-the-middle ordering, escalation triggers, structured error propagation, scratchpads and manifests for long explorations, confidence calibration, and provenance.</li>
+<li>Module 6: <a href="m6/">The Six Exam Scenarios</a> — opens with "How to use this module" and the scenario-to-domain matrix, then one section per scenario: the system diagram with callouts, a "What they will ask" table, sample questions (the official ones re-explained for Scenarios 1, 2, 3 and 5; an original one in the guide's style for Scenarios 4 and 6), and a one-minute summary; closes with "The five judgments the exam keeps testing".</li>
+<li><a href="mock-1/">Mock Exam 1</a> · <a href="mock-1-key/">Answer Key 1</a> — 60 items across 4 scenarios, closed-book, 120 minutes; the key explains every option.</li>
+<li><a href="mock-2/">Mock Exam 2</a> · <a href="mock-2-key/">Answer Key 2</a> — a second full form; sit it last, under exam conditions.</li>
+</ul>
+<h2 id="domain-scenario-matrix">Domain ↔ scenario matrix</h2>
+<p>A ● marks a domain the exam guide lists as primary for that scenario. Questions from other domains can still appear inside a scenario, but the primary domains supply most of them.</p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th style="text-align: center;">D1 Agentic Architecture</th>
+<th style="text-align: center;">D2 Tool Design &amp; MCP</th>
+<th style="text-align: center;">D3 Claude Code Config</th>
+<th style="text-align: center;">D4 Prompt Engineering</th>
+<th style="text-align: center;">D5 Context &amp; Reliability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Customer Support Resolution Agent</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>2 Code Generation with Claude Code</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>3 Multi-Agent Research System</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>4 Developer Productivity with Claude</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>5 Claude Code for Continuous Integration</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>6 Structured Data Extraction</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+</tr>
+</tbody>
+</table></div>
+<p>The exam shows 4 of these 6, chosen at random, so prepare all six and expect every domain to appear in at least one of your scenarios.</p>
+<h2 id="reading-paths">Reading paths</h2>
+<p><strong>Full course (2 weeks, ~1 h/day):</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Read</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>This hub; Module 1 §1–4</td>
+<td>Redraw the agentic-loop diagram from memory</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Module 1 §5–10</td>
+<td>Q1–Q10, check the key, tick the boxes</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Module 2 §1–6</td>
+<td>Write a four-sentence description for one of your own tools</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Module 2 §7–10</td>
+<td>Q1–Q10 and key</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Module 3 §1–5</td>
+<td>Open your own project's CLAUDE.md and <code>.claude/</code> folder and name each scope</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Module 3 §6–10</td>
+<td>Q1–Q10 and key</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Module 4 §1–5</td>
+<td>Sketch an extraction schema with a nullable field and an <code>"other"</code> enum</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Module 4 §6–10</td>
+<td>Q1–Q10 and key</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Module 5 §1–10</td>
+<td>Q1–Q10 and key</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Module 6 "How to use this module", the matrix, Scenarios 1–3</td>
+<td>Read each "What they will ask" table as a question list</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Module 6, Scenarios 4–6 and "The five judgments the exam keeps testing"</td>
+<td>Reread the five cheat sheets</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Mock Exam 1, 120 minutes, closed-book</td>
+<td>Score with Answer Key 1</td>
+</tr>
+<tr>
+<td>13</td>
+<td>§6 and §9 of the modules where you lost points</td>
+<td>Reread those Terminology tables</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Mock Exam 2 under time, then its key</td>
+<td>Night-before routine below</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>One-week sprint:</strong> Day 1: Module 1 in full. Day 2: Module 2 at cheat-sheet depth (§2, §5, §6, §10) plus Module 3 in full. Day 3: Module 4 in full. Day 4: Module 5 at cheat-sheet depth plus Module 6 in full. Day 5: Mock Exam 1 under time, then the key. Day 6: §6 and §9 of every module, then all five cheat sheets. Day 7: Mock Exam 2 under time, then the night-before routine. The split follows weight: the three domains at 20% or more (Modules 1, 3 and 4) get the full read, the two below 20% (Modules 2 and 5) get cheat-sheet depth. Do not skip §6 of Module 5 even in the sprint; Domain 5 is primary in four scenarios, and its distractors recur in all of them.</p>
+<p><strong>Night before:</strong> the cheat sheets of Modules 1–5, the one-minute summaries and "The five judgments the exam keeps testing" in Module 6, the "Which pattern when" table below, then sleep. Do not sit a mock the night before; it costs two hours and tells you nothing you can still act on.</p>
+<h2 id="conventions">Conventions</h2>
+<p><strong>Diagrams.</strong> Each diagram is preceded by a bold title that states the single takeaway and an italic "How to read this" line that gives the legend. Nodes carry numbered callouts ①②③, and a numbered list directly below the diagram explains each callout in one or two sentences. Colours are consistent across the handbook: slate = the model, or Claude's decision point; sand = your code or configuration (harness, hooks, CLAUDE.md, MCP server); sage = tools and external systems; paper = a neutral step or artifact; accent (rust) = the gate, the failure path, or the one thing the question hinges on. Sequence diagrams cannot carry colours, so they use the exam's actor names (Coordinator, Subagent, Hook, Tool) and arrow styles instead: solid for a request, dashed for a response, a note for a decision point.</p>
+<p><strong>Naming.</strong> The exam guide uses mid-2026 names. Every module teaches the exam's term first and, where the current docs have moved on, adds a one-line note beginning "Current docs call this …". The most common case: the guide's subagent-spawning Task tool is now shown as the Agent tool in Claude Code, and <code>allowedTools</code> must include <code>"Task"</code> (current docs: <code>"Agent"</code>).</p>
+<p><strong>Questions.</strong> Every practice item is tagged with its task statement, for example <code>TS 1.4</code>, so you can trace it to the blueprint. The header says "single answer" or "select TWO"; the real exam states the count the same way. Keys explain why the correct option wins and why each distractor loses.</p>
+<h2 id="which-pattern-when">Which pattern when</h2>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>If you need…</th>
+<th>Use…</th>
+<th>Not…</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deterministic ordering or a policy limit (verify identity before refunds; block refunds over $500)</td>
+<td>A hook or prerequisite gate in code</td>
+<td>A system-prompt instruction or few-shot examples; they have a non-zero failure rate</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Guaranteed schema-valid output</td>
+<td><code>tool_use</code> with a JSON <code>input_schema</code>, read from the <code>tool_use</code> block</td>
+<td>"Return JSON" in the prompt and parsing the text</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The model must call some tool, any tool</td>
+<td><code>tool_choice: "any"</code> (exam answer; current docs: the newest models reject <code>any</code>/forced and recommend <code>auto</code> with strict tools or structured outputs)</td>
+<td><code>"auto"</code>, which may answer in text</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>A specific tool must run first</td>
+<td>Forced <code>tool_choice</code> <code>{"type": "tool", "name": "…"}</code>, then follow-up turns (same current-docs caveat as above)</td>
+<td>Hoping the prompt orders the calls</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>The agent may legitimately answer in text</td>
+<td><code>tool_choice: "auto"</code></td>
+<td><code>"any"</code>, which forces a tool call even when none fits</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>A command every teammate gets on clone or pull</td>
+<td><code>.claude/commands/</code> in the repo</td>
+<td><code>~/.claude/commands/</code>, CLAUDE.md, or a <code>.claude/config.json</code> commands array (does not exist)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>A personal experiment that must not affect teammates</td>
+<td>User scope: <code>~/.claude/commands/</code>, <code>~/.claude/skills/</code> with a different name, <code>~/.claude.json</code> for MCP</td>
+<td>Project scope, which is committed and shared</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>Standards that apply to every session</td>
+<td>CLAUDE.md (project level, so teammates receive it)</td>
+<td>A skill, which loads on demand; <code>~/.claude/CLAUDE.md</code>, which only you see</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Conventions for files scattered across directories (<code>**/*.test.tsx</code>)</td>
+<td><code>.claude/rules/</code> files with <code>paths:</code> globs</td>
+<td>A CLAUDE.md in every subdirectory, or one root file with headers</td>
+<td>3</td>
+</tr>
+<tr>
+<td>A shared MCP server with a credential</td>
+<td><code>.mcp.json</code> (project) with <code>${GITHUB_TOKEN}</code> expansion</td>
+<td>A committed token, or each developer's <code>~/.claude.json</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>Verbose or exploratory skill output kept out of the main conversation</td>
+<td><code>context: fork</code> in the SKILL.md frontmatter</td>
+<td>Running the skill inline and compacting afterwards</td>
+<td>3</td>
+</tr>
+<tr>
+<td>A large architectural change, many files, several valid approaches</td>
+<td>Plan mode first, then execute the plan</td>
+<td>Direct execution with detailed upfront instructions</td>
+<td>3</td>
+</tr>
+<tr>
+<td>A single-file fix with a clear stack trace</td>
+<td>Direct execution</td>
+<td>Plan mode; it adds cost without reducing risk</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Overnight, weekly or otherwise non-blocking volume</td>
+<td>Message Batches API: 50% cost, up to 24 h, <code>custom_id</code> per request</td>
+<td>Realtime calls paid at full price</td>
+<td>4</td>
+</tr>
+<tr>
+<td>A blocking pre-merge check</td>
+<td>Realtime (synchronous) API</td>
+<td>Batches, which have no latency SLA</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Prior tool results are stale after code changes</td>
+<td>A fresh session with a structured summary injected</td>
+<td><code>--resume</code>, which carries the stale results</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Prior context is mostly valid</td>
+<td><code>--resume &lt;session-name&gt;</code>, naming the files that changed</td>
+<td>Re-exploring from scratch</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Two divergent approaches from one analysis baseline</td>
+<td><code>fork_session</code></td>
+<td>Two unrelated sessions that each redo the analysis</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unreliable tool selection between similar tools</td>
+<td>Richer descriptions first: input formats, example queries, edge cases, boundaries</td>
+<td>Few-shot examples, a routing layer, or merging the tools</td>
+<td>2</td>
+</tr>
+<tr>
+<td>An agent with too many tools (18 instead of 4–5)</td>
+<td>Scope the tool set to each agent's role</td>
+<td>A prompt reminder or a bigger model; both keep the 18-way choice</td>
+<td>2</td>
+</tr>
+<tr>
+<td>A simple, high-frequency lookup by a subagent (85% of verifications)</td>
+<td>A scoped cross-role tool such as <code>verify_fact</code>; complex cases still go through the coordinator</td>
+<td>Full web-search tool access for the subagent, or batching verifications to the end</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Claude Code in CI without hangs, with machine-readable findings</td>
+<td><code>-p</code> plus <code>--output-format json</code> plus <code>--json-schema</code></td>
+<td><code>CLAUDE_HEADLESS</code>, <code>--batch</code> (neither exists), or redirecting stdin</td>
+<td>3</td>
+</tr>
+<tr>
+<td>A review of code the same session just generated</td>
+<td>An independent second instance with no generation context</td>
+<td>Self-review instructions or extended thinking in the same session</td>
+<td>4</td>
+</tr>
+<tr>
+<td>A large multi-file PR reviewed inconsistently</td>
+<td>Per-file passes for local issues plus one integration pass for cross-file flow</td>
+<td>A bigger context window, consensus voting, or smaller PRs forced on developers</td>
+<td>1, 4</td>
+</tr>
+<tr>
+<td>Trust in high-confidence extractions before cutting human review</td>
+<td>Field-level confidence calibrated on labeled data, accuracy by document type and field, stratified sampling</td>
+<td>Aggregate accuracy or uncalibrated self-reported scores as the gate</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Correct escalation calibration</td>
+<td>Explicit criteria plus few-shot examples in the system prompt</td>
+<td>Sentiment analysis or self-reported confidence thresholds</td>
+<td>5</td>
+</tr>
+<tr>
+<td>A subagent failure the coordinator can recover from</td>
+<td>Structured error context: failure type, attempted query, partial results, alternatives</td>
+<td>A generic "unavailable" status, an empty result marked success, or killing the whole run</td>
+<td>2, 5</td>
+</tr>
+<tr>
+<td>Transactional facts that must survive a long conversation</td>
+<td>A persistent case facts block outside the summarized history</td>
+<td>Progressive summarization alone</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="glossary">Master glossary</h2>
+<p class="glossary-tools"><input type="search" id="glossary-filter" placeholder="Filter terms…" aria-label="Filter glossary"> <span id="glossary-count"></span></p>
+
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>Modules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access failure vs empty result</td>
+<td>Could not reach the source (timeout, HTTP 503; needs a retry decision) versus reached it and found nothing (a valid answer).</td>
+<td>Module 2, Module 5</td>
+</tr>
+<tr>
+<td>Adaptive (dynamic) decomposition</td>
+<td>Generating the next subtasks from what the previous step discovered.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>AgentDefinition</td>
+<td>One subagent type's configuration, listed under the <code>agents</code> option: <code>description</code> (when to use it), <code>prompt</code> (system prompt), <code>tools</code> (restrictions), optional <code>model</code>.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Agentic loop</td>
+<td>Send the conversation history (the full messages array, the model's only memory) to Claude, run any tool it asks for, append the result, repeat until Claude says it is finished.</td>
+<td>Module 1, Module 4</td>
+</tr>
+<tr>
+<td>Aggregate accuracy vs segment analysis</td>
+<td>One headline number ("97%") can hide weak segments; break accuracy down by document type and field.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td><code>allowed-tools</code></td>
+<td>Frontmatter listing the tools for the skill's run; the exam frames it as restriction.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>any</code></td>
+<td>Must call some tool, Claude's choice which.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td><code>argument-hint</code></td>
+<td>Autocomplete text telling developers what parameter to pass.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Attention dilution</td>
+<td>Quality drops when one pass covers too much.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Default: tool call or text, Claude's choice.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Business error</td>
+<td>Policy violation; legitimate but not allowed.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Case facts block / context layer</td>
+<td>Exact transactional facts (IDs, amounts, dates, statuses, promises) rebuilt every turn, kept outside the summarized history; a per-issue context layer does the same for multi-issue sessions.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Chunking</td>
+<td>Splitting an oversized document into parts that fit the context window.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Claim-source mapping</td>
+<td>Claim linked to source URL or document, excerpt and date, carried through synthesis.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td><code>.claude/commands/</code></td>
+<td>Project-scoped command files, committed.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>~/.claude/commands/</code></td>
+<td>User-scoped command files. Personal.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>~/.claude.json</code></td>
+<td>User-scoped MCP config in the home directory, private.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td><code>CLAUDE.local.md</code></td>
+<td>Personal project file that you add to <code>.gitignore</code>; loads after <code>CLAUDE.md</code>.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>CLAUDE.md</code></td>
+<td>Standing instructions Claude reads at session start. Guidance Claude reads, not a rule it must obey.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>.claude/rules/</code></td>
+<td>Topic files (<code>testing.md</code>, <code>api-conventions.md</code>). Without <code>paths:</code> they load at launch like <code>CLAUDE.md</code>.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>/compact</code></td>
+<td>Claude Code command that summarizes the conversation to free context; accepts a focus instruction. Still summarization.</td>
+<td>Module 3, Module 5</td>
+</tr>
+<tr>
+<td><code>conflict_detected</code></td>
+<td>Boolean the model sets when <code>stated_total</code> differs from the <code>calculated_total</code> it computes from the line items.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Constrained alternative</td>
+<td>Narrower tool that validates input.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Content-appropriate rendering</td>
+<td>Finance as tables, news as prose, technical findings as lists.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Contested finding</td>
+<td>Credible sources disagree; keep each value with its source.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Context degradation</td>
+<td>Recall and accuracy fall gradually as the window fills, before any hard limit.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Context extraction / structured fact extraction</td>
+<td>The exam's name for building the case facts block: pulling exact facts into a structured block the summary cannot touch.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td><code>context: fork</code></td>
+<td>Runs the skill in a subagent that never sees your conversation; the <code>SKILL.md</code> text is its prompt and only a summary returns.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Context isolation</td>
+<td>A subagent starts with a fresh context window (what the model can read while answering), seeing neither the coordinator's history nor other subagents' results.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Context window</td>
+<td>Everything the model can read while writing one response: system prompt, prior messages, tool results, tool definitions, its own output.</td>
+<td>Module 3, Module 5</td>
+</tr>
+<tr>
+<td>Coordinator (orchestrator)</td>
+<td>The agent that decomposes a task, delegates to subagents, aggregates results and scales effort to the query.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Coverage annotation</td>
+<td>A synthesis note on which findings are well supported and where failed sources left gaps.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Cross-role tool</td>
+<td>Narrow tool for a frequent need outside the role.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td><code>custom_id</code></td>
+<td>Your identifier on each batch request, echoed on its result.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Custom slash command</td>
+<td>A markdown file whose name becomes <code>/name</code>; the body is the prompt.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>detected_pattern</code></td>
+<td>Field recording which code construct triggered a finding.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Direct execution</td>
+<td>Normal mode: Claude edits as it goes.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Directory-level <code>CLAUDE.md</code></td>
+<td>A <code>CLAUDE.md</code> in a subdirectory; loads on demand when Claude works on a file there.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>disable-model-invocation</code></td>
+<td>Stops Claude loading a skill on its own; only <code>/name</code> runs it.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Replaces a unique anchor string.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Enrichment</td>
+<td>Later steps that add data to an extracted record, such as a vendor lookup.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td><code>enum</code></td>
+<td>A fixed list of allowed values, plus <code>"other"</code> with a free-text detail field for categories beyond the list and <code>"unclear"</code> for cases the document does not settle.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Environment variable expansion</td>
+<td><code>${VAR}</code> or <code>${VAR:-default}</code> resolved at runtime.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td><code>errorCategory</code></td>
+<td>Field naming the error class.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Escalation trigger</td>
+<td>One of three: an explicit human request (escalate immediately, no investigation first), a policy gap or exception (policy silent or ambiguous on the exact request), or no meaningful progress.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Explicit context passing</td>
+<td>Putting everything a subagent needs directly in its Task prompt, as structured records where each claim travels with its source URL, document name, page and date (content vs metadata separation).</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Explicit criteria</td>
+<td>A rule naming exactly what to flag and what to skip, with a concrete code example per severity level; a noisy category is disabled while its rule is rewritten.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Explore subagent</td>
+<td>Built-in read-focused subagent; searches in its own context, returns a summary.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Extended thinking</td>
+<td>Letting the model reason longer before it answers.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>False positive (FP)</td>
+<td>A reported finding that is wrong or not actionable.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Few-shot examples</td>
+<td>2–4 worked input/output pairs in the prompt that show the exact output shape and, for borderline cases, the reasoning behind the chosen action, so the model generalizes the judgment to new cases.</td>
+<td>Module 1, Module 2, Module 4, Module 5</td>
+</tr>
+<tr>
+<td>Field-level confidence (calibration)</td>
+<td>A confidence value the model attaches to each extracted field or finding; usable for routing only after calibration against labelled data.</td>
+<td>Module 4, Module 5</td>
+</tr>
+<tr>
+<td>First-contact resolution (FCR)</td>
+<td>Share of cases resolved without a handoff.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Forced selection</td>
+<td><code>{"type": "tool", "name": "..."}</code>: must call that tool.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>fork_session</td>
+<td>A new session that copies the baseline history and diverges, leaving the original untouched.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Full conversation history</td>
+<td>The API remembers nothing between calls, so each request carries every prior turn.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Generic error status; silent suppression</td>
+<td>A one-word failure ("search unavailable") that hides what was tried; a failure returned as an empty success.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Glob</td>
+<td>Finds file <em>paths</em> by pattern (<code>**/*.test.tsx</code>).</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Glob pattern</td>
+<td>File-matching pattern such as <code>**/*.test.tsx</code>.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Goal-oriented prompt</td>
+<td>A delegation prompt stating goal, quality criteria and format rather than step-by-step instructions.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Grep</td>
+<td>Searches file <em>contents</em>.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>The code around the model that sends requests, runs the tools Claude asks for, appends results and hosts hooks; the Agent SDK and Claude Code are ready-made harnesses.</td>
+<td>Module 1, Module 2, Module 5</td>
+</tr>
+<tr>
+<td>Hook</td>
+<td>Your code, run at a fixed point in the loop, in your process rather than the model's context.</td>
+<td>Module 1, Module 3</td>
+</tr>
+<tr>
+<td>Hub-and-spoke</td>
+<td>All subagent communication passes through the coordinator; subagents never talk to each other.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Identifier clarification</td>
+<td>On several matches, ask for another identifier instead of picking by heuristic.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td><code>@import</code></td>
+<td><code>@path/to/file</code> in a <code>CLAUDE.md</code> pulls that file in with it. Relative to the importer, four hops max.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Independent review instance</td>
+<td>A second session that reviews an artifact with only the artifact and the criteria, and nothing from the session that produced it.</td>
+<td>Module 3, Module 4</td>
+</tr>
+<tr>
+<td>Input/output contract</td>
+<td>What a tool accepts and what it returns, stated explicitly.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Input/output examples</td>
+<td>Two or three concrete before/after pairs.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Interacting vs independent issues</td>
+<td>Interacting fixes go in one message; unrelated fixes one at a time.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Interview pattern</td>
+<td>Ask Claude to question you until it could write the spec.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>isError</code></td>
+<td>MCP result flag: the tool ran and failed; the model sees the text. A protocol error (unknown tool) never ran.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td><code>isRetryable</code> / <code>retriable</code></td>
+<td>Boolean: can a retry help?</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Iteration cap (max_turns)</td>
+<td>A maximum number of loop passes: a safety net, never the stopping rule.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Iterative refinement loop</td>
+<td>The coordinator checks the synthesis for gaps, re-delegates targeted queries and re-synthesizes until coverage is sufficient.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td><code>--json-schema</code></td>
+<td>With json output, validates the answer against your schema and returns it in <code>structured_output</code>.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>JSON Schema</td>
+<td>The standard notation for a JSON object's fields, types, and allowed values.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Keyword-sensitive instruction</td>
+<td>Prompt wording that ties a word to a tool and overrides descriptions.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Local recovery</td>
+<td>The subagent retries transient failures itself and passes to the coordinator only what it could not fix, with partial results and what it attempted.</td>
+<td>Module 2, Module 5</td>
+</tr>
+<tr>
+<td>Lost in the middle</td>
+<td>Models read the start and end of a long input reliably but may skip the middle.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>Index of each agent's exported state and status, loaded by the coordinator on resume.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td><code>.mcp.json</code></td>
+<td>Project-scoped MCP config at the repo root, committed.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>MCP (Model Context Protocol)</td>
+<td>Open protocol connecting agents to tools and data through servers.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>MCP resource</td>
+<td>Read-only content at a URI; the application decides how to include it.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>MCP server</td>
+<td>Process or endpoint exposing tools and resources.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>MCP tool</td>
+<td>An action the model decides to call.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td><code>/memory</code></td>
+<td>Lists the memory files across user and project scopes and opens them.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Message Batches API</td>
+<td>Asynchronous bulk endpoint: 50% saving, 24-hour window, no latency SLA. One response per request, so no multi-turn client-tool calling; submit every <em>S</em> hours so that <em>S</em> + 24 fits the SLA.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Methodological context</td>
+<td>How a finding was produced: sample size, method, caveats.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Misrouting</td>
+<td>The model calls the wrong tool.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Model-driven decision-making vs decision tree</td>
+<td>Model-driven: Claude chooses the next tool from everything in context. Decision tree (fixed tool sequence): code fixes the order in advance, predictable but unable to adapt.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Multi-concern decomposition</td>
+<td>Splitting one message with several issues into items, investigating them in parallel with shared context, answering once.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Multi-pass review</td>
+<td>Per-file passes, then a cross-file integration pass; the cure for attention dilution, where quality drops when one pass covers too much.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Normalization rules</td>
+<td>Prompt rules naming target formats (ISO 8601 dates such as 2025-03-04, currency codes, units).</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td><code>--output-format json</code></td>
+<td>One JSON object (machine-readable text) with the answer in <code>result</code>, plus <code>session_id</code> and metadata.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Overlapping tools</td>
+<td>Descriptions that each plausibly cover the same request.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Parallel spawning</td>
+<td>Several Task calls in one coordinator response, so subagents run concurrently.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Path-scoped rule</td>
+<td>A rule file whose frontmatter lists <code>paths:</code> globs. Loads only when Claude reads or edits a matching file.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Permission error</td>
+<td>Caller lacks authority.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Personal skill variant</td>
+<td>Copy of a team skill in <code>~/.claude/skills/</code> under a different name.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Phase summary</td>
+<td>Written findings of one phase, placed at the top of the next phase's subagent prompts.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Plan mode</td>
+<td>Claude reads and proposes a plan but makes no edits until you approve. Shift+Tab, <code>/plan</code>, or <code>--permission-mode plan</code>.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Position-aware ordering</td>
+<td>Key-findings summary first, long data at the top, section headers, question at the end.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>PostToolUse</td>
+<td>A hook that sees a tool's result before the model does and can add context or replace the output; its classic use is normalization, converting differing tool outputs into one standard shape.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td><code>-p</code> / <code>--print</code></td>
+<td>Runs Claude Code non-interactively (never waits for you to type): process, print, exit.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>Of the findings reported, the share that are real.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Prerequisite gate</td>
+<td>A check that blocks a downstream call until a prerequisite step has completed.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>PreToolUse (tool-call interception)</td>
+<td>A hook that sees a tool call before it runs and can allow, deny with a reason, or modify its input.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Prior findings in context</td>
+<td>Earlier review results fed into a re-run so only new or unaddressed issues are reported.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Programmatic enforcement vs prompt-based guidance</td>
+<td>Enforcement makes a rule hold in code (hook or gate): deterministic, holds every time. Guidance asks for it in the prompt or with examples: probabilistic, holds most of the time.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Progressive summarization</td>
+<td>Repeatedly replacing older turns with a shorter summary.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Project-level <code>CLAUDE.md</code></td>
+<td><code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>. Shared through version control.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Prompt chaining</td>
+<td>A fixed sequential pipeline: each step is a smaller prompt feeding the next. The canonical case reviews each file alone, then runs one cross-file pass.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>Where a fact came from and how it got here: source, excerpt, date, method.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Purpose-specific tool</td>
+<td>One job, one contract.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Pydantic</td>
+<td>A Python library that checks data against a declared typed model; its <code>ValidationError</code> text is the specific error fed back on retry.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Read + Write fallback</td>
+<td>Load the file, write complete new content when Edit cannot anchor.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Required, optional, nullable field</td>
+<td>Required fields must appear; optional ones may be omitted; nullable ones may hold <code>null</code>. A required field for absent information forces a hallucination, a plausible value the source never stated.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>A written contract listing the fields an output must have and each field's type.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Schema (<code>input_schema</code>)</td>
+<td>The typed list of inputs a tool accepts, sent alongside its name and description.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Scoped tool access</td>
+<td>Each agent holds only its role's tools.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Scratchpad file</td>
+<td>A file the agent writes key findings to and reads back later.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Sentiment-based escalation; self-reported confidence</td>
+<td>The two unreliable proxies: tone does not track difficulty, and a model wrongly confident on a hard case rates itself highly.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>The saved conversation: prompt, tool calls, results, responses. Resumable with <code>--resume &lt;session-name&gt;</code> (names from <code>--name</code>/<code>-n</code> or <code>/rename</code>) and forkable.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Session context isolation</td>
+<td>A reviewer or second agent runs in a fresh session so it judges output without inheriting the author's reasoning (TS 3.6, TS 4.6; Modules 3 and 4).</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td><code>.claude/skills/&lt;name&gt;/SKILL.md</code> plus optional files. Run with <code>/name</code> or loaded by Claude when relevant.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td><code>SKILL.md</code> frontmatter</td>
+<td>The <code>key: value</code> (YAML) block between two <code>---</code> lines at the top of the file; its keys configure the skill.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Skill precedence</td>
+<td>On a name collision, personal beats project for that user only.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>SLA (service-level agreement)</td>
+<td>The turnaround you have promised, such as results within 30 hours.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Stack trace</td>
+<td>The error printout naming the exact file and line where a failure happened.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Stale tool results</td>
+<td>Saved results that no longer match the code. Remedy: a new session seeded with a structured summary of what still holds and what changed.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>stop_reason</td>
+<td>Why Claude stopped, on every response. The exam uses <code>tool_use</code> ("run this tool and send me the result") and <code>end_turn</code> ("I am finished").</td>
+<td>Module 1, Module 4</td>
+</tr>
+<tr>
+<td>Stratified random sampling</td>
+<td>Sampling every segment, including high-confidence outputs, to measure error rates and catch new patterns.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Structured error context</td>
+<td>Failure type, attempted query, partial results, alternatives.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Structured handoff summary</td>
+<td>Fixed fields (customer ID, root cause, refund amount, recommended action) passed to a human who cannot see the transcript.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Structured outputs / strict tools</td>
+<td>Current docs: <code>strict: true</code> on a tool, or <code>output_config.format</code> with a JSON schema.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Structured subagent output</td>
+<td>Typed fields (key facts, citations, relevance scores, dates, method) instead of prose and reasoning chains.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Subagent</td>
+<td>A separate agent instance with its own system prompt, tools and context, spawned for one subtask.</td>
+<td>Module 1, Module 3, Module 4</td>
+</tr>
+<tr>
+<td>Subagent delegation</td>
+<td>A verbose question runs in a subagent's own context (spawned by the guide's Task tool); only its summary returns.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Synchronous API</td>
+<td>The normal Messages API: send one request and wait for its response.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Syntax vs semantic error</td>
+<td>Syntax: non-conforming JSON. Semantic: valid JSON with wrong <em>values</em>.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Task decomposition / scope partitioning</td>
+<td>Splitting a task into subtasks and giving each subagent a distinct subtopic or source type. Too narrow a split leaves gaps though every subagent succeeds; overlapping scopes duplicate work.</td>
+<td>Module 1</td>
+</tr>
+<tr>
+<td>Task tool / allowedTools</td>
+<td>The tool a coordinator calls to spawn a subagent; the Agent SDK's <code>allowedTools</code> list must include "Task" or the coordinator does everything itself.</td>
+<td>Module 1, Module 3</td>
+</tr>
+<tr>
+<td>Temporal data</td>
+<td>Publication or collection dates, so different years are not read as contradictions.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>Test-driven iteration</td>
+<td>Tests first (behavior, edge cases, performance), then share failures.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Token budget</td>
+<td>The room a request has before the window is full; every item in it spends some.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td><code>tool_choice</code></td>
+<td>Whether Claude may, must, or must-use-a-named tool.</td>
+<td>Module 2, Module 4</td>
+</tr>
+<tr>
+<td>Tool description</td>
+<td>Text saying what a tool does, when to use it, its inputs and outputs.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Tool discovery</td>
+<td>On connect each server lists its tools; all are available together as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Tool result accumulation / field trimming</td>
+<td>Every tool output stays in context and crowds out what matters; cut each result to the needed fields before appending it.</td>
+<td>Module 5</td>
+</tr>
+<tr>
+<td>tool_result block</td>
+<td>The block your code appends, in a user message, carrying one tool's output and the <code>tool_use_id</code> it answers; set <code>is_error: true</code> when the tool failed.</td>
+<td>Module 1, Module 2</td>
+</tr>
+<tr>
+<td><code>tool_use</code> with an <code>input_schema</code></td>
+<td>A tool whose <code>input_schema</code> (its parameters, written as a JSON Schema) <em>is</em> the output schema; the <code>tool_use</code> block carries the JSON.</td>
+<td>Module 4</td>
+</tr>
+<tr>
+<td>Transient error</td>
+<td>May succeed on retry: timeout, unavailable.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>User-level <code>CLAUDE.md</code></td>
+<td><code>~/.claude/CLAUDE.md</code>. Personal, every project, never in the repo.</td>
+<td>Module 3</td>
+</tr>
+<tr>
+<td>Validation error</td>
+<td>Bad or missing input; the same call fails again.</td>
+<td>Module 2</td>
+</tr>
+<tr>
+<td>Validation-retry loop</td>
+<td>Validate; on failure re-ask with the document, the failed output, and the <em>specific</em> errors. Useless when the value is absent from the source: route to a human or fetch the document.</td>
+<td>Module 4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="official-links">Official links</h2>
+<ul>
+<li>Exam guide (PDF, v1.0 July 2026) — https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf</li>
+<li>Certification page (register) — https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification</li>
+<li>Prep courses — https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses</li>
+<li>Pearson VUE — https://www.pearsonvue.com/us/en/anthropic.html</li>
+</ul></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-next" href="./m1/">Next: Module 1: Agentic Architecture &amp; Orchestration</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="./" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="./cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="./#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="hub";window.__BUILD_HASH="d674958542";</script>
+  
+  <script type="module" src="./js/app.js?v=d674958542"></script>
+  <script type="module" src="./js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

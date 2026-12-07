@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Mock Exam 1 — Answer Key · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="mock-1-key" data-root="../" data-progress-total="0">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Mock Exam 1 — Answer Key</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#how-to-score-yourself" data-label="How to score yourself">Score</a><a href="#current-docs-notes" data-label="Current-docs notes">Notes</a><a href="#answers" data-label="Answers">Answers</a></nav>
+  <main id="content" class="content"><h1 id="mock-exam-1-answer-key">Mock Exam 1 — Answer Key</h1>
+<blockquote class="breadcrumb">
+<p>Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<h2 id="how-to-score-yourself">How to score yourself</h2>
+<p>Mark each question right or wrong (a select-TWO item counts as correct only if both letters match). Fill in the last two columns.</p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Questions</th>
+<th>Your correct</th>
+<th>Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Agentic Architecture &amp; Orchestration (16)</td>
+<td>Q1, Q2, Q3, Q4, Q5, Q14, Q27, Q29, Q31, Q32, Q33, Q34, Q35, Q36, Q37, Q38</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2 · Tool Design &amp; MCP Integration (11)</td>
+<td>Q6, Q7, Q8, Q9, Q30, Q39, Q40, Q41, Q42, Q45, Q59</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3 · Claude Code Configuration &amp; Workflows (12)</td>
+<td>Q16, Q17, Q18, Q19, Q20, Q21, Q22, Q23, Q24, Q25, Q26, Q60</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4 · Prompt Engineering &amp; Structured Output (12)</td>
+<td>Q46, Q47, Q48, Q49, Q50, Q51, Q52, Q53, Q54, Q55, Q56, Q57</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5 · Context Management &amp; Reliability (9)</td>
+<td>Q10, Q11, Q12, Q13, Q15, Q28, Q43, Q44, Q58</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Total (60)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The real score report shows percent-correct by domain alongside your scaled score. About 75% overall (45 of 60) is a safe pass target. For your weakest domain, reread that module's §5 (mechanisms) and §10 (exam-day checklist) before sitting the real exam.</p>
+<h2 id="current-docs-notes">Current-docs notes</h2>
+<p>The exam follows the guide's framing. Where current product documentation has moved on, answer per the guide and keep these notes in mind; key entries reference them by number.</p>
+<ol>
+<li><strong>Task = Agent.</strong> The guide and this exam call the subagent-spawning tool <code>Task</code>. Claude Code renamed it to <code>Agent</code> in v2.1.63; <code>Task(...)</code> still works as an alias and the exam uses the guide's name.</li>
+<li><strong>Skill frontmatter.</strong> The guide describes <code>allowed-tools</code> as restricting a skill's tools and <code>argument-hint</code> as prompting for missing arguments. Current docs: <code>allowed-tools</code> pre-approves listed tools for that turn and does not remove any; <code>disallowed-tools</code> is the field that removes them; <code>argument-hint</code> is shown only in autocomplete. On the exam, if <code>allowed-tools</code> is the only restriction offered, choose it; if <code>disallowed-tools</code> is offered, it is the current mechanism.</li>
+<li><strong>Forced tool choice.</strong> <code>tool_choice: "any"</code> is shorthand for <code>{"type": "any"}</code>. On the newest models (Fable 5.x, Mythos 5.x, Opus 5.5, Sonnet 5.5) <code>any</code> and <code>tool</code> return a 400; current docs recommend <code>auto</code> with <code>strict: true</code> or structured outputs. The exam tests the guide's framing.</li>
+<li><strong>Schema guarantee.</strong> Tool use yields valid JSON; schema conformance is guaranteed in the current API only with <code>strict: true</code> (strict tool use) or <code>output_config.format</code> (structured outputs). The guide treats tool use with a JSON schema as the schema guarantee.</li>
+<li><strong><code>/memory</code>.</strong> Current docs describe <code>/memory</code> as the editor for CLAUDE.md files and auto memory; the file list it opens is how you confirm which memory files are active.</li>
+<li><strong><code>isRetryable</code>.</strong> The guide also spells this flag <code>retriable</code>; treat them as the same tool-author convention on the exam. Neither is an API field.</li>
+<li><strong>Imports.</strong> The guide's "<code>@import</code> syntax" appears in current docs as <code>@path/to/file</code> lines inside CLAUDE.md; there is no literal <code>@import</code> keyword.</li>
+<li><strong>Hook names.</strong> The guide's "tool-call interception hook" that blocks an outgoing call is a <code>PreToolUse</code> hook; result rewriting is <code>PostToolUse</code>.</li>
+<li><strong>Batches and tools.</strong> Server-side tools (web search, web fetch, code execution, MCP connector) do run inside a Message Batches request. What a batch cannot do is pause for your client to execute a tool and return its result, which is the guide's "no multi-turn tool calling" rule.</li>
+</ol>
+<h2 id="answers">Answers</h2>
+<p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
+
+<p><code>stop_reason</code> is the loop's only reliable control signal: <code>tool_use</code> means execute the requested tools, append the results, and call the model again; <code>end_turn</code> means the turn is complete. A response may legitimately hold text and a tool call together, so the trace is normal, not an edge case. A keeps a content-based heuristic (text presence as completion), which is the anti-pattern that caused the bug. C parses natural language to drive termination, another named anti-pattern. D makes an iteration cap the primary stopping mechanism; a cap is a safety net, not control flow. Tag: Domain 1 · TS 1.1</p>
+<p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">D</span></p>
+
+<p>Humans without the transcript need a structured handoff (customer ID, root cause, amount, recommended action) so they can act at once instead of reconstructing the case. A dumps raw tool output, which moves the 44-field problem onto a human. B preserves recency, not diagnosis, and still forces re-reading. C is sentiment routing: tone orders the queue but tells the human nothing about the case. Tag: Domain 1 · TS 1.4</p>
+<p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+
+<p>A rule with financial consequences needs programmatic enforcement; a hook that intercepts the outgoing call (a PreToolUse hook in current Claude Code terms) blocks the refund and redirects to escalation with certainty. B is the right hook point but only logs: it audits after the fact and leaves the unapproved refund standing. C misapplies a Claude Code project-configuration mechanism to an SDK agent, and rules files are guidance, not enforcement. D is prompt-only enforcement, which is what already fails 2.1% of the time. Tag: Domain 1 · TS 1.5</p>
+<p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A, C</span></p>
+
+<p>Normalization must be guaranteed on every call. A PostToolUse hook rewrites each result before the model reasons about it (A), and changing the servers you own to emit one format removes the heterogeneity at the source (C). Either path is deterministic; the exam names the hook. B hands the conversion to the model as an optional tool call, so compliance is probabilistic. D puts a hook at the wrong point: it validates the call's arguments rather than the heterogeneous results, and would reject legitimate lookups. Tag: Domain 1 · TS 1.5</p>
+<p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">C</span></p>
+
+<p>The guide's pattern for multi-concern requests is decompose into distinct items, investigate them in parallel with shared context, then synthesize one unified resolution. A serializes the concerns and still closes the case before the others are confirmed, which is what drove the repeat contacts. B treats "multiple" as "complex" and escalates work the agent can do. D is a routing layer that demotes two of the customer's three problems to tickets nobody yet owns. Tag: Domain 1 · TS 1.4</p>
+<p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">D</span></p>
+
+<p>The descriptions test well in isolation, so the extra <code>lookup_order</code> calls come from something that overrides descriptions in production: a keyword-sensitive system prompt instruction such as "review order history before any decision", which creates an unintended tool association. A blames the schema, but the isolated test shows the tools select correctly without the prompt. B relies on a positional effect that the same test would have exposed. C proposes a routing classifier for a problem that prompt wording causes. Tag: Domain 2 · TS 2.1</p>
+<p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">B</span></p>
+
+<p>A uniform "Operation failed" leaves the agent unable to tell a transient timeout from a non-retryable policy denial. Structured metadata (<code>errorCategory</code>, <code>isRetryable</code>, a readable description) gives it what recovery decisions need; see current-docs note 6 on the <code>isRetryable</code> spelling. A is a generic error status in disguise: codes without text still make the model guess. C is silent suppression, turning a real denial into an empty success. D dumps implementation detail and asks the model to infer retryability from a stack trace. Tag: Domain 2 · TS 2.2</p>
+<p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">B, D</span></p>
+
+<p>A business-rule violation should carry <code>isRetryable: false</code> so no attempts are wasted (B) and a customer-facing explanation the agent can relay (D). The response does still set <code>isError: true</code>; what A gets wrong is stopping there with only the generic text, which is the uninformative status the agent cannot act on. C is silent suppression: the denial disappears and the customer is told nothing. Tag: Domain 2 · TS 2.2</p>
+<p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
+
+<p><code>tool_choice: "any"</code> forces a tool call while leaving the choice of tool to the model, which is the requirement exactly (current-docs note 3: this is shorthand for <code>{"type": "any"}</code>, with a model-support caveat). B forces one tool and removes the choice among three. C is prompt-only enforcement of something the API can guarantee. D applies "any" to every turn, so the model can never return a final <code>end_turn</code> answer to the customer. Tag: Domain 2 · TS 2.3</p>
+<p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">C</span></p>
+
+<p>Progressive summarization reliably loses amounts, dates, and customer-stated expectations; a case-facts block kept outside the summarized history preserves them in every prompt. A keeps customer turns but still lets facts derived from tool results be compressed away. B only delays the loss; at turn 41 the same facts are compressed away. D refetches from the backend, which cannot recover facts the customer stated and adds tool calls and tokens. Tag: Domain 5 · TS 5.1</p>
+<p class="k-head" id="k11"><span class="chip chip-q">Q11</span><span class="chip chip-answer">D</span></p>
+
+<p>Tool results consume context out of proportion to their relevance; trimming each result to the five return-relevant fields before it enters context is the direct fix. A keeps the bloat one read away and tempts the agent to pull the whole file back in. B summarizes harder, which risks losing exactly the figures a return decision needs. C shifts the burden to the customer and slows every multi-order case. Tag: Domain 5 · TS 5.1</p>
+<p class="k-head" id="k12"><span class="chip chip-q">Q12</span><span class="chip chip-answer">B</span></p>
+
+<p>An explicit request for a human is an escalation trigger to honor immediately, without investigation. A and C both delay the handoff with questions or lookups the customer did not ask for. D is sentiment routing: tone is a poor proxy for what the customer actually requested, and here the request is explicit. Tag: Domain 5 · TS 5.2</p>
+<p class="k-head" id="k13"><span class="chip chip-q">Q13</span><span class="chip chip-answer">C</span></p>
+
+<p>Multiple matches call for clarification with an additional identifier, never heuristic selection. A is a heuristic dressed as evidence; a shared product is not identity. B escalates a case the agent can resolve by asking one question. D still acts on ambiguous identity (read-only lookups expose account data) and defers the question instead of asking it first. Tag: Domain 5 · TS 5.2</p>
+<p class="k-head" id="k14"><span class="chip chip-q">Q14</span><span class="chip chip-answer">A</span></p>
+
+<p>The model only knows what the request contains; a <code>messages</code> array with one user message and no <code>tool_result</code> means the harness is not appending tool results to the running history between iterations. B would still leave a (truncated) <code>tool_result</code> block in the log. C invents a model behaviour; the log shows the result never reached the model. D misdescribes <code>tool_choice</code>, which governs whether a tool is called, not whether earlier results are retained. Tag: Domain 1 · TS 1.1</p>
+<p class="k-head" id="k15"><span class="chip chip-q">Q15</span><span class="chip chip-answer">A, B</span></p>
+
+<p>Unclear decision boundaries are fixed with explicit escalation criteria plus few-shot examples (A), and frustrated-but-simple cases should get acknowledgement and an offered resolution, escalating only if the customer insists (B). C is sentiment routing, the very behaviour that produced the over-escalation. D is self-reported confidence, which the guide calls an unreliable proxy for case complexity. Tag: Domain 5 · TS 5.2</p>
+<p class="k-head" id="k16"><span class="chip chip-q">Q16</span><span class="chip chip-answer">B</span></p>
+
+<p><code>~/.claude/CLAUDE.md</code> is user-level and lives outside the repository, so nothing in it reaches a teammate; project-level <code>CLAUDE.md</code> is committed and loads for every clone. A: <code>/init</code> scaffolds a project file but cannot read another user's home directory. C names a settings key that does not exist. D works for one developer today but is user-scoped config for a team need: it drifts, and the next hire starts from zero again. Tag: Domain 3 · TS 3.1</p>
+<p class="k-head" id="k17"><span class="chip chip-q">Q17</span><span class="chip chip-answer">D</span></p>
+
+<p>Splitting a monolith into topic-specific <code>.claude/rules/</code> files is the guide's prescribed modular organization: each file is small, owned, and reviewable. A keeps every line loading in every session, because <code>@path</code> imports (the guide's "@import") pull the content in; imports shine for per-package selection, not for shrinking an all-loaded monolith. B reorganizes the same 1,900 lines without reducing what the model must attend to. C turns always-loaded standards into on-demand skills that developers must remember to invoke. Tag: Domain 3 · TS 3.1</p>
+<p class="k-head" id="k18"><span class="chip chip-q">Q18</span><span class="chip chip-answer">C</span></p>
+
+<p><code>/memory</code> opens the list of memory files in effect for the session, which is what you need to compare across machines. Current docs describe <code>/memory</code> as the editor for CLAUDE.md files and auto memory; the file list it shows is how you confirm what is active, and <code>/context</code> also reports loaded memory files (current-docs note 5). A: <code>/compact</code> compresses context and reports nothing about configuration. B: <code>~/.claude.json</code> holds MCP and user settings, not a record of loaded memory files. D: startup memory loading is not a tool call, so verbose tool logs will not show it. Tag: Domain 3 · TS 3.1</p>
+<p class="k-head" id="k19"><span class="chip chip-q">Q19</span><span class="chip chip-answer">A</span></p>
+
+<p><code>context: fork</code> runs the skill in an isolated subagent context so the 30,000 tokens of listings never land in the main conversation. B: <code>allowed-tools</code> pre-approves tools (current-docs note 2); it does not shrink output, and the listings come from the analysis itself. C narrows the scope but still dumps the listing into the main context. D changes who owns the skill, not where its output goes. Tag: Domain 3 · TS 3.2</p>
+<p class="k-head" id="k20"><span class="chip chip-q">Q20</span><span class="chip chip-answer">C, D</span></p>
+
+<p>Two frontmatter settings map to the two problems: <code>argument-hint</code> documents the required arguments where engineers invoke the skill (C), and <code>disallowed-tools: Bash</code> removes shell access so the skill cannot run a destructive command (D). The guide teaches this restriction under the name <code>allowed-tools</code>; current docs split it, with <code>allowed-tools</code> pre-approving tools and <code>disallowed-tools</code> removing them, so if an exam item offers only <code>allowed-tools</code> as the restriction, choose it (current-docs note 2). A isolates context, but a forked subagent can still run destructive commands. B stops automatic invocation yet does nothing about missing arguments or shell access. Tag: Domain 3 · TS 3.2</p>
+<p class="k-head" id="k21"><span class="chip chip-q">Q21</span><span class="chip chip-answer">D</span></p>
+
+<p>A glob-scoped rule in <code>.claude/rules/</code> loads only when a matching migration file is edited, wherever it sits among the seven services. A is per-directory CLAUDE.md for scattered files: seven copies to keep in sync. B imports the conventions into the always-loaded root file, so they load for React work too. C makes an automatic convention depend on developers remembering to invoke a skill. Tag: Domain 3 · TS 3.3</p>
+<p class="k-head" id="k22"><span class="chip chip-q">Q22</span><span class="chip chip-answer">B</span></p>
+
+<p>A single-file fix with a known cause is the guide's model case for direct execution; planning adds cost and no information. A keeps the planning overhead for a change that needs none. C runs a discovery subagent for a problem the stack trace has already located. D invents a file-count rule and still inserts a planning step. Tag: Domain 3 · TS 3.4</p>
+<p class="k-head" id="k23"><span class="chip chip-q">Q23</span><span class="chip chip-answer">C</span></p>
+
+<p>Plan mode to explore and decide between approaches, then direct execution to implement, is the combined workflow the guide recommends for migrations with architectural choices. A commits to an approach before exploring, which is the rework risk plan mode exists to avoid. B never leaves planning and approves 52 changes by hand. D inventories call sites but skips the decision between shim and rewrite, which is the hard part. Tag: Domain 3 · TS 3.4</p>
+<p class="k-head" id="k24"><span class="chip chip-q">Q24</span><span class="chip chip-answer">A</span></p>
+
+<p>Concrete input/output pairs are the most effective way to communicate a transformation when prose is interpreted inconsistently. B constrains validity but not the mapping from old line to new fields, so field order and timestamp handling stay ambiguous. C is the interview pattern, useful for unfamiliar design spaces, not for a format you can simply show. D asks Claude to reverse-engineer the format from a parser, an indirect and error-prone specification. Tag: Domain 3 · TS 3.5</p>
+<p class="k-head" id="k25"><span class="chip chip-q">Q25</span><span class="chip chip-answer">A, D</span></p>
+
+<p>The interview pattern surfaces design considerations you did not know to specify in an unfamiliar domain (A), and interacting bugs belong in one detailed message so the fix accounts for their interplay (D). B is sequential iteration, right for independent problems and wrong here, as the stem's re-breaking shows. C defers every fix by a week to observe bugs whose symptoms are already known, and still leaves the interactions unexplained to the implementer. Tag: Domain 3 · TS 3.5</p>
+<p class="k-head" id="k26"><span class="chip chip-q">Q26</span><span class="chip chip-answer">D</span></p>
+
+<p><code>-p</code> (or <code>--print</code>) runs Claude Code non-interactively: it processes the prompt, writes the result to stdout, and exits, which is what a scheduler needs. A and B name a flag and an environment variable that do not exist. C pipes the prompt in, but without <code>-p</code> Claude Code still starts its interactive session, so the job hangs just the same. Tag: Domain 3 · TS 3.6</p>
+<p class="k-head" id="k27"><span class="chip chip-q">Q27</span><span class="chip chip-answer">B</span></p>
+
+<p>When most prior tool results are stale (40 of 55 files), a new session seeded with a structured summary and the list of changed files is more reliable than resuming over invalid context. A is the right move when a few files changed, not when most of the analysis is obsolete. C preserves stale results without refreshing them. D resumes and hopes the model polices its own stale notes, which is probabilistic. Tag: Domain 1 · TS 1.7</p>
+<p class="k-head" id="k28"><span class="chip chip-q">Q28</span><span class="chip chip-answer">B, C</span></p>
+
+<p>A scratchpad file persists key findings across context boundaries (B), and <code>/compact</code> reduces accumulated discovery output once those findings are safe (C). A is consensus-by-duplication: two degraded sessions do not make one reliable session. D refills the context with the very output that caused the degradation. Tag: Domain 5 · TS 5.4</p>
+<p class="k-head" id="k29"><span class="chip chip-q">Q29</span><span class="chip chip-answer">A</span></p>
+
+<p>Open-ended tasks call for adaptive decomposition: map structure, identify high-impact areas, build a prioritized plan, and revise it as dependencies emerge. B keeps the wrong decomposition and filters its output afterwards. C and D replace alphabetical order with a different fixed heuristic; neither adapts to what exploration discovers about risk and dependencies. Tag: Domain 1 · TS 1.6</p>
+<p class="k-head" id="k30"><span class="chip chip-q">Q30</span><span class="chip chip-answer">C</span></p>
+
+<p>Codebase understanding is built incrementally: Grep to find entry points, then Read to follow imports and trace the flow, rather than reading files upfront. A matches file names, not content, and still reads everything it finds in one pass. B refuses to search and pushes the work onto the engineer. D guesses importance from file size, which has no relation to the refund flow. Tag: Domain 2 · TS 2.5</p>
+<p class="k-head" id="k31"><span class="chip chip-q">Q31</span><span class="chip chip-answer">B</span></p>
+
+<p>Deciding which subagents a query needs is the coordinator's job; a one-line fact needs a single search, not the full pipeline. A answers without any search, so simple facts go unverified and uncited. C shortens the report but still pays for four subagents. D speeds up the wrong design: the problem is doing unnecessary work, not doing it slowly. Tag: Domain 1 · TS 1.2</p>
+<p class="k-head" id="k32"><span class="chip chip-q">Q32</span><span class="chip chip-answer">A, B</span></p>
+
+<p>Partitioning scope by subtopic or source type removes duplication (A), and an iterative refinement loop that evaluates synthesis for gaps, re-delegates targeted queries, and re-runs synthesis closes coverage holes (B). C routes coordination between subagents directly, bypassing the hub. D is speculative caching: it cannot predict which gaps will appear and bloats every subagent's output. Tag: Domain 1 · TS 1.2</p>
+<p class="k-head" id="k33"><span class="chip chip-q">Q33</span><span class="chip chip-answer">D</span></p>
+
+<p>The Task tool is the spawning mechanism and must be in the coordinator's <code>allowedTools</code>; without it the coordinator can only talk about delegating (current-docs note 1: the tool is now shown as Agent). A names a setting that does not exist. B puts the requirement on the wrong agent. C: a description documents the coordinator for others; it does not grant it a tool. Tag: Domain 1 · TS 1.3</p>
+<p class="k-head" id="k34"><span class="chip chip-q">Q34</span><span class="chip chip-answer">A</span></p>
+
+<p>Parallel subagents come from emitting multiple Task tool calls in a single coordinator response; one call per turn is inherently sequential. B forces a tool call per turn but does not make calls concurrent. C nests the spawning, which adds a hop and still serializes inside the nested subagent. D fragments coordination into four hubs with no shared plan. Tag: Domain 1 · TS 1.3</p>
+<p class="k-head" id="k35"><span class="chip chip-q">Q35</span><span class="chip chip-answer">C, D</span></p>
+
+<p>Subagents do not inherit the coordinator's history, so the complete findings must be placed in the synthesis prompt (C), and a structured format that separates content from metadata preserves attribution through synthesis (D). A: the <code>memory</code> field is a persistent per-agent store, not a window onto the coordinator's conversation; no <code>AgentDefinition</code> setting shares that history. B duplicates the search work and still passes no structured attribution. Tag: Domain 1 · TS 1.3</p>
+<p class="k-head" id="k36"><span class="chip chip-q">Q36</span><span class="chip chip-answer">C</span></p>
+
+<p>Discovering unknown subsidiaries mid-task is the case for dynamic decomposition: the coordinator generates new subtasks from intermediate findings instead of following a preset sequence. A gives late discoveries exactly one follow-up, then stops adapting. B widens the first step but still cannot act on anything found later. D records the leads but never investigates them; the report still omits the substance. Tag: Domain 1 · TS 1.6</p>
+<p class="k-head" id="k37"><span class="chip chip-q">Q37</span><span class="chip chip-answer">D</span></p>
+
+<p><code>fork_session</code> creates independent branches from a shared analysis baseline so divergent approaches can be compared without redoing the analysis. A runs both strategies in one lineage, so the second is contaminated by the first. B works but discards the session's reasoning and tool results, which the fork preserves, and costs two cold starts. C collapses two experiments into one output with no clean comparison. Tag: Domain 1 · TS 1.7</p>
+<p class="k-head" id="k38"><span class="chip chip-q">Q38</span><span class="chip chip-answer">B</span></p>
+
+<p>Hub-and-spoke routing through the coordinator is what gives observability, consistent error handling, and controlled information flow; twenty seconds is not worth losing them. A invents a context effect that does not follow. C is factually wrong as a reason: subagents can be given messaging tools; the point is that they should not bypass the hub. D confuses receiving data with having tools. Tag: Domain 1 · TS 1.2</p>
+<p class="k-head" id="k39"><span class="chip chip-q">Q39</span><span class="chip chip-answer">A</span></p>
+
+<p>A generic tool doing three jobs produces inconsistent output; splitting it into purpose-specific tools with defined input and output contracts is the guide's remedy. B keeps one vague contract and relies on the model to set a flag, so outputs still blur across modes. C is consensus-by-repetition on a vague contract: two inconsistent outputs and a guess about which one fits. D adds token-heavy examples to compensate for a tool design that should be fixed directly. Tag: Domain 2 · TS 2.1</p>
+<p class="k-head" id="k40"><span class="chip chip-q">Q40</span><span class="chip chip-answer">C</span></p>
+
+<p>Agents with tools outside their specialization tend to misuse them; scoping the synthesis subagent's tool set to its role removes the failure mode. A patches the misuse with a hook instead of removing the cause, and still spends the searches. B is prompt-only enforcement with a loophole built in. D adds a tool to police another tool the synthesis subagent should not have at all. Tag: Domain 2 · TS 2.3</p>
+<p class="k-head" id="k41"><span class="chip chip-q">Q41</span><span class="chip chip-answer">B</span></p>
+
+<p>Replacing a generic tool with a constrained alternative that validates its input is the guide's pattern (<code>fetch_url</code> to <code>load_document</code>): the subagent can no longer fetch anything outside the assigned set. A leaves enforcement to the model reading a description, so compliance stays probabilistic. C catches misuse only after the context and time have been spent. D constrains size and content, not which documents may be fetched, so off-topic sources still arrive. Tag: Domain 2 · TS 2.3</p>
+<p class="k-head" id="k42"><span class="chip chip-q">Q42</span><span class="chip chip-answer">D</span></p>
+
+<p>Tools from all configured MCP servers are discovered at connection time and are available to the agent simultaneously; a switching tool solves a problem that does not exist. A states the opposite of how MCP integration works. B: tool names from different servers are namespaced automatically, not by prompt text. C invents a per-subagent server declaration. Tag: Domain 2 · TS 2.4</p>
+<p class="k-head" id="k43"><span class="chip chip-q">Q43</span><span class="chip chip-answer">A</span></p>
+
+<p>Synthesis output should carry coverage annotations so readers know which findings are well supported and where gaps exist because sources were unavailable. B terminates delivery on a single failure when a partial, honestly annotated report has value. C exposes raw error logs instead of telling readers what the gaps mean for the findings. D collapses specific, actionable gap information into one vague label. Tag: Domain 5 · TS 5.3</p>
+<p class="k-head" id="k44"><span class="chip chip-q">Q44</span><span class="chip chip-answer">A, C</span></p>
+
+<p>Structured claim-source mappings must be produced upstream and preserved through synthesis (A), and conflicting credible statistics should be annotated with their sources rather than resolved by fiat (C). B and D both arbitrarily select one value by a heuristic (sample size, recency), discarding information the reader needs to weigh. Tag: Domain 5 · TS 5.6</p>
+<p class="k-head" id="k45"><span class="chip chip-q">Q45</span><span class="chip chip-answer">C</span></p>
+
+<p>MCP resources exist to expose content catalogs so an agent can see what is available without exploratory tool calls. A constrains the request but still leaves the subagent blind to what exists. B improves one tool's description without removing the need to explore. D shrinks the haystack arbitrarily; recency is not relevance, and the exploratory calls continue. Tag: Domain 2 · TS 2.4</p>
+<p class="k-head" id="k46"><span class="chip chip-q">Q46</span><span class="chip chip-answer">D</span></p>
+
+<p>Tool use with a JSON schema is the most reliable route to schema-compliant output: the extraction arrives as a structured <code>tool_use</code> input rather than as text the model might decorate. Current-docs note 4: in today's API the hard grammar guarantee needs <code>strict: true</code> on the tool (or structured outputs). A patches symptoms and will meet a new decoration eventually. B spends a second call to fix what the first should never produce. C detects the failures but routes them to humans instead of removing the failure class. Tag: Domain 4 · TS 4.3</p>
+<p class="k-head" id="k47"><span class="chip chip-q">Q47</span><span class="chip chip-answer">A</span></p>
+
+<p>Required fields push the model to fabricate when the source lacks the value; optional, nullable fields let it return null honestly. B invents a sentinel string that pollutes the field and can collide with real data. C repairs output after the fact and hides the fabrication rate. D shows the format of present PO numbers and does nothing for the 18% that have none. Tag: Domain 4 · TS 4.3</p>
+<p class="k-head" id="k48"><span class="chip chip-q">Q48</span><span class="chip chip-answer">B, D</span></p>
+
+<p><code>tool_choice: "any"</code> guarantees a tool call while letting the model choose the extraction tool that fits an unknown document type (B), and explicit format normalization rules alongside the strict schema handle inconsistent source formatting that a schema alone cannot (D). Current-docs note 3 applies to B. A forces the wrong tool on receipts and purchase orders. C records the mess instead of normalizing it, pushing conversion downstream. Tag: Domain 4 · TS 4.3</p>
+<p class="k-head" id="k49"><span class="chip chip-q">Q49</span><span class="chip chip-answer">B</span></p>
+
+<p>Retry-with-error-feedback works because the model sees the document, its failed attempt, and the exact validation error, so it can correct rather than guess. A and D both withhold the failed attempt and the specific error, which is why the current retry only sometimes converges. C withholds the document, so the model has nothing to re-extract from. Tag: Domain 4 · TS 4.4</p>
+<p class="k-head" id="k50"><span class="chip chip-q">Q50</span><span class="chip chip-answer">C</span></p>
+
+<p>Retries cannot recover information absent from the input; when the value lives in an unattached amendment, the fix is to supply that document or route to a human. A retries a hopeless case more often. B asks the model to fabricate a contractual date. D is the right tool for genuinely absent data, but here the data exists and is merely not provided, so making the field nullable hides a pipeline gap. Tag: Domain 4 · TS 4.4</p>
+<p class="k-head" id="k51"><span class="chip chip-q">Q51</span><span class="chip chip-answer">A, D</span></p>
+
+<p>Semantic errors pass schema validation; extracting <code>calculated_total</code> next to <code>stated_total</code> flags arithmetic mismatches (A), and a <code>conflict_detected</code> boolean captures documents whose own figures disagree (D). B tightens syntax, which was never the failure. C is consensus voting between two extractions: expensive, and two models can agree on the same wrong total. Tag: Domain 4 · TS 4.4</p>
+<p class="k-head" id="k52"><span class="chip chip-q">Q52</span><span class="chip chip-answer">A</span></p>
+
+<p>Few-shot examples that demonstrate the desired handling of informal measurements are the guide's remedy for extraction hallucination; they show the model what an approximation looks like in the output. B tightens the schema, which cannot tell a measured 500 ml from an invented one; both are in range. C strips derived values but also legitimate unit conversions, and costs a second pass. D classifies units without addressing invented precision. Tag: Domain 4 · TS 4.2</p>
+<p class="k-head" id="k53"><span class="chip chip-q">Q53</span><span class="chip chip-answer">D</span></p>
+
+<p>Few-shot examples let the model generalize judgment to novel layouts, whereas enumerated rules only match the cases already listed. A reorganizes the same hard-coded logic. B moves the hard-coded logic into a lookup table that still needs an entry per vendor. C is a single generic instruction, which is what the 40 rules were added to compensate for. Tag: Domain 4 · TS 4.2</p>
+<p class="k-head" id="k54"><span class="chip chip-q">Q54</span><span class="chip chip-answer">B</span></p>
+
+<p>Batches may take up to 24 hours. Submitting every 4 hours means a document waits at most 4 hours before submission, so even the slowest batch finishes within 28 hours, inside the 30-hour SLA. A can breach the SLA for documents arriving just after midnight (up to 24 hours waiting plus 24 processing). C relies on typical completion times; the worst case is 36 hours. D guarantees a breach whenever processing takes more than a few minutes. Tag: Domain 4 · TS 4.5</p>
+<p class="k-head" id="k55"><span class="chip chip-q">Q55</span><span class="chip chip-answer">B, C</span></p>
+
+<p>Failed items are identified by <code>custom_id</code> and should be resubmitted alone, with the oversized documents chunked (B); refining the prompt on a sample before the 20,000-document batch maximizes first-pass success and avoids costly resubmission (C). A reprocesses 4,860 successful documents, and <code>max_tokens</code> governs output, not input size. D limits blast radius but addresses neither the oversized documents nor first-pass quality. Tag: Domain 4 · TS 4.5</p>
+<p class="k-head" id="k56"><span class="chip chip-q">Q56</span><span class="chip chip-answer">C</span></p>
+
+<p>A model reviewing its own output in the same session retains the reasoning that produced the errors and rarely questions it; an independent instance with the document and the extraction but not that reasoning catches more. A gives the same biased reviewer a better checklist. B spends more thinking inside the same context. D is self-agreement: a second extraction by the same session repeats the same reading of the document. Tag: Domain 4 · TS 4.6</p>
+<p class="k-head" id="k57"><span class="chip chip-q">Q57</span><span class="chip chip-answer">D</span></p>
+
+<p>Vague precision instructions ("high-confidence only") do not improve precision; explicit categorical criteria that define what counts as an anomaly do. A filters by self-reported confidence, which is what the stem shows failing. B caps volume without changing which flags are raised. C feeds dismissals back as examples to avoid, which blurs the criteria further and risks suppressing genuine flags that resemble dismissed ones. Tag: Domain 4 · TS 4.1</p>
+<p class="k-head" id="k58"><span class="chip chip-q">Q58</span><span class="chip chip-answer">A</span></p>
+
+<p>Aggregate accuracy masks weak segments; measure by document type and field before reducing review for any segment, and keep a stratified random sample of high-confidence extractions under review to detect new error patterns. B addresses document type but ignores the <code>tax_id</code> weakness and sets up no ongoing measurement. C automates the 78% segment with the rest. D blocks all savings on one segment and then drops measurement entirely. Tag: Domain 5 · TS 5.5</p>
+<p class="k-head" id="k59"><span class="chip chip-q">Q59</span><span class="chip chip-answer">B</span></p>
+
+<p>Forced <code>tool_choice</code> guarantees <code>extract_metadata</code> runs first; subsequent turns return to <code>"auto"</code> for the enrichment calls (current-docs note 3 on model support). A forces a tool call but not the right one. C documents the dependency and leaves the order to the model. D consolidates tools prematurely: the merged tool enriches unconditionally, so a document with unusable metadata is enriched with garbage instead of being skipped, and the separate contracts are lost. Tag: Domain 2 · TS 2.3</p>
+<p class="k-head" id="k60"><span class="chip chip-q">Q60</span><span class="chip chip-answer">C</span></p>
+
+<p>Test-driven iteration is the guide's remedy for drifting behaviour: write the suite covering expected behaviour, edge cases, and performance first, then share the failing tests after each attempt so every iteration has an objective target. A produces a document that still cannot tell you which cases pass. B asks the model to self-report its coverage, which is unreliable. D limits the blast radius but still leaves each module without a definition of done. Tag: Domain 3 · TS 3.5</p></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../mock-1/">Previous: Mock Exam 1</a><a class="pager-next" href="../mock-2/">Next: Mock Exam 2</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="mocks";window.__BUILD_HASH="d674958542";</script>
+  
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

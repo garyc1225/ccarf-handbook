@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Mock Exam 2 · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="mock-2" data-root="../" data-progress-total="0">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Mock Exam 2</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#instructions" data-label="Instructions">Instructions</a><a href="#scenario-a-developer-productivity-with-claude-q1q15" data-label="Scenario A: Developer Productivity with Claude — Q1–Q15">A</a><a href="#scenario-b-claude-code-for-continuous-integration-q16q30" data-label="Scenario B: Claude Code for Continuous Integration — Q16–Q30">B</a><a href="#scenario-c-customer-support-resolution-agent-q31q45" data-label="Scenario C: Customer Support Resolution Agent — Q31–Q45">C</a><a href="#scenario-d-multi-agent-research-system-q46q60" data-label="Scenario D: Multi-Agent Research System — Q46–Q60">D</a></nav>
+  <main id="content" class="content"><h1 id="mock-exam-2-ccar-f">Mock Exam 2 — CCAR-F</h1>
+<blockquote class="breadcrumb">
+<p>Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<h2 id="instructions">Instructions</h2>
+<ul>
+<li>60 questions, 120 minutes. Pace yourself at about 2 minutes per question; if a question stalls you, flag it and move on, then return at the end.</li>
+<li>The real exam reports a scaled score of 100–1,000 with a passing score of 720. Aim for 45 or more correct on this mock to be in safe territory.</li>
+<li>Most items have one best answer. Multiple-response items say <strong>select TWO</strong> in the header and are scored only when both choices are right.</li>
+<li>Treat this as closed-book: no notes, no docs, no Claude.</li>
+<li>Answers and explanations are in the separate <strong>Mock Exam 2 — Answer Key</strong> document. Do not open it until you have finished all 60.</li>
+<li>Every question is set inside the scenario that introduces its section. Read the scenario text first; the questions assume you know its systems and tool names.</li>
+</ul>
+<h2 id="scenario-a-developer-productivity-with-claude-q1q15">Scenario A: Developer Productivity with Claude — Q1–Q15</h2>
+<blockquote class="scenario">
+<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.</p>
+</blockquote>
+<p class="q-head" id="q1"><span class="chip chip-q">Q1</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
+<p>The <code>utils/dates</code> module is re-exported through two wrapper modules under different names (<code>fmt.date</code> and <code>legacy.formatDate</code>). Asked to find every usage before a breaking change, the agent greps for <code>utils/dates</code>, reports 9 importers, and misses 60 call sites that go through the wrappers. How should it proceed?<br />
+A. Glob for every file under <code>utils/</code> and <code>legacy/</code>, read each one, and list the exported names found in the files.<br />
+B. Grep for the string <code>formatDate</code> across the repository, since the function name is the one constant across all re-exports.<br />
+C. First identify every exported name the wrappers expose for the module, then Grep for each of those names across the codebase.<br />
+D. Read the two wrapper modules and the original, then ask the engineer which of the three import paths the team actually uses.</p>
+<p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
+<p>The agent tries to raise one <code>timeout: 30</code> to <code>timeout: 60</code> with Edit, but the line appears six times in the file with identical surrounding lines, so no anchor can be made unique and Edit fails. It retries Edit three times and gives up. What should it do instead?<br />
+A. Read the whole file, change the one intended occurrence in the loaded content, and Write the complete file back.<br />
+B. Run Bash <code>sed</code> to replace the occurrence nearest the top of the file, since the first match is the one most likely intended.<br />
+C. Use Edit with <code>replace_all</code> so all six occurrences change together, then revert the five unintended ones with further Edits.<br />
+D. Split the file into six smaller files, one per block, so that each <code>timeout</code> line becomes unique within its own file.</p>
+<p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">select TWO</span></p>
+<p>Every engineer's agent should reach the internal ticketing MCP server, which requires an API token. One engineer configured it in <code>~/.claude.json</code> with the token pasted in, and nobody else can use it. Which TWO changes give the whole team access without exposing the token?<br />
+A. Define the server in a project-scoped <code>.mcp.json</code> committed to the repository so every clone carries the configuration.<br />
+B. Commit the engineer's <code>~/.claude.json</code> to the repository as <code>mcp-config.json</code> and document how to copy it into place.<br />
+C. Reference the token in the configuration as <code>${TICKETING_TOKEN}</code> so each engineer supplies it from their own environment.<br />
+D. Store the token in a <code>.claude/secrets</code> file that is listed in <code>.gitignore</code>, and reference that file path in the configuration.</p>
+<p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">single answer</span></p>
+<p>You added an MCP code-intelligence server whose <code>find_symbol</code> tool resolves definitions across a 2-million-line monorepo in under a second. The agent keeps using the built-in Grep, which times out on the monorepo. The MCP tool's description is "Finds symbols." What is the most effective first fix?<br />
+A. Remove Grep from the agent's <code>allowedTools</code> for this repository so symbol lookups have exactly one available path to follow.<br />
+B. Add a PreToolUse hook that rejects Grep calls whose pattern looks like an identifier and suggests <code>find_symbol</code> instead.<br />
+C. Add a system prompt instruction that <code>find_symbol</code> must always be used before Grep for any identifier lookup.<br />
+D. Expand the tool's description to say what it resolves, the input it expects, and that it spans the whole monorepo quickly.</p>
+<p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 3.1</span><span class="chip chip-mode">single answer</span></p>
+<p>A monorepo has 14 packages maintained by four teams. The root <code>CLAUDE.md</code> lists every team's standards, so the mobile team's sessions load the data-pipeline conventions and vice versa, and maintainers of one package cannot change their own standards without editing the shared root file. What organization fixes this?<br />
+A. Give each package a <code>.claude/rules/</code> file with <code>paths: ["**/*"]</code> so the rules apply to everything the package team edits.<br />
+B. Give each package its own <code>CLAUDE.md</code>, importing only the standards files relevant to it, maintained by that package's team.<br />
+C. Keep the root file but wrap each team's section in a heading that names the packages it applies to, so Claude skips the rest.<br />
+D. Move each team's standards into <code>~/.claude/CLAUDE.md</code> on that team's machines so sessions load only their own conventions.</p>
+<p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The team added a 400-line release-checklist procedure to the project <code>CLAUDE.md</code>. It is used about once a week, yet every session now loads it, and developers report Claude occasionally applying release steps during ordinary bug fixes. Where should the procedure live?<br />
+A. In a project skill under <code>.claude/skills/</code>, invoked on demand when preparing a release and otherwise not loaded.<br />
+B. In a <code>.claude/rules/</code> file with <code>paths: ["CHANGELOG.md"]</code>, so it loads only in sessions that touch the changelog.<br />
+C. In the release manager's <code>~/.claude/CLAUDE.md</code>, since only that person runs releases and nobody else needs it.<br />
+D. In a separate <code>RELEASE.md</code> that <code>CLAUDE.md</code> pulls in through an <code>@path</code> import, so the main file itself stays short.</p>
+<p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The team's <code>/pr-summary</code> skill in <code>.claude/skills/</code> uses a format you dislike, and you want a version that also lists changed files. Changing the shared skill would affect twelve teammates. What should you do?<br />
+A. Edit the shared skill but wrap your additions in a conditional that checks for your username before listing changed files.<br />
+B. Fork the shared skill into <code>.claude/skills/pr-summary-v2/</code> in the repository so teammates can choose which version to run.<br />
+C. Create a personal variant under <code>~/.claude/skills/</code> with a different name (<code>/pr-summary-files</code>), leaving the team skill untouched.<br />
+D. Add an <code>argument-hint</code> to the shared skill so teammates can pass <code>--files</code> whenever they want the extended format instead.</p>
+<p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">single answer</span></p>
+<p>A developer wrote a <code>/standup</code> command that summarizes yesterday's commits by the current author. Teammates saw it in a demo and asked for it, but after pulling the repository none of them has the command available. Where is the command most likely stored, and where should it go?<br />
+A. It is in <code>.claude/commands/</code> but teammates have not restarted Claude Code; commands load only at startup, so a restart fixes it.<br />
+B. It is in <code>.claude/skills/</code>, which is personal; it should move to <code>.claude/commands/</code>, which is the only shared location.<br />
+C. It is in <code>~/.claude/commands/</code> and should be copied into each teammate's <code>~/.claude/commands/</code> folder by the author.<br />
+D. It is in <code>~/.claude/commands/</code>, which is user-scoped; it should move to <code>.claude/commands/</code> in the repository to be shared.</p>
+<p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">single answer</span></p>
+<p>After generating a batch-import script, you report three unrelated defects in one message: a wrong CSV delimiter, a typo in a log message, and a missing retry on one network call. Claude's single fix addresses the delimiter, half-applies the retry, and leaves the typo. Reporting them again together yields a similar partial result. What should you change?<br />
+A. Report all three again in one message, but number them and ask Claude to confirm each fix in a checklist before finishing.<br />
+B. Report the defects one per message, verifying each fix before raising the next, since the three are independent of each other.<br />
+C. Ask Claude to rewrite the script from scratch with all three defects listed as requirements, since patching has failed twice.<br />
+D. Report the two code defects together and the log typo separately, since cosmetic fixes should not be mixed with logic changes.</p>
+<p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 3.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A legacy-modernization task runs in plan mode across three phases: discover how 70 modules depend on each other, design the target structure, then implement. Discovery alone produces about 60,000 tokens of directory listings and file reads inside the planning session, and by the implementation phase Claude has lost the design decisions. What should change?<br />
+A. Run the discovery phase through the Explore subagent so only its summary enters the planning context, keeping the design decisions intact.<br />
+B. Run <code>/compact</code> midway through discovery and again at its end, so the listings are compressed twice before the design phase begins.<br />
+C. Run discovery in direct execution instead, since plan mode keeps exploration output in the main conversation until the plan is accepted.<br />
+D. Run discovery with <code>--verbose</code> disabled so listings are not echoed into the conversation, keeping the rest of the workflow unchanged.</p>
+<p class="q-head" id="q11"><span class="chip chip-q">Q11</span><span class="chip chip-ts">TS 1.7</span><span class="chip chip-mode">single answer</span></p>
+<p>An engineer spends two afternoons a week investigating a flaky deployment pipeline. Each afternoon starts with a new Claude Code session and 20 minutes of re-explaining what was already learned. The pipeline files have not changed between sessions. What should the engineer do?<br />
+A. Save the session transcript to a file each afternoon and paste it in as the first message of the next session.<br />
+B. Keep one terminal open permanently so the session never ends, which avoids the need to resume or re-explain anything.<br />
+C. Write the findings into the project <code>CLAUDE.md</code> after each afternoon so every future session loads them automatically.<br />
+D. Name the session and continue it each afternoon with <code>--resume &lt;session-name&gt;</code>, since the prior context is still valid.</p>
+<p class="q-head" id="q12"><span class="chip chip-q">Q12</span><span class="chip chip-ts">TS 1.6</span><span class="chip chip-mode">select TWO</span></p>
+<p>Two requests arrive. First: review every pull request for security, performance, and style, producing one section per aspect. Second: find out why a nightly job intermittently fails, with no hypothesis yet. Which TWO decomposition choices are correct?<br />
+A. Use dynamic decomposition for the review, so Claude decides which aspects to check based on what each diff contains.<br />
+B. Use a fixed prompt chain for the review: one focused pass per aspect, then a short pass that merges the three sections.<br />
+C. Use a fixed prompt chain for the failure investigation: logs, then configuration, then recent commits, in that order every time.<br />
+D. Use dynamic decomposition for the failure investigation, generating the next subtask from what each step uncovers.</p>
+<p class="q-head" id="q13"><span class="chip chip-q">Q13</span><span class="chip chip-ts">TS 1.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The SDK agent's loop exits after exactly 25 iterations regardless of task state. Engineers report large refactors "cut off halfway", and a review of 200 runs shows the model was mid-tool-sequence at exit in 31% of them, while 4% of runs looped on a failing tool until the cap. What should govern the loop?<br />
+A. Raise the cap to 100 iterations so refactors complete, and add a second cap on total tokens to catch failing-tool loops.<br />
+B. Make the cap adaptive: estimate the task size from the first response and set the iteration budget proportionally.<br />
+C. Loop on <code>stop_reason</code>, continuing while it is <code>tool_use</code> and ending on <code>end_turn</code>, with the cap kept only as a safety net.<br />
+D. Remove the cap and end the loop when the same tool is called twice with identical arguments, which signals a stuck run.</p>
+<p class="q-head" id="q14"><span class="chip chip-q">Q14</span><span class="chip chip-ts">TS 5.4</span><span class="chip chip-mode">select TWO</span></p>
+<p>A multi-agent code-exploration run (one coordinator, four subagents) takes about 40 minutes. When the coordinator process crashes at minute 30, everything restarts from zero and the subagents repeat work they had finished. Which TWO design changes enable recovery?<br />
+A. Have each agent export its state (findings, open questions, files covered) to a known location as it progresses through the run.<br />
+B. Have the coordinator load a manifest of exported states on resume and inject the relevant state into each subagent's prompt.<br />
+C. Have the coordinator checkpoint its own conversation every five minutes and replay the full transcript into each subagent on restart.<br />
+D. Have the subagents report final answers to the coordinator only, keeping intermediate work in memory to avoid partial-state confusion.</p>
+<p class="q-head" id="q15"><span class="chip chip-q">Q15</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>Both the built-in Grep and the MCP <code>semantic_search</code> tool carry detailed, well-differentiated descriptions. Yet for requests such as "where is retry handled?" the agent picks Grep about half the time and <code>semantic_search</code> the other half, with uneven results. What should you add?<br />
+A. A rule in the system prompt that any request containing a concept word rather than an identifier must use <code>semantic_search</code>.<br />
+B. Two to four few-shot examples of such ambiguous requests that show the reasoning for choosing one tool over the other.<br />
+C. A <code>search_router</code> tool that takes the request text and returns which of the two search tools the agent should call next.<br />
+D. A longer description on <code>semantic_search</code> listing twenty example queries it handles better than plain text search does.</p>
+<h2 id="scenario-b-claude-code-for-continuous-integration-q16q30">Scenario B: Claude Code for Continuous Integration — Q16–Q30</h2>
+<blockquote class="scenario">
+<p>You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.</p>
+</blockquote>
+<p class="q-head" id="q16"><span class="chip chip-q">Q16</span><span class="chip chip-ts">TS 3.6</span><span class="chip chip-mode">single answer</span></p>
+<p>The pipeline runs <code>claude -p "Review this diff"</code> and a script parses the free-text output into inline PR comments. In 20% of runs the parser fails because the model changed its headings or wrapped findings in prose. What should change?<br />
+A. Pass the parser's expected format as a few-shot example in the prompt so the headings stay stable from one run to the next.<br />
+B. Add a second <code>claude -p</code> step that receives the free text and rewrites it into the parser's exact format before posting.<br />
+C. Switch to <code>--output-format stream-json</code> so each finding arrives as a separate event the script can consume as it streams.<br />
+D. Use <code>--output-format json</code> with <code>--json-schema</code> describing a finding (file, line, severity, message) so output is validated.</p>
+<p class="q-head" id="q17"><span class="chip chip-q">Q17</span><span class="chip chip-ts">TS 3.6</span><span class="chip chip-mode">single answer</span></p>
+<p>When a developer pushes a new commit, the review runs again and posts the same eight findings a second time, so a PR with five pushes carries 40 duplicate comments. What is the right fix?<br />
+A. Include the earlier findings in the new run's context and instruct Claude to report only new or still-unaddressed issues.<br />
+B. Have the script fingerprint each finding by message text and line number and skip any fingerprint already present on the PR.<br />
+C. Run the review only on the diff between the latest commit and the previous one rather than on the whole PR each time.<br />
+D. Collapse earlier review comments as "outdated" before each run so only the newest set remains visible to developers.</p>
+<p class="q-head" id="q18"><span class="chip chip-q">Q18</span><span class="chip chip-ts">TS 3.6</span><span class="chip chip-mode">select TWO</span></p>
+<p>Nightly test generation produces tests that duplicate 30% of the existing suite and mostly exercise trivial getters, while ignoring the fixture helpers the team has built. Which TWO changes improve the generated tests?<br />
+A. Generate tests only for files changed in the last 24 hours, so the job stops re-covering code that has tests.<br />
+B. Run the generated tests against the suite and delete any that pass without exercising a new line of code.<br />
+C. Provide the existing test files in context so generation avoids scenarios the current suite already covers.<br />
+D. Document the testing standards, what makes a test valuable, and the available fixture helpers in <code>CLAUDE.md</code>.</p>
+<p class="q-head" id="q19"><span class="chip chip-q">Q19</span><span class="chip chip-ts">TS 3.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The repository contains a <code>packages/mobile</code> subproject whose conventions (platform-specific error handling, no shared logging wrapper) contradict the root standards. Reviews of mobile PRs flag violations of the root standards, and the mobile team wants its own rules maintained inside its package. What should you set up?<br />
+A. A <code>~/.claude/CLAUDE.md</code> on the CI runner holding the mobile conventions, since the runner reviews all mobile PRs.<br />
+B. A second root <code>CLAUDE.md</code> section titled "Mobile" that lists the exceptions, maintained by the mobile team through PRs.<br />
+C. A <code>CLAUDE.md</code> inside <code>packages/mobile/</code> holding that package's conventions, which loads alongside the root file for work there.<br />
+D. A <code>.claude/skills/mobile-review</code> skill the pipeline invokes when the PR touches <code>packages/mobile</code>, holding the exceptions.</p>
+<p class="q-head" id="q20"><span class="chip chip-q">Q20</span><span class="chip chip-ts">TS 3.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The repository holds application code, Terraform, and SQL migrations. The CI review loads conventions for all three into every run, adding about 6,000 tokens even when a PR touches only application code. How should the conventions be organized?<br />
+A. As a single <code>.claude/rules/conventions.md</code> without frontmatter, so the rules are consolidated and loaded once per run.<br />
+B. As <code>.claude/rules/</code> files with <code>paths:</code> globs (<code>**/*.tf</code>, <code>**/migrations/*.sql</code>) so each loads only for matching files.<br />
+C. As one <code>CLAUDE.md</code> with three sections, each wrapped in HTML comments that Claude Code strips when the file type is absent.<br />
+D. As three pipeline jobs, each invoking Claude Code with a <code>-p</code> prompt that embeds only that file type's conventions.</p>
+<p class="q-head" id="q21"><span class="chip chip-q">Q21</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">single answer</span></p>
+<p>The generated data-migration helper passes the happy path but fails whenever an input row contains null values. Two rounds of "handle null values correctly" produced different, still-failing versions. What should your next message contain?<br />
+A. A description of the database schema showing which columns are nullable, so Claude can reason about every case.<br />
+B. The stack trace from the latest failure together with the instruction to fix that line without changing anything else.<br />
+C. A request that Claude add defensive null checks to every function in the helper, whether or not they currently fail.<br />
+D. Two or three example input rows containing nulls, each paired with the exact output the helper should produce.</p>
+<p class="q-head" id="q22"><span class="chip chip-q">Q22</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The review flags every <code>catch</code> block that logs and continues as "swallowed exception", but in this codebase that pattern is the sanctioned way to handle optional telemetry failures. Developers dismiss 70% of these findings, yet genuine swallowed exceptions in payment code must still be caught. What should you add to the prompt?<br />
+A. Few-shot examples contrasting the sanctioned telemetry pattern with a genuine swallowed exception, so the model generalizes.<br />
+B. A fixed list of the telemetry module file paths in which the pattern is acceptable, with an instruction to skip findings there.<br />
+C. A PostToolUse hook that drops any finding whose file path is under the telemetry module before the review posts its comments.<br />
+D. A <code>sanctioned_pattern</code> boolean the model sets so developers can filter those findings out of the PR view themselves.</p>
+<p class="q-head" id="q23"><span class="chip chip-q">Q23</span><span class="chip chip-ts">TS 4.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The style-nit category produces 60% of all findings with a 70% false positive rate. Developers have begun dismissing every comment, including security findings, which are 95% accurate. What is the right immediate action?<br />
+A. Post security findings as blocking review requests and style findings as plain comments, so the two look distinct.<br />
+B. Keep all categories but sort findings by category so security appears first and style appears last in every review.<br />
+C. Turn off the style-nit category for now to restore trust, and improve its prompt separately before re-enabling it.<br />
+D. Reduce style findings to a maximum of two per PR so developers see only the most important style comments each time.</p>
+<p class="q-head" id="q24"><span class="chip chip-q">Q24</span><span class="chip chip-ts">TS 4.1</span><span class="chip chip-mode">select TWO</span></p>
+<p>Severity labels are inconsistent: an unchecked null dereference is tagged "high" in one file and "low" in another within the same PR, and findings about local naming conventions appear alongside real bugs. Which TWO prompt changes fix this?<br />
+A. Define explicit severity criteria, with a concrete code example illustrating each severity level.<br />
+B. Run the review three times and post only findings that appear in at least two runs.<br />
+C. Instruct the model to assign "high" only when it is highly confident the issue is real.<br />
+D. State which categories to report (bugs, security) and which to skip (minor style, local patterns).</p>
+<p class="q-head" id="q25"><span class="chip chip-q">Q25</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>Despite a detailed instruction list, the "suggested fix" part of each finding varies: sometimes a code block, sometimes "consider refactoring", sometimes absent. Developers say the comments are not actionable. What is the most effective change?<br />
+A. Reorder the instruction list so the suggested-fix requirement appears first and is marked as mandatory in bold.<br />
+B. Add few-shot examples that show the exact desired finding: location, issue, severity, and a concrete suggested fix.<br />
+C. Add a <code>--json-schema</code> field <code>suggested_fix</code> typed as a string so the output always contains a fix of some kind.<br />
+D. Add a second review pass that reads each finding and rewrites vague fixes into code before posting.</p>
+<p class="q-head" id="q26"><span class="chip chip-q">Q26</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
+<p>Findings are produced with <code>--json-schema</code> and every run validates. Yet about 10% of findings point to line numbers that are blank lines or to files not in the diff, and some severities contradict the message text. What does this tell you, and what should you add?<br />
+A. The schema is too loose; adding <code>pattern</code> constraints on <code>file</code> and a <code>minimum</code> on <code>line</code> will reject the bad findings.<br />
+B. The schema is being ignored on some runs; add a retry that re-runs the review whenever validation reports a warning.<br />
+C. The model needs more output room; raising <code>max_tokens</code> lets it finish each finding before details are truncated away.<br />
+D. Validation only checks structure; add semantic checks (file in diff, line non-blank) and feed failures back for correction.</p>
+<p class="q-head" id="q27"><span class="chip chip-q">Q27</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The findings schema has a <code>category</code> enum of five values. Reviewers notice concurrency bugs labelled "logic_error" and dependency issues labelled "security" because nothing else fits. What should you change?<br />
+A. Add an <code>"other"</code> enum value with a <code>category_detail</code> string so unanticipated kinds are labelled with an explanation.<br />
+B. Replace the enum with a free-text <code>category</code> field and normalize the values in a post-processing step afterwards.<br />
+C. Add <code>concurrency</code> and <code>dependency</code> to the enum now and extend it again whenever a new kind of finding appears.<br />
+D. Keep the five values and add an instruction to drop any finding that does not fit one of them cleanly.</p>
+<p class="q-head" id="q28"><span class="chip chip-q">Q28</span><span class="chip chip-ts">TS 4.4</span><span class="chip chip-mode">single answer</span></p>
+<p>Developers dismiss 40% of findings, but you cannot tell which code constructs trigger the bad ones because each finding is a message string plus a location. What should you add to the structured output?<br />
+A. A <code>dismissal_reason</code> enum the developer must pick when closing a finding, so the reasons can be aggregated.<br />
+B. A <code>detected_pattern</code> field naming the code construct that triggered the finding, so dismissals can be grouped by pattern.<br />
+C. A <code>rule_version</code> field recording which prompt version produced the finding, so regressions can be traced to prompt edits.<br />
+D. A <code>similar_findings</code> count showing how often the same message has appeared in the repository's review history.</p>
+<p class="q-head" id="q29"><span class="chip chip-q">Q29</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>To cut cost, the team moved both the pre-merge review and the nightly test-generation job to the Message Batches API. Developers now wait up to a day to merge, while the nightly job completes comfortably before morning. Which TWO decisions are right?<br />
+A. Move both jobs back to the synchronous API, since a day's delay anywhere in the pipeline is unacceptable.<br />
+B. Move the pre-merge review back to the synchronous API because developers block on its result.<br />
+C. Keep the nightly test-generation job on the Batches API because nothing waits on it before morning.<br />
+D. Keep both on the Batches API but poll every minute so results are collected the moment they finish.</p>
+<p class="q-head" id="q30"><span class="chip chip-q">Q30</span><span class="chip chip-ts">TS 4.6</span><span class="chip chip-mode">select TWO</span></p>
+<p>A single review pass over a 16-file PR gives detailed feedback on some files and nothing on others, misses two obvious bugs, and flags a pattern in one file while approving the same code in another. Which TWO changes should you make to the review architecture?<br />
+A. Run a separate review pass per file, so each file receives the same depth of attention for its local issues.<br />
+B. Run one additional pass over the whole PR focused only on cross-file data flow and integration issues between files.<br />
+C. Run the single pass three times with different orderings of the files and post the union of all findings.<br />
+D. Run the single pass with files sorted by size, largest first, so the biggest files are reviewed while attention is fresh.</p>
+<h2 id="scenario-c-customer-support-resolution-agent-q31q45">Scenario C: Customer Support Resolution Agent — Q31–Q45</h2>
+<blockquote class="scenario">
+<p>You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.</p>
+</blockquote>
+<p class="q-head" id="q31"><span class="chip chip-q">Q31</span><span class="chip chip-ts">TS 1.1</span><span class="chip chip-mode">single answer</span></p>
+<p>An engineer proposes replacing the agent's tool loop with a fixed script: always <code>get_customer</code>, then <code>lookup_order</code>, then either <code>process_refund</code> or <code>escalate_to_human</code> based on a keyword match in the customer's message. Returns would be faster. What is the main thing lost?<br />
+A. The ability to retry a failed tool call, since a fixed script cannot return to a step once it has moved on to the next one.<br />
+B. The audit trail, since a scripted sequence does not record <code>stop_reason</code> values the way a model-driven loop does.<br />
+C. The model's reasoning about which tool to call next from the context so far, which is what handles ambiguous requests.<br />
+D. The hooks, since PreToolUse and PostToolUse hooks only fire when the model, not a script, issues a tool call.</p>
+<p class="q-head" id="q32"><span class="chip chip-q">Q32</span><span class="chip chip-ts">TS 1.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The system prompt tells the agent to end its final message with the token <code>[[DONE]]</code>, and the harness stops looping when it sees that token. In 5% of conversations the agent emits <code>[[DONE]]</code> while a <code>process_refund</code> tool_use block is still pending in the same response, and the refund never executes. What should the harness check instead?<br />
+A. Whether the token appears after the last tool_use block in the content array, rather than anywhere in the text.<br />
+B. Whether the response contains <code>[[DONE]]</code> and no tool_use block; if both are present, ask the model to clarify.<br />
+C. Whether the model has emitted <code>[[DONE]]</code> in two consecutive responses, which rules out premature termination.<br />
+D. Whether <code>stop_reason</code> is <code>end_turn</code>; while it is <code>tool_use</code>, execute the pending tools and continue the loop.</p>
+<p class="q-head" id="q33"><span class="chip chip-q">Q33</span><span class="chip chip-ts">TS 1.4</span><span class="chip chip-mode">single answer</span></p>
+<p>Policy requires that an email-address change on an account happen only after <code>verify_identity</code> has returned a passed status for that account. The system prompt says so, yet 1.8% of <code>update_account</code> calls last month followed no <code>verify_identity</code> call, and two led to account takeovers. What should you implement?<br />
+A. A programmatic prerequisite that blocks <code>update_account</code> until <code>verify_identity</code> has returned a pass for the same customer ID.<br />
+B. A PostToolUse hook on <code>update_account</code> that reverses the change whenever no earlier <code>verify_identity</code> result is found.<br />
+C. A <code>verified</code> boolean parameter on <code>update_account</code> that the model must set to true, documented as mandatory in the schema.<br />
+D. A <code>tool_choice</code> setting forcing <code>verify_identity</code> on every turn in which the customer's message mentions their email address.</p>
+<p class="q-head" id="q34"><span class="chip chip-q">Q34</span><span class="chip chip-ts">TS 1.4</span><span class="chip chip-mode">select TWO</span></p>
+<p>You are deciding which workflow orderings to enforce with programmatic gates and which to leave to system prompt guidance. Which TWO orderings warrant a programmatic gate?<br />
+A. The agent greets the customer by name before it begins troubleshooting, which the brand guidelines require.<br />
+B. The agent summarizes the resolution at the end of the conversation before it closes the case.<br />
+C. The agent confirms a verified customer identity before any <code>process_refund</code> call is executed.<br />
+D. The agent confirms that <code>lookup_order</code> shows a delivered status before a replacement shipment is created.</p>
+<p class="q-head" id="q35"><span class="chip chip-q">Q35</span><span class="chip chip-ts">TS 1.5</span><span class="chip chip-mode">single answer</span></p>
+<p>You need to stop <code>process_refund</code> from ever executing for amounts above the agent's authority, and redirect those cases to <code>escalate_to_human</code>. An engineer has written a PostToolUse hook on <code>process_refund</code> that checks the amount in the result and, if too high, calls the reversal API. What is wrong with this design?<br />
+A. PostToolUse hooks cannot call external APIs from inside the hook body, so the reversal step will fail silently and the refund will stand.<br />
+B. A PostToolUse hook runs after the tool executed, so the refund already happened; the check belongs in a hook intercepting the outgoing call.<br />
+C. The hook should check the amount in the tool input rather than the result, since results may omit the amount field entirely.<br />
+D. PostToolUse hooks fire only for built-in tools, so a custom MCP tool such as <code>process_refund</code> will never trigger the check at all.</p>
+<p class="q-head" id="q36"><span class="chip chip-q">Q36</span><span class="chip chip-ts">TS 1.5</span><span class="chip chip-mode">single answer</span></p>
+<p><code>get_customer</code> returns the customer's full card number and date of birth among 30 fields. Compliance forbids the model from ever seeing the full card number. The system prompt instructs the agent to ignore it, but transcripts show it quoted in 0.4% of replies. What should you implement?<br />
+A. A PreToolUse hook on <code>get_customer</code> that adds a <code>fields</code> argument excluding the card number, trusting the backend to honour it.<br />
+B. A regex filter on the agent's outgoing replies that masks any 16-digit number before the message reaches the customer.<br />
+C. A PostToolUse hook that redacts the card number from the tool result before that result is returned to the model.<br />
+D. A separate <code>get_customer_safe</code> tool that calls the same backend and asks the model to prefer it over <code>get_customer</code>.</p>
+<p class="q-head" id="q37"><span class="chip chip-q">Q37</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
+<p>You added <code>issue_store_credit</code> alongside <code>process_refund</code>. Both descriptions read "Returns money to the customer for an order." The agent now issues store credit when customers ask for a cash refund 28% of the time. What is the most effective first step?<br />
+A. Add a <code>refund_type</code> enum parameter to <code>process_refund</code> so one tool handles both cases and the model picks the type.<br />
+B. Add two few-shot examples per tool to the system prompt, each showing a request and the correct tool call for it.<br />
+C. Add a confirmation turn in which the agent restates the compensation type and waits for the customer to approve.<br />
+D. Rewrite both descriptions to state each tool's purpose, inputs, and when to use it instead of the other one.</p>
+<p class="q-head" id="q38"><span class="chip chip-q">Q38</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>You are adding an <code>isRetryable</code> flag to the error responses of <code>process_refund</code>. Which TWO of these failure responses should carry <code>isRetryable: true</code>?<br />
+A. The payment gateway returned a 503 before any refund was submitted, saying it is briefly unavailable.<br />
+B. The refund amount exceeds the order total, which the tool's validation rejected before calling the gateway.<br />
+C. The gateway returned a rate-limit response asking the caller to wait two seconds before trying again.<br />
+D. The order is 47 days old and the 30-day refund window has closed under the current policy terms.</p>
+<p class="q-head" id="q39"><span class="chip chip-q">Q39</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">single answer</span></p>
+<p>When a verified customer has never placed an order, <code>lookup_order</code> returns <code>isError: true</code> with a text block "No orders found". The agent treats this like a backend outage, retries three times, then escalates. Last month 400 escalations were new customers with billing questions. What should the tool do?<br />
+A. Return a successful response with an empty result set, so the agent can tell "no matches" from an access failure.<br />
+B. Return <code>isError: true</code> with <code>isRetryable: false</code> and a category of <code>business</code>, so the agent stops retrying and explains.<br />
+C. Return <code>isError: true</code> only after the tool has itself retried the backend twice, to rule out a transient outage.<br />
+D. Return a result containing the customer's most recent account event in place of an order, so the agent has context.</p>
+<p class="q-head" id="q40"><span class="chip chip-q">Q40</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The support agent was given all 18 tools on the company MCP server, including inventory forecasting and marketing-campaign tools. Tool-selection errors rose from 2% to 9%. You want to fix this without adding infrastructure. What should you change?<br />
+A. Keep the 18 tools and add the 13 non-support tools to the end of the tool list so they are considered last by the model.<br />
+B. Restrict the agent to the four or five tools its role needs, since more tools raise decision complexity for the model.<br />
+C. Keep the 18 tools and expand every description with a "when not to use" paragraph that names the support scenarios.<br />
+D. Keep the 18 tools and force a tool call with <code>tool_choice: "any"</code> so the model commits instead of deliberating.</p>
+<p class="q-head" id="q41"><span class="chip chip-q">Q41</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
+<p>In 3% of conversations the agent cycles for ten or more turns, alternating <code>lookup_order</code> and <code>search_knowledge_base</code> with slightly different arguments, without producing a resolution or asking the customer anything new. Customers abandon these sessions. What should the escalation criteria add?<br />
+A. Escalate when the conversation exceeds eight turns, since long conversations correlate with unresolved cases.<br />
+B. Escalate when the same tool is called three times in a row, since repeated calls indicate a backend problem.<br />
+C. Escalate when the agent cannot make meaningful progress toward a resolution after its available tools have been tried.<br />
+D. Escalate when the customer's replies become shorter over three turns, since disengagement predicts abandonment.</p>
+<p class="q-head" id="q42"><span class="chip chip-q">Q42</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
+<p>A customer asks the agent to match a competitor's lower price on an item bought last week. The refund policy covers price adjustments only for the store's own price drops and says nothing about competitors. The agent approves a partial refund 40% of the time and refuses 60% of the time. What should it do?<br />
+A. Refuse politely and cite the policy, since anything it does not explicitly permit must be treated as not allowed.<br />
+B. Approve the adjustment when the price difference is small, since small goodwill refunds rarely matter financially.<br />
+C. Ask the customer for proof of the competitor's price and approve only when that proof can be verified.<br />
+D. Escalate to a human, because the request falls into a gap that the policy does not address in either direction.</p>
+<p class="q-head" id="q43"><span class="chip chip-q">Q43</span><span class="chip chip-ts">TS 5.5</span><span class="chip chip-mode">single answer</span></p>
+<p>The agent emits a 0–100 certainty value with each resolution. Leadership wants to skip QA review for any case above 80 and review everything below. Nobody has checked how the value relates to actual outcomes. What must happen before the threshold is used?<br />
+A. Calibrate the value against a labeled validation set of reviewed cases, measuring real error rates per band before setting thresholds.<br />
+B. Ask the agent to explain its certainty value in one sentence so QA reviewers can judge whether the number is reasonable.<br />
+C. Raise the cutoff from 80 to 95 so only the agent's most certain cases bypass review, which limits the downside of error.<br />
+D. Compare the value against the customer's satisfaction rating for each case and adopt the threshold at which the two best agree.</p>
+<p class="q-head" id="q44"><span class="chip chip-q">Q44</span><span class="chip chip-ts">TS 5.5</span><span class="chip chip-mode">select TWO</span></p>
+<p>QA reviewers can examine 300 of the roughly 4,000 cases the agent resolves each day. Which TWO kinds of cases should the routing prioritize for those 300 slots?<br />
+A. Cases in which the customer's message was longest, since long messages carry the most detail to verify.<br />
+B. Cases in which the backend records contradicted each other or the customer's account of events.<br />
+C. Cases resolved fastest, since quick resolutions are where the agent is most likely to have skipped a step.<br />
+D. Cases whose calibrated certainty value fell in the lowest band, where measured error rates are highest.</p>
+<p class="q-head" id="q45"><span class="chip chip-q">Q45</span><span class="chip chip-ts">TS 5.1</span><span class="chip chip-mode">single answer</span></p>
+<p>For complex disputes, the harness assembles one prompt containing the policy document, then the results of up to twelve <code>lookup_order</code> calls in call order, then the customer's latest message. The agent reliably reasons about the first two orders and the last two, and overlooks the ones between. What should change?<br />
+A. Reverse the order of the lookups so the most recent order appears first, since recency is what the agent most often needs.<br />
+B. Open with a summary of key facts from all twelve orders, and label each order's detailed results with an explicit header.<br />
+C. Drop the policy document from the prompt and fetch policy excerpts by tool call only when a specific clause is needed.<br />
+D. Issue the twelve lookups across twelve turns instead of one prompt, so each result arrives as its own tool result.</p>
+<h2 id="scenario-d-multi-agent-research-system-q46q60">Scenario D: Multi-Agent Research System — Q46–Q60</h2>
+<blockquote class="scenario">
+<p>You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.</p>
+</blockquote>
+<p class="q-head" id="q46"><span class="chip chip-q">Q46</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">single answer</span></p>
+<p>For "state of grid-scale energy storage", the coordinator created three subtasks: lithium-ion costs, lithium-ion safety, and lithium-ion recycling. Every subagent completed successfully, and the report never mentions pumped hydro, flow batteries, or thermal storage. What should change?<br />
+A. The web search subagent's query construction, so each query is broadened with synonyms before it is run.<br />
+B. The synthesis subagent's instructions, adding a step that lists topics the findings fail to cover.<br />
+C. The coordinator's decomposition step, so it maps the breadth of the topic before assigning subtasks to subagents.<br />
+D. The report generator's template, adding a mandatory "related technologies" section the writer must fill.</p>
+<p class="q-head" id="q47"><span class="chip chip-q">Q47</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The coordinator forwards each subagent's complete raw output, unchanged, to the report generator. Reports run to 60 pages, repeat the same findings from the search and analysis subagents, and bury the synthesis under source dumps. Which coordinator responsibility is being skipped?<br />
+A. Delegation: the coordinator should assign the report generator a narrower brief so it produces shorter output.<br />
+B. Error handling: the coordinator should treat duplicated findings as subagent errors and request corrections.<br />
+C. Routing: the coordinator should send the search output only to the analysis subagent and not to the report generator.<br />
+D. Aggregation: the coordinator should merge and deduplicate the subagents' results into a consolidated input for the report.</p>
+<p class="q-head" id="q48"><span class="chip chip-q">Q48</span><span class="chip chip-ts">TS 1.7</span><span class="chip chip-mode">single answer</span></p>
+<p>A research session analysed 55 internal documents yesterday. Overnight, three of them were revised and the rest are unchanged. You resume the session today to extend the analysis. What should your first message do?<br />
+A. Name the three revised documents and ask for a targeted re-analysis of those before continuing with the extension.<br />
+B. Ask the session to re-check all 55 documents for changes before continuing, so nothing stale remains in context.<br />
+C. Start the extension immediately; the session will notice revised content when it next reads those documents.<br />
+D. Summarize yesterday's conclusions in your own words so the session works from your summary rather than its notes.</p>
+<p class="q-head" id="q49"><span class="chip chip-q">Q49</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The coordinator routes PDF analysis tasks to the web search subagent 30% of the time. The two <code>AgentDefinition</code>s have descriptions "Research helper" and "Research helper 2", with correct system prompts and tool lists. What should you change?<br />
+A. The coordinator's <code>allowedTools</code>, adding a <code>route_task</code> tool that returns the right subagent name for each task type.<br />
+B. The <code>AgentDefinition</code> descriptions, so each states the subagent's specialty, inputs, and when to choose it over the other.<br />
+C. The subagents' <code>allowedTools</code>, removing any tool the other subagent also has so the coordinator cannot confuse them.<br />
+D. The subagent names, renaming them <code>agent_a</code> and <code>agent_b</code> so the coordinator stops inferring roles from "helper".</p>
+<p class="q-head" id="q50"><span class="chip chip-q">Q50</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The coordinator invokes the web search subagent, receives 20 sources, then invokes it again with the prompt "Continue from where you left off and find 20 more." The second run returns 14 of the same 20 sources. What explains this?<br />
+A. The search API is returning cached results; the subagent needs a <code>fresh: true</code> parameter on its second query to bypass them.<br />
+B. The coordinator should set <code>tool_choice: "any"</code> on the second invocation so the subagent is forced to run new searches.<br />
+C. Each invocation starts with no memory of prior runs, so the coordinator must pass the 20 found sources to exclude.<br />
+D. The coordinator should have resumed the first invocation's session rather than invoking the subagent a second time.</p>
+<p class="q-head" id="q51"><span class="chip chip-q">Q51</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The coordinator's prompt to the document analysis subagent is a 20-step procedure: open each document, extract the abstract, then the methods section, then the tables, and so on. When a document lacks a methods section, the subagent stops and reports failure, which happens in 25% of runs. How should the prompt change?<br />
+A. Add a step 21 that tells the subagent to skip any missing section and continue with the next step in the procedure.<br />
+B. Split the procedure into four shorter procedures of five steps each and invoke the subagent once per procedure.<br />
+C. Add an error-handling appendix that enumerates the known document variants and the steps to take for each.<br />
+D. State the research goal and quality criteria for the analysis, and let the subagent decide how to meet them per document.</p>
+<p class="q-head" id="q52"><span class="chip chip-q">Q52</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">single answer</span></p>
+<p>When the document analysis subagent cannot load a source, it has begun messaging the web search subagent directly to request a replacement source, and the two sometimes loop for several minutes without the coordinator knowing. How should an unrecoverable load failure be handled?<br />
+A. The analysis subagent reports the failure to the coordinator, which decides whether to re-delegate a search or proceed.<br />
+B. The analysis subagent and the web search subagent agree on a maximum of two exchanges before giving up on a replacement.<br />
+C. The analysis subagent calls the search tools itself to find a replacement, avoiding any inter-subagent messaging at all.<br />
+D. The web search subagent is given a <code>replace_source</code> tool so the request is handled in a single bounded call between them.</p>
+<p class="q-head" id="q53"><span class="chip chip-q">Q53</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
+<p>The web search subagent has two tools, <code>analyze_content</code> and <code>analyze_document</code>, with near-identical descriptions. It calls <code>analyze_document</code> on web pages 35% of the time, producing errors. What is the best fix?<br />
+A. Merge the two into one <code>analyze</code> tool that inspects its input and branches to the right backend internally.<br />
+B. Rename <code>analyze_content</code> to <code>extract_web_results</code> and rewrite its description to be web-specific, removing the overlap.<br />
+C. Add a validation step in <code>analyze_document</code> that returns an error naming <code>analyze_content</code> when the input is a URL.<br />
+D. Add a routing step before each call that checks whether the input is a URL and selects the tool accordingly.</p>
+<p class="q-head" id="q54"><span class="chip chip-q">Q54</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The report generation subagent needs to confirm small details (a date, a spelling, a figure) about 30 times per report. Each confirmation currently goes back to the coordinator, which invokes the web search subagent, adding 12 minutes per report. 90% of these checks are single lookups. What should you give the report generator?<br />
+A. The full web search tool set, so it can confirm anything itself and the round trips through the coordinator disappear.<br />
+B. A <code>batch_questions</code> tool that collects all 30 checks and sends them to the coordinator together at the end.<br />
+C. A narrowly scoped lookup tool for single-fact checks, while deeper verification still goes through the coordinator.<br />
+D. A copy of every source the search subagent retrieved, attached to its prompt, so it can verify details locally.</p>
+<p class="q-head" id="q55"><span class="chip chip-q">Q55</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">single answer</span></p>
+<p>Finished reports must be posted to the company chat tool, for which a widely used community MCP server exists. One engineer proposes writing a custom MCP server for this integration. How should you decide?<br />
+A. Build the custom server, because an in-house server can be tailored to the report format and avoids an external dependency.<br />
+B. Have the report generator call the chat tool's REST API through Bash, since a single POST request does not justify any MCP server.<br />
+C. Build the custom server but base it on the community server's code, so the team controls the integration end to end.<br />
+D. Use the community server for this standard integration and reserve custom servers for workflows specific to your team.</p>
+<p class="q-head" id="q56"><span class="chip chip-q">Q56</span><span class="chip chip-ts">TS 5.3</span><span class="chip chip-mode">single answer</span></p>
+<p>The web search subagent returns <code>{"results": []}</code> both when the search API times out and when a query genuinely matches nothing. The coordinator cannot tell whether to retry, rephrase, or accept, and reports sometimes declare "no research exists" on topics where the API was simply down. What should the subagent return?<br />
+A. Distinct responses: a failure with its type and attempted query for access problems, and an empty success for genuine no-match queries.<br />
+B. A <code>results</code> array plus a <code>latency_ms</code> field, so the coordinator can infer a timeout from an unusually long request duration.<br />
+C. The same empty array, but only after the subagent has itself retried the API three times, so an empty result can be trusted.<br />
+D. A <code>source_count_checked</code> integer so the coordinator can judge whether the search covered enough sources before returning empty.</p>
+<p class="q-head" id="q57"><span class="chip chip-q">Q57</span><span class="chip chip-ts">TS 5.3</span><span class="chip chip-mode">select TWO</span></p>
+<p>The document analysis subagent propagates every momentary rate-limit error straight to the coordinator, which then aborts the research run; 18% of runs fail this way. Which TWO changes to the subagent fix this?<br />
+A. Retry transient failures locally with backoff, so momentary rate limits never reach the coordinator at all.<br />
+B. Return an empty result marked as success whenever a document cannot be loaded, so the run continues smoothly.<br />
+C. Raise every failure to the coordinator immediately but include the HTTP status code so it can decide what to do.<br />
+D. When a failure cannot be resolved locally, propagate it with what was attempted and any partial results.</p>
+<p class="q-head" id="q58"><span class="chip chip-q">Q58</span><span class="chip chip-ts">TS 5.6</span><span class="chip chip-mode">select TWO</span></p>
+<p>A report states that two sources "contradict each other" on a country's inflation rate (3.1% versus 6.8%). The sources were published two years apart. Elsewhere the report presents a disputed estimate with the same certainty as a well-replicated figure. Which TWO changes fix these?<br />
+A. Have synthesis keep only the most recent source whenever two credible sources disagree on a reported statistic.<br />
+B. Require subagents to include publication or data-collection dates in their structured outputs for every finding.<br />
+C. Structure the report with sections separating well-established findings from contested ones, keeping each source's framing.<br />
+D. Have synthesis average any conflicting figures and note the spread between them in a footnote to the report.</p>
+<p class="q-head" id="q59"><span class="chip chip-q">Q59</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">single answer</span></p>
+<p>To halve costs, the team plans to run the overnight research pipeline through the Message Batches API: each request would ask Claude to search, analyse the results, and write the report. The search and analysis steps call the team's own MCP tools (an internal search index and a document parser), which execute on the client side. What is the problem with this plan?<br />
+A. Batch requests cannot include tool definitions, so the search and analysis tools would have to be described in prose instead.<br />
+B. A batch request cannot pause for the client to run a tool and return its result, so those multi-turn steps cannot happen inside it.<br />
+C. Batch results arrive in random order, so the search, analysis, and report steps would complete out of sequence with each other.<br />
+D. Batch processing may take up to 24 hours per step, so a three-step pipeline could easily exceed the overnight window.</p>
+<p class="q-head" id="q60"><span class="chip chip-q">Q60</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
+<p>The document analysis subagent extracts complete citation lists from papers with inline citations but returns empty citation fields for papers using a bibliography section, and it misses methodology details placed inside the results section rather than under a "Methods" heading. Detailed instructions have not helped. What should you add?<br />
+A. A pre-processing step that detects the paper's layout and rewrites bibliography-style papers into inline-citation form.<br />
+B. A <code>layout_type</code> parameter the coordinator sets per paper, so the subagent runs a layout-specific prompt variant.<br />
+C. Few-shot examples showing correct extraction from both citation styles and from embedded as well as sectioned methodology.<br />
+D. A second pass over any paper whose citation field is empty, with an instruction to look harder in the back matter.</p></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../mock-1-key/">Previous: Mock Exam 1 — Answer Key</a><a class="pager-next" href="../mock-2-key/">Next: Mock Exam 2 — Answer Key</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="mocks";window.__BUILD_HASH="d674958542";</script>
+  
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

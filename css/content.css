@@ -1,0 +1,411 @@
+/* CCAR-F Handbook — content.css
+   Typography and components inside main.content: type scale, prose rhythm,
+   code, callouts, drift notes, done rows, tables, question/key chips,
+   Mermaid blocks, glossary tools. Dark mode comes from tokens.css only. */
+
+/* ---------- type scale (modular 1.25) ---------- */
+
+h1, h2, h3 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h1 {
+  /* fluid on phones, exactly --fs-4 from ~900px up */
+  font-size: clamp(2rem, 1.25rem + 3.2vw, var(--fs-4));
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 1.2rem 0 0.6rem;
+}
+h2 {
+  font-size: clamp(1.6rem, 1.1rem + 2.2vw, var(--fs-3));
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  margin: 2.4rem 0 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--hair);
+  font-variant-numeric: lining-nums;
+}
+h3 {
+  font-size: var(--fs-2);
+  line-height: 1.2;
+  margin: 1.8rem 0 0.5rem;
+}
+h4 {
+  font-size: var(--fs-1);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.5rem 0 0.4rem;
+}
+h5, h6 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  margin: 1.2rem 0 0.3rem;
+}
+h1 a, h2 a, h3 a, h4 a { color: inherit; text-decoration: none; }
+h1 a:hover, h2 a:hover, h3 a:hover, h4 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--sand);
+  text-underline-offset: 4px;
+}
+
+/* ---------- prose ---------- */
+
+.content { overflow-wrap: break-word; }   /* bare URLs in Sources lists must not widen the page */
+p, li { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+strong { font-weight: 650; }
+em { font-style: italic; }
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--sand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { text-decoration-color: var(--rust); }
+
+ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+li > ul, li > ol { margin: 0.3rem 0 0; }
+li::marker { color: var(--ink-2); }
+ol { font-variant-numeric: tabular-nums; }
+ol > li::marker { font-family: var(--font-ui); font-size: 0.85em; font-weight: 600; }
+
+hr { border: 0; border-top: 1px solid var(--hair); margin: 2rem 0; }
+img { max-width: 100%; height: auto; }
+
+/* breadcrumb: the "Part of the handbook" line under a page title
+   (the h1 + blockquote fallback covers builds that have not classed it yet) */
+blockquote.breadcrumb,
+h1 + blockquote:not(.callout):not(.scenario) {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  border-left: 0;
+  background: none;
+  margin: 0 0 1.2rem;
+  padding: 0;
+}
+
+/* ---------- code ---------- */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--paper-2);
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+pre {
+  background: var(--paper-2);
+  padding: 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  -webkit-overflow-scrolling: touch;
+}
+pre code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
+
+/* ---------- blockquote and callout ---------- */
+
+blockquote {
+  margin: 1.2rem 0;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--sage);
+  color: var(--ink);
+}
+blockquote > :last-child { margin-bottom: 0; }
+.callout {
+  border-left-color: var(--rust);
+  background: var(--paper-2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+/* verbatim exam scenario text */
+blockquote.scenario {
+  border-left-color: var(--sage);
+  background: var(--paper-2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.8rem 1rem;
+  font-style: normal;
+  font-size: 0.95rem;
+}
+blockquote.scenario em { font-style: normal; }
+
+/* ---------- drift note (“Current docs …”) ---------- */
+
+.note-drift {
+  border-left: 3px solid var(--slate);
+  padding: 0.4rem 0.9rem;
+  margin: 1rem 0;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.note-drift p { margin: 0 0 0.5rem; }
+.note-drift > :last-child { margin-bottom: 0; }
+.note-label {
+  display: block;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+  font-size: 0.8rem;
+}
+
+/* ---------- done checkbox row ---------- */
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  margin: 0.2rem 0 1rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+p:has(> .done:only-child) { margin: 0; }
+input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--sage);
+  cursor: pointer;
+}
+.done.is-done { color: var(--slate); }   /* sage stays on the checkbox fill only (2.45:1 as text) */
+
+/* ---------- tables ---------- */
+
+/* The scroller is a one-track grid so the table and the ::after fade share one grid
+   area: that area is as wide as the table, which lets a sticky fade stay pinned to
+   the right edge across the whole scroll range (see "scroll affordance" below). */
+.table-scroll {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow-x: auto;
+  margin: 1rem calc(-1 * var(--gutter));
+  padding: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-scroll::after { grid-area: 1 / 1; }
+table {
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  min-width: 100%;
+}
+th {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  text-align: left;
+  font-weight: 600;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--ink);
+  vertical-align: bottom;
+}
+td {
+  border-bottom: 1px solid var(--hair);
+  padding: 0.5rem 0.6rem;
+  vertical-align: top;
+}
+/* the outer cells carry the page gutter so the first column aligns with the text */
+th:first-child, td:first-child { padding-left: var(--gutter); }
+th:last-child, td:last-child { padding-right: var(--gutter); }
+td > :last-child { margin-bottom: 0; }
+/* code in wide (sticky-column) tables stays on one line; narrow tables let it
+   break where needed so a 2–3 column table still fits a phone */
+td code { overflow-wrap: anywhere; }
+[data-sticky-first] td code { white-space: nowrap; overflow-wrap: normal; }
+
+[data-sticky-first] th:first-child,
+[data-sticky-first] td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper);
+  box-shadow: 1px 0 0 var(--hair);
+}
+[data-sticky-first] th, [data-sticky-first] td { min-width: 9rem; }
+[data-sticky-first] th:first-child, [data-sticky-first] td:first-child { width: 9.5rem; min-width: 8rem; }
+
+td:has(> :is(.num)), td.num, th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- questions and answer keys ---------- */
+
+.q-head, .k-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 1.8rem 0 0.4rem;
+  font-family: var(--font-ui);
+}
+.q-head { padding-top: 1rem; border-top: 1px solid var(--hair); }
+.k-head { margin-top: 1.2rem; }
+body[data-page$="-key"] .k-head { margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chip-q { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+.chip-ts { color: var(--slate); }
+.chip-mode { color: var(--rust); border-color: var(--rust); }
+.chip-answer { background: var(--sage); color: #1F2328; border-color: var(--sage); font-weight: 600; }
+
+/* ---------- Mermaid ---------- */
+
+/* Diagrams render at natural size (Mermaid useMaxWidth: false) inside a hairline-ruled,
+   full-bleed panel: landscape diagrams scroll sideways, narrow ones sit centred. */
+.mermaid {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: transparent;
+  margin: 1rem calc(-1 * var(--gutter));
+  padding: 0.75rem var(--gutter);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.mermaid > *, .mermaid::after { grid-area: 1 / 1; }
+.mermaid svg { display: block; max-width: none; height: auto; justify-self: center; }
+.mermaid svg[style] { max-width: none !important; }
+/* app.js adds is-fit when the natural width is within ~15% of the column: those shrink
+   to fill it instead of scrolling by a sliver (the track must not grow to the SVG's
+   intrinsic width for the 100% to bite) */
+.mermaid.is-fit { grid-template-columns: minmax(0, 1fr); }
+.mermaid.is-fit svg { max-width: 100%; width: auto; height: auto; }   /* shrink-only: never upscales */
+.mermaid.is-fit svg[style] { max-width: 100% !important; }
+
+/* scroll affordance: a paper fade pinned to the right edge of a scroller while there is
+   more to the right. The scroll-driven animation keeps it hidden when nothing overflows
+   (inactive timeline) and fades it out over the last stretch of scrolling. Browsers
+   without scroll timelines simply get no fade. */
+@supports (animation-timeline: scroll()) {
+  .table-scroll::after, .mermaid::after {
+    content: "";
+    justify-self: end;
+    align-self: stretch;
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--paper));
+    opacity: 0;
+    animation: scroll-fade linear both;
+    animation-timeline: scroll(inline);
+  }
+  @keyframes scroll-fade {
+    0%, 85% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}
+.mermaid.is-error { border: 1px dashed var(--rust); padding: 0.6rem 0.8rem; }
+.mermaid details { font-family: var(--font-mono); font-size: 0.8rem; }
+.mermaid details summary { font-family: var(--font-ui); color: var(--rust); cursor: pointer; }
+.mermaid details pre { margin: 0.5rem 0 0; }
+
+/* ---------- glossary tools ---------- */
+
+.glossary-tools {
+  position: sticky;
+  top: var(--sticky-top);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  padding: 0.5rem var(--gutter);
+  margin: 0 calc(-1 * var(--gutter)) 0.5rem;   /* full-bleed so it covers the table rules while pinned */
+  background: var(--paper);
+  font-family: var(--font-ui);
+}
+#glossary-filter {
+  width: 100%;
+  min-height: var(--tap);
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+#glossary-filter::placeholder { color: var(--ink-2); opacity: 1; }
+#glossary-filter:focus { border-color: var(--ink-2); outline-offset: 0; }
+#glossary-count {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  min-height: 1em;
+}
+tr.is-hidden { display: none; }
+
+/* hub: per-module progress tag inserted by app.js after each module link */
+.content .module-progress {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  vertical-align: 1px;
+}
+
+/* ---------- ≥ 900px: the grid does not collapse margins, so headings and
+   blocks drop the ~1rem that the preceding element already contributes ---------- */
+
+@media (min-width: 900px) {
+  .content > h2 { margin-top: 1.4rem; }
+  .content > h3 { margin-top: 0.8rem; }
+  .content > h4 { margin-top: 0.5rem; }
+  .content > blockquote { margin-top: 0.2rem; }
+  .content > .table-scroll,
+  .content > .mermaid,
+  .content > pre { margin-top: 0; }
+  .content > .q-head { margin-top: 0.8rem; }
+  .content > .k-head { margin-top: 0.2rem; }
+  body[data-page$="-key"] .content > .k-head { margin-top: 0.8rem; }
+  .content > hr { margin: 1rem 0 2rem; }
+  .content > .table-scroll { margin-left: 0; margin-right: 0; }
+  .content > .mermaid { padding-left: 0; padding-right: 0; }
+  .content > .glossary-tools { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  th:first-child, td:first-child { padding-left: 0.6rem; }
+  th:last-child, td:last-child { padding-right: 0.6rem; }
+}

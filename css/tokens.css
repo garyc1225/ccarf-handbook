@@ -1,0 +1,16 @@
+:root {
+  --paper: #F7F4EE; --paper-2: #EFEAE0; --ink: #1F2328; --ink-2: #5B6470; --hair: #D9D3C7;
+  --slate: #4A5568; --sand: #C9B79C; --sage: #8AA39B; --rust: #B7472A;
+  --font-body: "Iowan Old Style", Charter, Georgia, ui-serif, serif;
+  --font-ui: ui-sans-serif, -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-0: 1rem; --fs-1: 1.25rem; --fs-2: 1.5625rem; --fs-3: 1.953rem; --fs-4: 2.441rem;
+  --lh: 1.6; --measure: 68ch; --gutter: 20px; --radius: 6px;
+  --tap: 44px; --tabbar-h: calc(56px + env(safe-area-inset-bottom));
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #15171A; --paper-2: #1D2024; --ink: #E8E4DC; --ink-2: #A7AEB8; --hair: #2E3238;
+          --slate: #8C9AB3; --sand: #D6C7AD; --sage: #A3BDB4; --rust: #D4674A; }
+}
+html { font-size: 17px; }
+@media (min-width: 900px) { html { font-size: 18px; } }

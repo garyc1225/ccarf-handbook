@@ -1,0 +1,593 @@
+/* CCAR-F Handbook — layout.css
+   Page frame: masthead, section chip-nav, content column, pager, tab bar, sheet.
+   Mobile first (iPhone 14 is the reference viewport); ≥ 900px a 12-column
+   Swiss grid with marginalia; ≥ 1200px the section nav becomes a sticky
+   vertical list in the margin. Colours and type come from tokens.css only. */
+
+:root {
+  --masthead-h: 48px;
+  --chipnav-h: 52px;
+  --sticky-top: calc(var(--masthead-h) + var(--chipnav-h));
+  --grid-gap: 24px;
+  --grid-max: 1180px;
+  --col-w: calc((var(--grid-max) - 11 * var(--grid-gap)) / 12);
+  --edge: max(var(--grid-gap), calc((100% - var(--grid-max)) / 2));
+}
+
+/* ---------- base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: light dark;
+  scroll-padding-top: calc(var(--sticky-top) + 16px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+[hidden] { display: none !important; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: var(--lh);
+  margin: 0;
+  padding-bottom: var(--tabbar-h);
+  -webkit-text-size-adjust: 100%;
+  font-kerning: normal;
+}
+
+:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+
+/* skip link: visually hidden until focused, then top-left */
+a.skip {
+  position: absolute;
+  top: -100px;
+  left: var(--gutter);
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+}
+a.skip:focus-visible { top: 8px; }
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--masthead-h);
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-ui);
+}
+
+.wordmark {
+  flex: 0 0 auto;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.page-title::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-right: 12px;
+  vertical-align: -2px;
+  background: var(--hair);
+}
+/* the hub title merely repeats the wordmark */
+body[data-page="hub"] .page-title { visibility: hidden; }
+
+/* narrow phones: abbreviate the wordmark so the page title keeps some room
+   (the link text stays "CCAR-F Handbook" for assistive tech) */
+@media (max-width: 599px) {
+  body:not([data-page="hub"]) .wordmark { font-size: 0; }
+  body:not([data-page="hub"]) .wordmark::before { content: "CCAR-F"; font-size: 13px; }
+}
+
+.progress {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.progress-bar {
+  display: block;
+  width: 64px;
+  height: 3px;
+  background: var(--hair);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.3s ease;
+}
+.progress-text {
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- section chip-nav ---------- */
+
+.chip-nav {
+  position: sticky;
+  top: var(--masthead-h);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--chipnav-h);
+  padding: 4px var(--gutter);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: var(--paper);
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.chip-nav::-webkit-scrollbar { display: none; }
+.chip-nav:empty { display: none; }
+
+/* each chip is a 44px tap target; the visible hairline box is drawn by ::before
+   so the row stays light */
+.chip-nav a {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: block;
+  height: 44px;
+  min-width: 44px;
+  max-width: 18ch;
+  padding: 0 12px;
+  line-height: 44px;
+  scroll-snap-align: start;
+  color: var(--ink-2);
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip-nav a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+}
+.chip-nav a:hover { color: var(--ink); }
+.chip-nav a:hover::before { border-color: var(--ink-2); }
+.chip-nav a:focus-visible { outline-offset: -2px; }
+.chip-nav a.is-active { color: var(--ink); }
+.chip-nav a.is-active::before {
+  background: var(--paper-2);
+  border-left: 2px solid var(--rust);
+}
+
+/* ---------- content column ---------- */
+
+.content {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 3rem;
+}
+
+/* ---------- pager ---------- */
+
+.pager {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 1.25rem var(--gutter) 2.5rem;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.pager-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.pager-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  max-width: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.pager-links a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--sand);
+  text-underline-offset: 3px;
+}
+.pager-previous::before { content: "\2190"; margin-right: 0.5em; color: var(--ink-2); }
+.pager-next { margin-left: auto; text-align: right; }
+.pager-next::after { content: "\2192"; margin-left: 0.5em; color: var(--ink-2); }
+
+.reset-progress {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.reset-progress:hover { color: var(--ink); text-decoration-color: var(--rust); }
+
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-left: 1rem;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.to-top::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-right: 1rem;
+  background: var(--hair);
+}
+.to-top:hover { color: var(--ink); }
+
+/* ---------- bottom tab bar ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  height: var(--tabbar-h);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+.tabbar > * {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: -1px 0 0;
+  padding: 0 2px;
+  border: 0;
+  border-top: 2px solid transparent;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar > .is-active { color: var(--rust); border-top-color: var(--rust); }
+
+/* ---------- module / mock sheet ---------- */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+.sheet-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding: 0.5rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
+  font-family: var(--font-ui);
+  animation: sheet-up 0.22s ease-out;
+}
+#sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#sheet-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+  border-bottom: 1px solid var(--hair);
+}
+#sheet-list li:last-child { border-bottom: 0; }
+#sheet-list a {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+#sheet-list a:hover { color: var(--rust); }
+.module-progress {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sheet-close {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 0.5rem;
+  padding: 0 1rem;
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sheet-close:hover { border-color: var(--ink-2); }
+
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+/* Only the motion this stylesheet defines is switched off. A blanket
+   "* { transition-duration: 0.01ms }" reset would turn every style change into a
+   live transition, which makes Mermaid's synchronous text measurement read stale
+   values and lay diagrams out at several times their size. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .progress-bar i { transition: none; }
+  .sheet-panel { animation: none; }
+}
+
+/* ---------- ≥ 900px: 12-column grid ---------- */
+
+@media (min-width: 900px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(12, minmax(0, var(--col-w))) minmax(0, 1fr);
+    column-gap: var(--grid-gap);
+    align-content: start;
+    padding-bottom: 0;
+  }
+  body > * { grid-column: 2 / span 12; min-width: 0; }
+
+  .masthead {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 0 var(--edge);
+  }
+
+  /* the five tab-bar links move inline under the masthead */
+  .tabbar {
+    grid-row: 2;
+    position: static;
+    height: auto;
+    padding: 0;
+    justify-content: flex-end;
+    border-top: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .tabbar > * {
+    flex: 0 0 auto;
+    min-height: 40px;
+    margin: 0 0 -1px;
+    padding: 0 14px;
+    border-top: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .tabbar > .is-active { border-bottom-color: var(--rust); }
+  .tabbar > :last-child { padding-right: 0; }
+
+  .chip-nav {
+    grid-row: 3;
+    padding-left: 0;
+    padding-right: 0;
+    scroll-padding: 0;
+  }
+
+  .content {
+    grid-row: 4;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 3rem;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+  .content > * {
+    grid-column: 1 / span 8;
+    max-width: var(--measure);
+    min-width: 0;
+  }
+  /* tables, code and diagrams may use the full text block */
+  .content > .table-scroll,
+  .content > pre,
+  .content > .mermaid { max-width: none; margin-left: 0; margin-right: 0; }
+  .content > .note-drift {
+    grid-column: 10 / span 3;
+    font-size: 0.85rem;
+    align-self: start;
+    margin: 0;
+    max-width: none;
+  }
+
+  .pager {
+    grid-row: 5;
+    max-width: none;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+  .pager > * { grid-column: 1 / span 8; min-width: 0; }
+
+  .sheet { align-items: center; }
+  .sheet-panel {
+    border-radius: 12px;
+    padding-bottom: 0.75rem;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* ---------- ≥ 1200px: sticky vertical section nav in columns 10–12 ---------- */
+
+@media (min-width: 1200px) {
+  html:has(.chip-nav a:nth-child(6)) { --sticky-top: var(--masthead-h); }
+
+  html:has(.chip-nav a:nth-child(6)) .chip-nav {
+    grid-row: 4;
+    grid-column: 11 / span 3;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--masthead-h) + 24px);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    max-height: calc(100vh - var(--masthead-h) - 48px);
+    margin-top: 1.2rem;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: none;
+    border-top: 1px solid var(--ink);
+    border-bottom: 0;
+    background: var(--paper);
+  }
+  /* the sticky nav owns columns 10–12 here, so drift notes rejoin the text column */
+  html:has(.chip-nav a:nth-child(6)) .content > .note-drift {
+    grid-column: 1 / span 8;
+    max-width: var(--measure);
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+  }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav::before {
+    content: attr(aria-label);
+    display: block;
+    padding: 0.5rem 10px 0.25rem;
+    font-size: 11px;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+  }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a {
+    height: auto;
+    min-height: 36px;
+    max-width: none;
+    padding: 0.45rem 10px;
+    line-height: 1.3;
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+    border-left: 2px solid transparent;
+    border-bottom: 1px solid var(--hair);
+    scroll-snap-align: none;
+  }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a::before { content: none; }
+  /* Full section titles from data-label. Numbered sections ("#3-…") and scenario
+     sections ("#scenario-1-…", "#scenario-a-…") keep their short code as a prefix:
+     "3 · Core ideas and intuition", "S1 · Scenario 1: …"; every other row shows the
+     full title alone (its short label is the same word or an abbreviation of it). */
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a[data-label] { font-size: 0; }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a[data-label]::after {
+    content: attr(data-label);
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a[data-label]:is([href^="#0"], [href^="#1"], [href^="#2"], [href^="#3"], [href^="#4"], [href^="#5"], [href^="#6"], [href^="#7"], [href^="#8"], [href^="#9"], [href^="#scenario-1"], [href^="#scenario-2"], [href^="#scenario-3"], [href^="#scenario-4"], [href^="#scenario-5"], [href^="#scenario-6"], [href^="#scenario-7"], [href^="#scenario-8"], [href^="#scenario-9"], [href^="#scenario-a-"], [href^="#scenario-b-"], [href^="#scenario-c-"], [href^="#scenario-d-"], [href^="#scenario-e-"], [href^="#scenario-f-"]) {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a[data-label]:is([href^="#0"], [href^="#1"], [href^="#2"], [href^="#3"], [href^="#4"], [href^="#5"], [href^="#6"], [href^="#7"], [href^="#8"], [href^="#9"], [href^="#scenario-1"], [href^="#scenario-2"], [href^="#scenario-3"], [href^="#scenario-4"], [href^="#scenario-5"], [href^="#scenario-6"], [href^="#scenario-7"], [href^="#scenario-8"], [href^="#scenario-9"], [href^="#scenario-a-"], [href^="#scenario-b-"], [href^="#scenario-c-"], [href^="#scenario-d-"], [href^="#scenario-e-"], [href^="#scenario-f-"])::after {
+    content: " \00B7  " attr(data-label);
+  }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a[data-label=""] { font-size: 13px; }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a[data-label=""]::after { content: none; }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a.is-active,
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a.is-active::after { color: var(--ink); }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a:hover { border-left-color: var(--ink-2); }
+  html:has(.chip-nav a:nth-child(6)) .chip-nav a.is-active {
+    border-left-color: var(--rust);
+    background: var(--paper-2);
+  }
+}

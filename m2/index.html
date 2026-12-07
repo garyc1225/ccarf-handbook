@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Module 2: Tool Design &amp; MCP Integration · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="m2" data-root="../" data-progress-total="10">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Module 2: Tool Design &amp; MCP Integration</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#1-why-the-exam-tests-this" data-label="Why the exam tests this">1</a><a href="#2-terminology" data-label="Terminology">2</a><a href="#3-core-ideas-and-intuition" data-label="Core ideas and intuition">3</a><a href="#4-how-it-works" data-label="How it works">4</a><a href="#5-decision-rules-and-trade-offs" data-label="Decision rules and trade-offs">5</a><a href="#6-anti-patterns-and-distractors" data-label="Anti-patterns and distractors">6</a><a href="#7-worked-scenario" data-label="Worked scenario">7</a><a href="#8-practice-questions" data-label="Practice questions">8</a><a href="#9-common-mistakes-and-red-flags" data-label="Common mistakes and red flags">9</a><a href="#10-cheat-sheet" data-label="Cheat sheet">10</a><a href="#sources" data-label="Sources">Sources</a><a href="#task-statement-coverage-map" data-label="Task-statement coverage map">Coverage</a></nav>
+  <main id="content" class="content"><h1 id="module-2-tool-design-mcp-integration">Module 2: Tool Design &amp; MCP Integration</h1>
+<blockquote class="breadcrumb">
+<p>Domain 2 · Weight 18% of the exam · Task statements 2.1–2.5 · Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<p>This domain covers the contract between Claude and its tools: what a tool says about itself, how it reports failure, which agent holds it, and where it is configured. The exam gives you a production symptom and asks for the smallest fix that reaches the root cause. The fix is one of seven: rewrite a description, rename or split a tool, return a structured error, shrink a tool set, force a tool with <code>tool_choice</code>, move an MCP server to the right scope, or pick the right built-in tool.</p>
+<h2 id="1-why-the-exam-tests-this">1. Why the exam tests this</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s1"> Done</label></p>
+<p>Domain 2 is 18% of the blueprint, about 11 of the 60 items. It is a primary domain for Scenario 1 (Customer Support Resolution Agent, with custom MCP tools <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code>, <code>escalate_to_human</code>), Scenario 3 (Multi-Agent Research System) and Scenario 4 (Developer Productivity with Claude, built-in tools plus MCP servers). Four of the six scenarios appear on each exam, so expect at least one.</p>
+<p>A passing candidate asks which cheap fix to try first and works down a ladder: a description problem (TS 2.1), an error-shape problem (TS 2.2), a tool-distribution or <code>tool_choice</code> problem (TS 2.3), a configuration-scope or discovery problem (TS 2.4), or the wrong built-in tool (TS 2.5). Misrouting is a description or prompt defect, not a model defect. The exam rewards proportionate fixes. Expanding a description beats a routing layer. <code>isRetryable: false</code> beats "Operation failed". Four scoped tools beat eighteen.</p>
+<h2 id="2-terminology">2. Terminology</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s2"> Done</label></p>
+<p>Coordinator, subagent and <code>AgentDefinition</code> are defined in Module 1 §2.</p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+<th>How it appears in questions</th>
+<th>Related terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool description</td>
+<td>Text saying what a tool does, when to use it, its inputs and outputs.</td>
+<td>"Both tools have minimal descriptions." Expand it first.</td>
+<td><code>input_schema</code>, misrouting</td>
+</tr>
+<tr>
+<td>Schema (<code>input_schema</code>)</td>
+<td>The typed list of inputs a tool accepts, sent alongside its name and description.</td>
+<td>"The model sees a name, a description and a schema."</td>
+<td>Tool description</td>
+</tr>
+<tr>
+<td>Input/output contract</td>
+<td>What a tool accepts and what it returns, stated explicitly.</td>
+<td>Why splitting a generic tool works.</td>
+<td>Purpose-specific tool</td>
+</tr>
+<tr>
+<td><code>tool_result</code> block</td>
+<td>The block your code appends, in a user message, carrying one tool's output and the <code>tool_use_id</code> it answers; set <code>is_error: true</code> when the tool failed.</td>
+<td>"How is the failure reported back?"</td>
+<td><code>isError</code></td>
+</tr>
+<tr>
+<td><code>tool_choice</code></td>
+<td>Whether Claude may, must, or must-use-a-named tool.</td>
+<td>"Guarantee a tool call" → <code>any</code>. "Run X first" → forced.</td>
+<td><code>auto</code>, <code>any</code>, forced selection</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Default: tool call or text, Claude's choice.</td>
+<td>Distractor when a guarantee is needed.</td>
+<td><code>any</code></td>
+</tr>
+<tr>
+<td><code>any</code></td>
+<td>Must call some tool, Claude's choice which.</td>
+<td>"Document type unknown, output must be structured."</td>
+<td>Forced selection</td>
+</tr>
+<tr>
+<td>Forced selection</td>
+<td><code>{"type": "tool", "name": "..."}</code>: must call that tool.</td>
+<td>"Force extract_metadata before enrichment."</td>
+<td><code>any</code></td>
+</tr>
+<tr>
+<td>Misrouting</td>
+<td>The model calls the wrong tool.</td>
+<td>Given as a percentage of calls.</td>
+<td>Overlapping tools, keyword sensitivity</td>
+</tr>
+<tr>
+<td>Overlapping tools</td>
+<td>Descriptions that each plausibly cover the same request.</td>
+<td>"analyze_content vs analyze_document."</td>
+<td>Renaming, splitting</td>
+</tr>
+<tr>
+<td>Purpose-specific tool</td>
+<td>One job, one contract.</td>
+<td>"Split analyze_document into three tools."</td>
+<td>Input/output contract</td>
+</tr>
+<tr>
+<td>Keyword-sensitive instruction</td>
+<td>Prompt wording that ties a word to a tool and overrides descriptions.</td>
+<td>"The prompt says 'always search' and search fires for everything."</td>
+<td>System prompt</td>
+</tr>
+<tr>
+<td>MCP (Model Context Protocol)</td>
+<td>Open protocol connecting agents to tools and data through servers.</td>
+<td>In every Domain 2 scenario.</td>
+<td>MCP server, tool, resource</td>
+</tr>
+<tr>
+<td>MCP server</td>
+<td>Process or endpoint exposing tools and resources.</td>
+<td>"Community vs custom"; "project vs user scope."</td>
+<td><code>.mcp.json</code>, <code>~/.claude.json</code></td>
+</tr>
+<tr>
+<td>MCP tool</td>
+<td>An action the model decides to call.</td>
+<td>"Tools for actions, resources for content."</td>
+<td>MCP resource</td>
+</tr>
+<tr>
+<td>MCP resource</td>
+<td>Read-only content at a URI; the application decides how to include it.</td>
+<td>"Expose schemas or issue summaries as a catalog."</td>
+<td>Content catalog</td>
+</tr>
+<tr>
+<td><code>isError</code></td>
+<td>MCP result flag: the tool ran and failed; the model sees the text. A protocol error (unknown tool) never ran.</td>
+<td>"The MCP isError flag pattern."</td>
+<td><code>is_error</code></td>
+</tr>
+<tr>
+<td>Transient error</td>
+<td>May succeed on retry: timeout, unavailable.</td>
+<td>Retry locally, bounded.</td>
+<td><code>isRetryable</code></td>
+</tr>
+<tr>
+<td>Validation error</td>
+<td>Bad or missing input; the same call fails again.</td>
+<td>Fix the input, then call.</td>
+<td><code>errorCategory</code></td>
+</tr>
+<tr>
+<td>Business error</td>
+<td>Policy violation; legitimate but not allowed.</td>
+<td><code>retriable: false</code> + friendly reason.</td>
+<td>Permission error</td>
+</tr>
+<tr>
+<td>Permission error</td>
+<td>Caller lacks authority.</td>
+<td>Escalate; never retry.</td>
+<td>Business error</td>
+</tr>
+<tr>
+<td><code>errorCategory</code></td>
+<td>Field naming the error class.</td>
+<td>Lets the agent choose recovery.</td>
+<td><code>isRetryable</code></td>
+</tr>
+<tr>
+<td><code>isRetryable</code> / <code>retriable</code></td>
+<td>Boolean: can a retry help?</td>
+<td>"Prevents wasted retries."</td>
+<td>Transient error</td>
+</tr>
+<tr>
+<td>Local recovery</td>
+<td>The subagent retries transient failures itself and passes to the coordinator only what it could not fix, with partial results and what it attempted.</td>
+<td>"Propagate only unresolved errors."</td>
+<td>Partial results</td>
+</tr>
+<tr>
+<td>Access failure vs empty result</td>
+<td>Could not reach the source (timeout, HTTP 503; needs a retry decision) versus reached it and found nothing (a valid answer).</td>
+<td>"Both return an empty list."</td>
+<td><code>isError</code></td>
+</tr>
+<tr>
+<td>Scoped tool access</td>
+<td>Each agent holds only its role's tools.</td>
+<td>"18 tools instead of 4–5."</td>
+<td>Cross-role tool</td>
+</tr>
+<tr>
+<td>Cross-role tool</td>
+<td>Narrow tool for a frequent need outside the role.</td>
+<td>"A scoped verify_fact for synthesis."</td>
+<td>Scoped access</td>
+</tr>
+<tr>
+<td>Constrained alternative</td>
+<td>Narrower tool that validates input.</td>
+<td>"load_document instead of fetch_url."</td>
+<td>Scoped access</td>
+</tr>
+<tr>
+<td><code>.mcp.json</code></td>
+<td>Project-scoped MCP config at the repo root, committed.</td>
+<td>"Every developer who clones gets it."</td>
+<td><code>~/.claude.json</code></td>
+</tr>
+<tr>
+<td><code>~/.claude.json</code></td>
+<td>User-scoped MCP config in the home directory, private.</td>
+<td>"Teammates don't see the server."</td>
+<td><code>.mcp.json</code></td>
+</tr>
+<tr>
+<td>Environment variable expansion</td>
+<td><code>${VAR}</code> or <code>${VAR:-default}</code> resolved at runtime.</td>
+<td>"Share config without the token."</td>
+<td><code>.mcp.json</code></td>
+</tr>
+<tr>
+<td>Tool discovery</td>
+<td>On connect each server lists its tools; all are available together as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>.</td>
+<td>"Available simultaneously." <code>mcp__github__*</code> allows a server.</td>
+<td><code>allowedTools</code></td>
+</tr>
+<tr>
+<td>Grep</td>
+<td>Searches file <em>contents</em>.</td>
+<td>Callers, error strings, imports.</td>
+<td>Glob</td>
+</tr>
+<tr>
+<td>Glob</td>
+<td>Finds file <em>paths</em> by pattern (<code>**/*.test.tsx</code>).</td>
+<td>"Find all test files."</td>
+<td>Grep</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Replaces a unique anchor string.</td>
+<td>"The anchor appears 7 times."</td>
+<td>Read + Write fallback</td>
+</tr>
+<tr>
+<td>Read + Write fallback</td>
+<td>Load the file, write complete new content when Edit cannot anchor.</td>
+<td>The reliable path for non-unique text.</td>
+<td>Edit</td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>The code around the model that sends requests, runs the tools Claude asks for, appends results and hosts hooks; the Agent SDK and Claude Code are ready-made harnesses.</td>
+<td>"a harness-level retry" as a distractor.</td>
+<td>Agentic loop</td>
+</tr>
+<tr>
+<td>Few-shot examples</td>
+<td>2–4 worked input/output pairs in the prompt that show the exact output shape and, for borderline cases, the reasoning behind the chosen action, so the model generalizes the judgment to new cases.</td>
+<td>Distractor for tool selection.</td>
+<td>Tool description</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-core-ideas-and-intuition">3. Core ideas and intuition</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s3"> Done</label></p>
+<h3 id="ts-21-design-effective-tool-interfaces-with-clear-descriptions-and-boundaries">TS 2.1 — Design effective tool interfaces with clear descriptions and boundaries</h3>
+<p>The model never sees your code. It sees a name, a description and a schema, and chooses among tools by reading them, so the description is the primary selection mechanism (TS 2.1): it is what the model chooses by. Anthropic's docs call detailed descriptions "by far the most important factor in tool performance" and ask for at least three or four sentences. "Retrieves order details" cannot be told apart from "Retrieves customer information" when both accept similar identifiers; minimal descriptions make selection among similar tools unreliable.</p>
+<p>A good description covers four things (TS 2.1). <strong>Input formats</strong>: "order IDs like ORD-123456, or the tracking number". <strong>Example queries</strong>: "where is my order", "has #12345 shipped". <strong>Edge cases</strong>: "several matches: return up to 5 and ask the customer to confirm". <strong>Boundaries</strong>: "does not return payment details; use get_customer". Prefer unambiguous parameter names such as <code>user_id</code> over <code>user</code>.</p>
+<p>Overlap causes misrouting. <code>analyze_content</code> and <code>analyze_document</code> with near-identical descriptions force a guess that fails at a steady rate. Two repairs are tested (TS 2.1). <strong>Rename and narrow</strong>: <code>analyze_content</code> becomes <code>extract_web_results</code> with a web-specific description (HTML pages, search snippets, findings with source URLs). <strong>Split a generic tool</strong>: an <code>analyze_document</code> asked to pull numbers, summarize and check claims is three jobs with three outputs; split it into <code>extract_data_points</code>, <code>summarize_content</code> and <code>verify_claim_against_source</code>, each with its own contract.</p>
+<p>The API docs also advise <em>consolidating</em> variants of one action (one tool with an <code>action</code> parameter instead of <code>create_pr</code>, <code>review_pr</code>, <code>merge_pr</code>). No contradiction: consolidate variants of one action, split one name hiding several jobs.</p>
+<p>Prompt wording can override descriptions (TS 2.1). Instructions are keyword-sensitive: "always verify the customer" makes <code>get_customer</code> fire for everything; "search thoroughly" pulls requests toward any tool with "search" in its name. When good descriptions are ignored, review the system prompt for words that echo a tool and replace them with neutral guidance.</p>
+<h3 id="ts-22-implement-structured-error-responses-for-mcp-tools">TS 2.2 — Implement structured error responses for MCP tools</h3>
+<p>MCP has two kinds of error (TS 2.2). A protocol error means the request itself was bad (unknown tool, badly formed arguments), so nothing ran; MCP reports it through its underlying message format, JSON-RPC. A tool execution error comes back <em>inside</em> the result with <code>isError: true</code> and a text block. The spec puts API failures, invalid input and business-logic errors here, so the model sees the failure and decides what to do. On the Claude API your side is a <code>tool_result</code> with <code>is_error: true</code>, and the docs ask for instructive text such as "Rate limit exceeded. Retry after 60 seconds", never a bare "failed".</p>
+<p>Four categories need four responses (TS 2.2), the four branches of diagram 2: <strong>transient</strong> (timeout, unavailable: retry with a bound), <strong>validation</strong> (bad or missing input: fix it, do not repeat the call), <strong>business</strong> (refund outside the 30-day window: stop and explain the rule kindly), <strong>permission</strong> (caller not allowed: escalate, never retry). A one-size "Operation failed" hides which of the four it was, so the agent retries what cannot succeed and abandons what could. Return structured metadata on every error, in MCP's <code>structuredContent</code> field: <code>errorCategory</code> (transient / validation / permission, plus business), an <code>isRetryable</code> boolean and a human-readable description. For business violations add <code>retriable: false</code> and a customer-friendly explanation the agent can relay.</p>
+<pre><code class="language-json">{ &quot;isError&quot;: true,
+  &quot;content&quot;: [{ &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Refund denied: order ORD-88213 is 41 days old; policy allows 30. Offer store credit or escalate.&quot; }],
+  &quot;structuredContent&quot;: { &quot;errorCategory&quot;: &quot;business&quot;, &quot;retriable&quot;: false,
+    &quot;customerMessage&quot;: &quot;This order is outside our 30-day return window.&quot; } }
+</code></pre>
+<p>Two more rules (TS 2.2). <strong>Recover locally first</strong>: a subagent retries transient failures itself and hands the coordinator only what it could not resolve, with partial results and what was attempted. <strong>Separate access failures from valid empty results</strong>: "archive unreachable" and "no papers match" can both arrive as an empty list. The first is <code>isError: true</code> and needs a retry decision; the second is a success that states zero matches for the query.</p>
+<h3 id="ts-23-distribute-tools-appropriately-across-agents-and-configure-tool-choice">TS 2.3 — Distribute tools appropriately across agents and configure tool choice</h3>
+<p>More tools means more decision complexity and worse selection (TS 2.3). An agent with 18 tools misroutes more than one with the 4 or 5 its role needs, and tools outside a role get misused: a synthesis agent holding <code>web_search</code> searches instead of synthesizing.</p>
+<p>Scope tool access (TS 2.3). In Claude Code this is the <code>tools</code> field of a subagent definition; in the Agent SDK it is the <code>tools</code> array on an <code>AgentDefinition</code> (Module 1 §3 maps the Messages API, the Agent SDK and Claude Code). Omit it and the subagent inherits every tool: more tools than the role needs, which the exam calls over-provisioning. A read-only reviewer lists <code>Read, Grep, Glob</code>. A <strong>constrained alternative</strong> swaps a general tool for a narrower one that validates its input: <code>fetch_url</code> fetches any page on the internet, so a document agent holding it can wander off-role, while <code>load_document</code> accepts only validated document URLs, making the misuse impossible rather than discouraged. A <strong>scoped cross-role tool</strong> covers a frequent sliver of another role: a <code>verify_fact</code> tool for the synthesis agent handles the 85% of simple checks, and complex verification still goes through the coordinator. <strong>Restriction over reminders</strong>: removing a tool is deterministic (it holds every time) and "do not search" is probabilistic (it holds most of the time).</p>
+<p><code>tool_choice</code> controls whether a tool is called (TS 2.3): <code>auto</code> (default, tool or text), <code>any</code> (must call some tool), forced <code>{"type": "tool", "name": "extract_metadata"}</code> (must call that tool). Use <code>any</code> to guarantee a tool call rather than conversational text, for example when several extraction schemas exist and the document type is unknown (Scenario 6, TS 4.3). Use forced selection so a specific tool runs first (<code>extract_metadata</code> before enrichment), then return to <code>auto</code> in follow-up turns. (Current docs add <code>none</code>; the newest models reject <code>any</code> and forced selection with an error and recommend <code>auto</code> with strict tool use, which validates tool inputs against the schema. The exam tests the classic three.)</p>
+<h3 id="ts-24-integrate-mcp-servers-into-claude-code-and-agent-workflows">TS 2.4 — Integrate MCP servers into Claude Code and agent workflows</h3>
+<p>You configure each MCP server at one of two scopes (TS 2.4). Project scope is <code>.mcp.json</code> at the repository root: commit it and every teammate gets the same servers; Claude Code asks for approval on first load. User scope is <code>~/.claude.json</code> in your home directory: all your projects, private, for personal and experimental servers. <code>claude mcp add</code> is the command that registers a server; without <code>--scope project</code> it writes to your own <code>~/.claude.json</code>, not to the repository. (Current docs call that default a "local" scope, private to you and the current project; the exam teaches project vs user.)</p>
+<p>Credentials never go in the committed file. <code>.mcp.json</code> expands <code>${GITHUB_TOKEN}</code> at runtime and <code>${VAR:-default}</code> with a fallback, in <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code> and <code>headers</code> (TS 2.4).</p>
+<pre><code class="language-json">{ &quot;mcpServers&quot;: { &quot;github&quot;: { &quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;https://api.githubcopilot.com/mcp/&quot;,
+    &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer ${GITHUB_TOKEN}&quot; } } } }
+</code></pre>
+<p>On connect, Claude Code asks each server what it offers (the <code>tools/list</code> and <code>resources/list</code> requests). Tools from all configured servers are discovered at connection time and available simultaneously with the built-ins (TS 2.4), named <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>; <code>mcp__github__*</code> in <code>allowedTools</code> admits a whole server. The Agent SDK takes servers in <code>mcpServers</code> and reads <code>.mcp.json</code> if you turn on project settings. (Current Claude Code loads tool names at startup and fetches full definitions on demand, which it calls tool search; every tool remains callable.)</p>
+<p>Description quality decides adoption (TS 2.4). Built-ins are richly described, so an MCP tool that says "Search code" loses to Grep. Explain capabilities and outputs in detail: what it indexes, what it returns, when to prefer it over the built-in.</p>
+<p>Resources are for content, tools for actions (TS 2.4). A resource is read-only content with a URI, name, description and content type (MIME type). The host application, not the model, decides when to pull a resource in; the spec calls this application-driven. In Claude Code you reference one as <code>@server:protocol://path</code>, for example <code>@github:issue://123</code>. Publish catalogs as resources (issue summaries, documentation hierarchies, database schemas) so the agent sees what exists without exploratory calls.</p>
+<p>Community before custom (TS 2.4): use existing servers for Jira, GitHub or Postgres, and write a custom server only for team-specific workflows. A community Jira server already handles the issue schema, pagination and authentication and tracks Jira's API changes; the <code>arch-kb</code> server in §7, exposing one team's decision records, is the kind of workflow nobody else has built.</p>
+<h3 id="ts-25-select-and-apply-built-in-tools-read-write-edit-bash-grep-glob-effectively">TS 2.5 — Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively</h3>
+<p>Six built-ins divide the work (TS 2.5).</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+<th>Reach for it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grep</td>
+<td>Searches file <em>contents</em> by pattern (fast ripgrep search, filterable by glob or file type)</td>
+<td>Callers of a function, an error message, an import</td>
+</tr>
+<tr>
+<td>Glob</td>
+<td>Finds file <em>paths</em> by pattern, <code>**</code> recursing</td>
+<td>Every <code>**/*.test.tsx</code></td>
+</tr>
+<tr>
+<td>Read</td>
+<td>Returns a file with line numbers</td>
+<td>Loading a file Grep pointed to</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>Creates or overwrites a whole file</td>
+<td>A new file, or the Read + Write fallback</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Exact string replacement; <code>old_string</code> must appear exactly once</td>
+<td>A targeted change with a unique anchor</td>
+</tr>
+<tr>
+<td>Bash</td>
+<td>Runs shell commands</td>
+<td>Tests, git, scripts</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two confusions are tested: Grep vs Glob (contents vs paths) and Edit vs Read + Write. When the Edit anchor is not unique, Edit fails rather than guess; the reliable fallback is to Read the whole file and Write the complete new content (TS 2.5). Edit also accepts a longer anchor or <code>replace_all: true</code>, but neither helps when identical blocks repeat and only one must change.</p>
+<p>Build understanding incrementally (TS 2.5): Grep for entry points, Read those files, follow imports, Grep the next symbol. Reading every file upfront floods the context. To trace usage through a wrapper module, first list the names it exports, then Grep each name across the codebase; searching only the original function misses calls through the wrapper.</p>
+<p>(Current docs: on macOS, Linux and Windows Subsystem for Linux, Claude Code leaves Grep and Glob out of the default tool set and searches with <code>find</code> and <code>grep</code> through Bash; both return when named in <code>--allowedTools</code> or in a subagent's <code>tools</code> list that omits Bash. The exam treats them as standard built-ins.)</p>
+<h3 id="how-this-connects-to-the-other-domains">How this connects to the other domains</h3>
+<p>Domain 1 enforces <em>order</em> with hooks and gates; Domain 2 shapes <em>selection</em> with descriptions and tool sets, and the subagent <code>tools</code> restriction is the same <code>AgentDefinition</code> TS 1.3 configures. TS 5.3 is the coordinator's side of TS 2.2's structured errors; TS 5.4 builds on TS 2.5. TS 4.3 uses the same <code>tool_choice</code> options for structured output. Domain 3's shared-vs-personal pairs (<code>.claude/commands/</code> vs <code>~/.claude/commands/</code>) follow the logic of <code>.mcp.json</code> vs <code>~/.claude.json</code>.</p>
+<h2 id="4-how-it-works">4. How it works</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s4"> Done</label></p>
+<p><strong>The model selects a tool by reading descriptions, so misrouting is a description or prompt defect, not a model defect</strong></p>
+<p><em>How to read this:</em> top to bottom is one turn. Slate = the model's decision, sand = your prompt and tool definitions, sage = a correct tool call, accent = the two failure paths.</p>
+<pre class="mermaid" data-diagram="1">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+U[&quot;① User request&quot;]:::paper --> M{&quot;④ Model matches request to a description&quot;}:::slate
+S[&quot;② System prompt wording&quot;]:::sand -->|biases| M
+D[&quot;③ Tool names and descriptions&quot;]:::sand -->|informs| M
+M -->|&quot;one distinct match&quot;| OK[&quot;⑤ Correct tool called&quot;]:::sage
+M -->|&quot;two plausible matches&quot;| X[&quot;⑥ Misrouting from overlap&quot;]:::accent
+M -->|&quot;prompt keyword wins&quot;| K[&quot;⑦ Keyword pull overrides description&quot;]:::accent
+X --> F[&quot;⑧ Expand, rename or split; review prompt&quot;]:::sand
+K --> F
+F -->|redeploy| D</pre>
+
+<ol>
+<li>① A request arrives, such as "check my order #12345".</li>
+<li>② The system prompt is read with the tools; words like "always verify" or "search" bias the match.</li>
+<li>③ The model sees only names, descriptions and schemas.</li>
+<li>④ The model matches the request to the best-fitting description; it never runs code.</li>
+<li>⑤ Distinct, detailed descriptions give one clear match.</li>
+<li>⑥ Minimal or overlapping descriptions make two tools fit equally; the coin flip shows as a stable misrouting rate.</li>
+<li>⑦ A keyword-sensitive instruction pulls requests toward a tool whose name echoes the prompt, even with good descriptions.</li>
+<li>⑧ The fix feeds back into ③ and ②: expand descriptions, rename or split, remove keyword triggers.</li>
+</ol>
+<p><strong>Structured errors let the agent choose a recovery path; a generic error forces a guess</strong></p>
+<p><em>How to read this:</em> top to bottom is the agent's reasoning after a tool returns. Sage = the tool result arriving, slate = model decisions, sand = recovery inside the agent, accent = paths that must not be retried, paper = a normal result.</p>
+<pre class="mermaid" data-diagram="2">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+R[&quot;① Tool result arrives&quot;]:::sage --> E{&quot;② isError true?&quot;}:::slate
+E -->|no| OK[&quot;③ Success, possibly zero matches&quot;]:::paper
+E -->|yes| C{&quot;④ errorCategory?&quot;}:::slate
+C -->|transient| T[&quot;⑤ Retry locally, bounded&quot;]:::sand
+C -->|validation| V[&quot;⑥ Fix input, call again&quot;]:::sand
+C -->|business| B[&quot;⑦ retriable false, explain rule to user&quot;]:::accent
+C -->|permission| P[&quot;⑧ Escalate or ask a human&quot;]:::accent
+T -->|&quot;retries exhausted&quot;| U[&quot;⑨ Propagate with partial results and attempts&quot;]:::sand
+V -->|&quot;still invalid&quot;| U</pre>
+
+<ol>
+<li>① The result object is everything the agent knows about the outcome.</li>
+<li>② <code>isError: false</code> is success; <code>isError: true</code> means the tool ran and failed, and the model reads the text.</li>
+<li>③ A success may be empty: "0 papers match" must not look like a failure.</li>
+<li>④ <code>errorCategory</code> is the fork; without it the agent treats every error alike.</li>
+<li>⑤ Transient: retried inside the subagent, bounded; the coordinator never hears about blips.</li>
+<li>⑥ Validation: correct the input; do not repeat the call as-is.</li>
+<li>⑦ Business: <code>retriable: false</code> plus a customer-friendly message the agent relays.</li>
+<li>⑧ Permission: never retried; escalate or ask.</li>
+<li>⑨ Only unresolved errors reach the coordinator, with partial results and attempts.</li>
+</ol>
+<p><strong>Project scope is shared through git, user scope is private, and every connected server's tools land in one pool</strong></p>
+<p><em>How to read this:</em> top to bottom is startup. Sand = your configuration files, slate = Claude Code connecting, sage = MCP servers, paper = what the agent ends up seeing. The dotted edge is a value filled in at runtime.</p>
+<pre class="mermaid" data-diagram="3">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+P[&quot;① .mcp.json at repo root, project scope&quot;]:::sand -->|&quot;committed, shared&quot;| CC[&quot;④ Claude Code connects at startup&quot;]:::slate
+Uc[&quot;② ~/.claude.json, user scope&quot;]:::sand -->|&quot;private, all projects&quot;| CC
+Env[&quot;③ GITHUB_TOKEN env var expanded at runtime&quot;]:::sand -.->|fills| P
+CC -->|&quot;discovers tools, resources&quot;| S1[&quot;⑤ Server A, shared Jira&quot;]:::sage
+CC -->|&quot;discovers tools, resources&quot;| S2[&quot;⑥ Server B, personal experiment&quot;]:::sage
+S1 --> Pool[&quot;⑦ One tool pool: mcp__A__x, mcp__B__y, built-ins&quot;]:::paper
+S2 --> Pool
+S1 --> Res[&quot;⑧ Resources: catalog via @server:uri&quot;]:::paper
+S2 --> Res</pre>
+
+<ol>
+<li>① Project scope: <code>.mcp.json</code> at the repository root, committed, so every teammate gets it after a one-time approval.</li>
+<li>② User scope: <code>~/.claude.json</code>, loaded in all your projects, never reaching teammates.</li>
+<li>③ <code>${GITHUB_TOKEN}</code> is expanded from the developer's environment at runtime, so no secret is committed.</li>
+<li>④ At startup Claude Code reads both files and connects to every configured server.</li>
+<li>⑤ ⑥ Each server answers by listing the tools and resources it offers.</li>
+<li>⑦ All discovered tools join one pool with the built-ins as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>; richer descriptions win adoption.</li>
+<li>⑧ Resources form a catalog, referenced as <code>@server:protocol://path</code>, so the agent learns what exists without exploratory calls.</li>
+</ol>
+<p><strong>Explore with Grep and Read before you change anything, and fall back to Read + Write when Edit cannot anchor</strong></p>
+<p><em>How to read this:</em> left to right is a typical codebase task. Sage = built-in tools, slate = the one decision point, paper = a clean edit, accent = the fallback path.</p>
+<pre class="mermaid" data-diagram="4">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+G[&quot;① Grep: entry points by content&quot;]:::sage --> R[&quot;③ Read: load file, follow imports&quot;]:::sage
+Gl[&quot;② Glob: files by path pattern&quot;]:::sage --> R
+R -->|&quot;trace next symbol&quot;| G
+R --> Ed{&quot;④ Edit: anchor unique?&quot;}:::slate
+Ed -->|yes| EOK[&quot;⑤ Targeted replacement&quot;]:::paper
+Ed -->|&quot;no, several matches&quot;| RW[&quot;⑥ Read then Write whole file&quot;]:::accent
+EOK --> B[&quot;⑦ Bash: run tests and git&quot;]:::sage
+RW --> B</pre>
+
+<ol>
+<li>① Grep searches contents: callers, error strings, imports.</li>
+<li>② Glob searches paths: every <code>**/*.test.tsx</code>.</li>
+<li>③ Read loads the file; follow imports and loop back to Grep rather than reading the tree upfront.</li>
+<li>④ Edit requires <code>old_string</code> to appear exactly once.</li>
+<li>⑤ A unique anchor makes Edit the smallest, safest change.</li>
+<li>⑥ Several matches, one intended change: Read the full file, Write the modified content.</li>
+<li>⑦ Bash runs tests and git to confirm.</li>
+</ol>
+<h2 id="5-decision-rules-and-trade-offs">5. Decision rules and trade-offs</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s5"> Done</label></p>
+<p>Rows follow the §1 ladder: descriptions 1–4, error shape 5–8, tool holder and <code>tool_choice</code> 9–12, scope and discovery 13–17, built-in tool 18–19. Start at the top.</p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>If…</th>
+<th>Choose…</th>
+<th>Because…</th>
+<th>Not… because…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two tools with minimal descriptions are confused</td>
+<td>Expand each with the four TS 2.1 elements</td>
+<td>Descriptions drive selection; cheapest, highest leverage</td>
+<td>Few-shot examples add tokens and treat the symptom; the tools still read alike</td>
+</tr>
+<tr>
+<td>Two tools genuinely overlap</td>
+<td>Rename the narrower one with a domain-specific description, e.g. <code>extract_web_results</code> (TS 2.1)</td>
+<td>The name becomes a routing signal</td>
+<td>Consolidating is valid but more than a first step warrants</td>
+</tr>
+<tr>
+<td>One generic tool yields several outputs</td>
+<td>Split into purpose-specific tools with contracts (TS 2.1)</td>
+<td>Each gets a precise description and schema</td>
+<td>A mode flag on the one tool keeps the ambiguity</td>
+</tr>
+<tr>
+<td>Misrouting began after a prompt change</td>
+<td>Review the prompt for keyword-sensitive wording (TS 2.1)</td>
+<td>Prompt words override descriptions</td>
+<td>Longer descriptions do not help; the prompt is what changed</td>
+</tr>
+<tr>
+<td>Every failure reads "Operation failed"</td>
+<td><code>isError: true</code> with <code>errorCategory</code>, <code>isRetryable</code>, readable text (TS 2.2)</td>
+<td>The agent must choose retry, fix, explain or escalate</td>
+<td>Raising an exception or terminating removes every recovery option</td>
+</tr>
+<tr>
+<td>A business rule is violated</td>
+<td><code>retriable: false</code> plus a customer-friendly explanation (TS 2.2)</td>
+<td>The agent relays the reason</td>
+<td>A generic error makes the agent retry or invent a reason</td>
+</tr>
+<tr>
+<td>A subagent hits a timeout</td>
+<td>Retry locally, bounded; propagate only unresolved errors with partial results and attempts (TS 2.2)</td>
+<td>Actionable context without noise</td>
+<td>Propagating every blip drowns the coordinator in noise</td>
+</tr>
+<tr>
+<td>An empty list might mean outage or no matches</td>
+<td>Outage as <code>isError: true</code>; zero-match as a success that says so (TS 2.2)</td>
+<td>The coordinator decides differently for each</td>
+<td>Treating every empty list as an error punishes valid queries</td>
+</tr>
+<tr>
+<td>An agent has 18 tools and misroutes</td>
+<td>Scope to the 4–5 tools its role needs (TS 2.3)</td>
+<td>Decision complexity drives errors</td>
+<td>A bigger model or a prompt reminder keeps the 18-way choice</td>
+</tr>
+<tr>
+<td>A subagent often needs a sliver of another role</td>
+<td>Scoped cross-role tool such as <code>verify_fact</code>; complex cases via the coordinator (TS 2.3)</td>
+<td>Only the tools the role needs, and fewer hand-backs to the coordinator</td>
+<td>Granting all of the other role's tools over-provisions</td>
+</tr>
+<tr>
+<td>A specific tool must run first</td>
+<td>Forced <code>tool_choice</code> on turn one, then <code>auto</code> (TS 2.3)</td>
+<td>Deterministic ordering</td>
+<td><code>any</code> guarantees a call, not which tool</td>
+</tr>
+<tr>
+<td>The reply must be a tool call</td>
+<td><code>tool_choice: "any"</code> (TS 2.3)</td>
+<td>Guarantees structured output</td>
+<td><code>auto</code> may answer in prose</td>
+</tr>
+<tr>
+<td>A server is team tooling</td>
+<td>Project <code>.mcp.json</code> with <code>${TOKEN}</code> (TS 2.4)</td>
+<td>Versioned, no committed secret</td>
+<td><code>~/.claude.json</code> is not shared, and a pasted token leaks</td>
+</tr>
+<tr>
+<td>A server is personal or experimental</td>
+<td>User <code>~/.claude.json</code> (TS 2.4)</td>
+<td>Private, all your projects</td>
+<td><code>.mcp.json</code> would push a personal server onto the team</td>
+</tr>
+<tr>
+<td>The agent prefers Grep over your MCP tool</td>
+<td>Enrich the MCP description with capabilities and outputs (TS 2.4)</td>
+<td>Built-ins are richly described</td>
+<td>Removing Grep breaks ordinary code tasks</td>
+</tr>
+<tr>
+<td>The agent probes to learn what data exists</td>
+<td>Expose the catalog as MCP resources (TS 2.4)</td>
+<td>Visibility without calls</td>
+<td>Adding list-what-exists tools adds decision complexity</td>
+</tr>
+<tr>
+<td>The integration is standard (Jira, GitHub, Postgres)</td>
+<td>A community server (TS 2.4)</td>
+<td>Maintained and immediate</td>
+<td>A custom server is only for team-specific workflows</td>
+</tr>
+<tr>
+<td>Code by content / files by name</td>
+<td>Grep / Glob (TS 2.5)</td>
+<td>Contents vs paths</td>
+<td>Swapping them finds nothing</td>
+</tr>
+<tr>
+<td>The Edit anchor is not unique</td>
+<td>Read the file, Write the full new content (TS 2.5)</td>
+<td>Reliable despite repetition</td>
+<td>Retrying Edit fails deterministically</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-anti-patterns-and-distractors">6. Anti-patterns and distractors</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s6"> Done</label></p>
+<p>Nearly every distractor below is <strong>probabilistic</strong> (a prompt reminder where a deterministic change exists), <strong>over-engineered</strong> (a routing layer, a custom server, consolidation first) or <strong>wrong layer</strong> (a bigger model, removing Grep).</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Distractor you will see</th>
+<th>Why it is wrong</th>
+<th>What the right answer does instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Add 5–8 few-shot examples of correct tool choice" as the first fix</td>
+<td>Token overhead; the tools still cannot be told apart</td>
+<td>Expand the descriptions (TS 2.1)</td>
+</tr>
+<tr>
+<td>"Add a routing layer that pre-selects the tool"</td>
+<td>Over-engineered; bypasses the model</td>
+<td>Fix descriptions and names (TS 2.1)</td>
+</tr>
+<tr>
+<td>"Merge the two tools into one" as a <em>first step</em></td>
+<td>More than the symptom warrants; hides the contract</td>
+<td>Rename and narrow, or expand (TS 2.1)</td>
+</tr>
+<tr>
+<td>A generic "Operation failed"</td>
+<td>Transient, business and permission become indistinguishable</td>
+<td><code>isError</code> with <code>errorCategory</code>, <code>isRetryable</code>, readable text (TS 2.2)</td>
+</tr>
+<tr>
+<td>"Retry everything with backoff, then return 'unavailable'"</td>
+<td>Retries non-retryable errors; hides the category</td>
+<td>Category-aware local recovery, structured propagation (TS 2.2)</td>
+</tr>
+<tr>
+<td>An empty result marked successful when the backend failed</td>
+<td>Failure disguised as success; reports claim absence</td>
+<td>Outage as <code>isError: true</code>; zero-match as a stated empty success (TS 2.2)</td>
+</tr>
+<tr>
+<td>Propagate the raw exception and stop the workflow</td>
+<td>Kills a run that could proceed with partial results</td>
+<td>Structured context with partial results and attempts (TS 2.2)</td>
+</tr>
+<tr>
+<td>"Give the subagent all tools so it can handle anything"</td>
+<td>Over-provisioning; misuse and degraded selection</td>
+<td>Scoped access, 4–5 tools per role (TS 2.3)</td>
+</tr>
+<tr>
+<td>"Tell it in the prompt not to search the web"</td>
+<td>Probabilistic</td>
+<td>Remove the tool (TS 2.3)</td>
+</tr>
+<tr>
+<td><code>tool_choice: "any"</code> when a <em>specific</em> tool must run first</td>
+<td>Guarantees a call, not which</td>
+<td>Forced selection, then <code>auto</code> (TS 2.3)</td>
+</tr>
+<tr>
+<td>Commit <code>~/.claude.json</code> or paste a token into <code>.mcp.json</code></td>
+<td>Leaks personal state or secrets</td>
+<td><code>.mcp.json</code> with <code>${TOKEN}</code> (TS 2.4)</td>
+</tr>
+<tr>
+<td>"Remove Grep so the agent must use our MCP tool"</td>
+<td>Breaks ordinary code tasks</td>
+<td>Enrich the MCP description (TS 2.4)</td>
+</tr>
+<tr>
+<td>"Write a custom Jira MCP server"</td>
+<td>Reinvents a maintained community server</td>
+<td>Community server for standard integrations (TS 2.4)</td>
+</tr>
+<tr>
+<td>Glob for a function name, or Grep for an extension</td>
+<td>Glob matches paths; Grep matches contents</td>
+<td>Grep for content, Glob for paths (TS 2.5)</td>
+</tr>
+<tr>
+<td>"Read all 400 files first for full context"</td>
+<td>Floods the context</td>
+<td>Grep entry points, Read selectively (TS 2.5)</td>
+</tr>
+<tr>
+<td>"Retry Edit with the same anchor"</td>
+<td>Fails deterministically</td>
+<td>Read + Write (TS 2.5)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-worked-scenario">7. Worked scenario</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s7"> Done</label></p>
+<p><strong>Scenario:</strong> Developer Productivity with Claude (Scenario 4). A platform team builds an Agent SDK assistant that helps new engineers explore a 2,000-file legacy monolith. It has the built-in tools plus three MCP servers: a community GitHub server, a community Postgres server, and a custom <code>arch-kb</code> server exposing 340 architecture decision records (ADRs) and a service-ownership map through one tool, <code>search_docs</code>, described as "Search documentation".</p>
+<p><strong>Symptom →</strong> Three weeks of logs show four things. (a) 91% of "why does service X own billing?" questions are answered by Grep and Read over the source tree; <code>search_docs</code> is called in 6% of sessions. (b) When <code>search_docs</code> is called while the knowledge base is slow, the result text is just "Error"; the agent retries up to four times, then tells the engineer "there is no documentation for this". (c) Two new hires report that <code>arch-kb</code> does not appear at all; the tech lead added it with <code>claude mcp add</code> on their own machine. (d) When the agent does use the server it averages 14 exploratory calls before learning which ADRs exist.</p>
+<p><strong>Diagnosis →</strong> Four separate faults. (a) Description poverty (TS 2.4): "Search documentation" cannot compete with the richly described built-in Grep. (b) A uniform error (TS 2.2): the agent cannot tell a timeout from "no matching ADR", so it wastes retries and misreports an outage as absence. (c) Wrong scope (TS 2.4): <code>claude mcp add</code> wrote to the lead's own <code>~/.claude.json</code>, so the server never reached the repository. (d) No content catalog (TS 2.4): nothing tells the agent what the knowledge base holds, so it probes.</p>
+<p><strong>Fix →</strong> (1) Rewrite the <code>search_docs</code> description. State what it indexes (340 ADRs plus ownership for 212 services), what it returns (ranked excerpts with ADR id, date, owner, linked services), when to prefer it ("for <em>why</em> questions about architecture or ownership, before searching code") and when not to ("not for code symbols; use Grep"). (2) Return <code>isError: true</code> with <code>errorCategory: "transient"</code>, <code>isRetryable: true</code> and a retry hint for timeouts, and a <em>successful</em> result stating "0 ADRs match <query>" for genuine misses. (3) Move the server into project-scoped <code>.mcp.json</code> with <code>"Authorization": "Bearer ${ARCH_KB_TOKEN}"</code>, commit it, and have each engineer set the variable. (4) Expose the ADR index and ownership map as MCP resources. Keep the community GitHub and Postgres servers.</p>
+<p><strong>Why the alternatives lose →</strong> Removing Grep would force <code>search_docs</code> but break every ordinary code task. "Always use search_docs for documentation questions" in the prompt is a keyword trigger that would also fire for code lookups, and is probabilistic. A custom GitHub server adds maintenance and solves nothing here. A larger model cannot read a description that is not there. Committing the lead's <code>~/.claude.json</code> shares personal state and leaves the token unmanaged.</p>
+<p><strong>Richer descriptions, structured errors and a shared catalog move the model from guessing in code to grounded answers</strong></p>
+<p><em>How to read this:</em> left to right is one engineer question before and after the fix. Slate = the model's choice, sage = a built-in tool, accent = the under-described MCP tool and the unsupported guess it leads to, sand = the repaired MCP tool and its error contract, paper = the question and the grounded answer. The dashed edge is the rarely taken path.</p>
+<pre class="mermaid" data-diagram="5">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+Q[&quot;① Why does service X own billing?&quot;]:::paper --> M{&quot;② Model compares descriptions&quot;}:::slate
+M -->|&quot;before fix, 91%&quot;| G[&quot;③ Grep source tree&quot;]:::sage
+M -.->|&quot;before fix, 6%&quot;| K[&quot;④ search_docs: Search documentation&quot;]:::accent
+M -->|&quot;after fix&quot;| K2[&quot;⑤ search_docs: rich description plus ADR resources&quot;]:::sand
+K2 --> E[&quot;⑥ Structured error or zero-match success&quot;]:::sand
+E -->|&quot;retry or report honestly&quot;| A[&quot;⑦ Answer with ADR id and owner&quot;]:::paper
+G -->|&quot;infers from code&quot;| A0[&quot;⑧ Guess without the decision record&quot;]:::accent</pre>
+
+<ol>
+<li>① An onboarding engineer asks a question that only the ADRs answer.</li>
+<li>② The model has only descriptions to go on; Grep's is rich, <code>search_docs</code> says two words.</li>
+<li>③ Before the fix the model takes the tool it understands and searches code, which cannot explain a decision.</li>
+<li>④ The under-described MCP tool is rarely chosen, and its "Error" result cannot be interpreted.</li>
+<li>⑤ After the fix the description names what the tool indexes, returns and is for; resources publish the catalog; <code>.mcp.json</code> makes it present for everyone.</li>
+<li>⑥ Errors carry <code>errorCategory</code> and <code>isRetryable</code>; a true zero-match is a stated empty success.</li>
+<li>⑦ The answer cites the ADR id and owning team.</li>
+<li>⑧ Without the fix the agent infers ownership from code and may be confidently wrong.</li>
+</ol>
+<h2 id="8-practice-questions">8. Practice questions</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s8"> Done</label></p>
+<p>Answer all 10, then check the key. Multiple-response items say how many to select.</p>
+<p class="q-head" id="q1"><span class="chip chip-q">Q1</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
+<p>Your research system's document-analysis subagent has two tools: <code>analyze_content</code> ("Analyzes content and returns key findings") and <code>analyze_document</code> ("Analyzes a document and returns key findings"). Over 2,400 runs, 31% of web search results went to <code>analyze_document</code>, which expects a PDF and fails on HTML, while some uploaded PDFs went to <code>analyze_content</code>. What is the most effective first fix?<br />
+A. Rename <code>analyze_content</code> to <code>extract_web_results</code> with a description stating it accepts HTML pages and search snippets and returns findings with source URLs, while <code>analyze_document</code> states it accepts PDF or DOCX only.<br />
+B. Add eight few-shot examples to the system prompt showing web results routed to <code>analyze_content</code> and PDFs to <code>analyze_document</code>.<br />
+C. Merge both tools into a single <code>analyze_anything</code> tool that detects the input type internally.<br />
+D. Insert a pre-processing classifier that inspects each input's MIME type and injects the correct tool name into the prompt.</p>
+<p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
+<p>A support agent has detailed descriptions for <code>lookup_order</code>, <code>get_customer</code> and <code>search_knowledge_base</code>. After a prompt update added "Always research thoroughly and search before responding to any question", 22% of order-status questions now go to <code>search_knowledge_base</code> first, adding a wasted round trip. What should you do first?<br />
+A. Lengthen the <code>lookup_order</code> description so it outweighs the knowledge-base tool.<br />
+B. Review the system prompt for keyword-sensitive wording and replace "search before responding" with neutral guidance such as "use the tool whose description matches the request".<br />
+C. Remove <code>search_knowledge_base</code> from the agent.<br />
+D. Set <code>tool_choice</code> to force <code>lookup_order</code> on every turn.</p>
+<p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">select TWO</span></p>
+<p>Your <code>process_refund</code> MCP tool returns the text "Operation failed" for every failure. The agent retries refunds that violate the 30-day return policy three times each and then tells the customer "the system is down", while it gives up immediately on payment-gateway timeouts that would have succeeded on retry. Which TWO changes fix this?<br />
+A. Return <code>isError: true</code> with structured fields <code>errorCategory</code> (transient / validation / permission / business) and <code>isRetryable</code>, plus a human-readable message.<br />
+B. For policy violations, include <code>retriable: false</code> and a customer-friendly explanation such as "This order is outside the 30-day return window" so the agent can relay it.<br />
+C. Wrap every tool call in a harness-level retry with exponential backoff, three attempts, regardless of the error returned.<br />
+D. Return policy violations as a successful result with an empty refund object so the agent stops retrying.</p>
+<p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">single answer</span></p>
+<p>A document-analysis subagent queries an internal paper archive. Both "archive unreachable" and "no papers match" reach the coordinator as an empty list with a success status. Last week the archive was down for 40 minutes, the coordinator concluded there was no literature on two subtopics, and the final report said so. What is the right design change?<br />
+A. Have the subagent retry any empty result up to five times before returning it.<br />
+B. Return access failures as <code>isError: true</code> with <code>errorCategory: "transient"</code> and <code>isRetryable: true</code>, and return genuine no-match queries as a success that states zero matches for the attempted query.<br />
+C. Have the coordinator treat every empty list as an error and re-run the whole pipeline.<br />
+D. Terminate the research run whenever the archive returns nothing so a human can investigate.</p>
+<p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>Your synthesis subagent inherits the coordinator's full tool set: 18 tools including <code>web_search</code>, <code>fetch_url</code>, <code>query_database</code> and three document parsers. It starts a web search in 27% of runs instead of synthesizing the findings it was given, and picks the wrong parser in 11% of its calls. What is the most effective change?<br />
+A. Add "You are a synthesis agent; do not search the web" to its system prompt.<br />
+B. Restrict its tool set to the four or five tools its role needs, routing verification through the coordinator or a narrowly scoped tool.<br />
+C. Switch the subagent to a larger model so it can handle 18 tools reliably.<br />
+D. Set <code>tool_choice: "any"</code> so the subagent always calls a tool.</p>
+<p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
+<p>A structured-extraction pipeline exposes <code>extract_metadata</code>, <code>enrich_entities</code> and <code>classify_document</code>. Enrichment is only valid after metadata exists, but for 9% of documents the model calls <code>enrich_entities</code> first and the downstream job fails. You want a guarantee on the first turn. What do you configure?<br />
+A. On the first request set <code>tool_choice: {"type": "tool", "name": "extract_metadata"}</code>, then send follow-up requests with <code>tool_choice: "auto"</code> for the remaining steps.<br />
+B. Set <code>tool_choice: "any"</code> on every request so the model always calls some tool.<br />
+C. Add "Always call extract_metadata before any other tool" to the system prompt.<br />
+D. Reorder the <code>tools</code> array so <code>extract_metadata</code> is listed first.</p>
+<p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">single answer</span></p>
+<p>A tech lead ran <code>claude mcp add</code> for the team's Jira MCP server and it works on their laptop. Three teammates who pulled the repository see no Jira tools. The server needs a per-user <code>JIRA_TOKEN</code>. What is the correct setup?<br />
+A. Commit the lead's <code>~/.claude.json</code> to the repository so everyone gets the same servers.<br />
+B. Declare the server in a project-scoped <code>.mcp.json</code> at the repository root with <code>"JIRA_TOKEN": "${JIRA_TOKEN}"</code> in its env, commit the file, and have each teammate set the variable locally.<br />
+C. Declare the server in <code>.mcp.json</code> with the lead's token pasted in so it works immediately.<br />
+D. Ask each teammate to run <code>claude mcp add --scope user</code> with their own token.</p>
+<p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">select TWO</span></p>
+<p>Your developer-productivity agent has a custom MCP server for an internal API registry with one tool, <code>lookup</code>, described as "Looks up API information". The agent answers API questions by running Grep across the monorepo 88% of the time, and when it does use the server it averages 15 calls probing for which services exist. Which TWO changes address this?<br />
+A. Rewrite the <code>lookup</code> description to explain what it indexes (212 internal services with owners, endpoints and SLAs), what it returns (a structured record per service), and when to prefer it over searching source code.<br />
+B. Expose the service list, API schemas and ownership map as MCP resources so the agent can see what exists without probing.<br />
+C. Remove Grep from the agent's built-in tools so it has to use the MCP server.<br />
+D. Increase the MCP connection timeout so the server is always available at startup.</p>
+<p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
+<p>An engineer asks your Agent SDK assistant to find every place the 480-file codebase calls <code>validateToken</code> and every file that produces the error string "Token expired". Which built-in tool should the agent reach for first?<br />
+A. Glob with the pattern <code>**/*validateToken*</code><br />
+B. Grep for <code>validateToken</code> and for <code>Token expired</code> across the repository<br />
+C. Read each file under <code>src/</code> in sequence and note the matches<br />
+D. Bash <code>cat</code> of every file piped into the conversation</p>
+<p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
+<p>The assistant must change the timeout in the third of seven <code>retry:</code> blocks in a legacy YAML config. The seven blocks are byte-for-byte identical for 40 lines, so Edit fails with a non-unique match. Only the third block should change. What is the reliable approach?<br />
+A. Retry Edit with the same anchor text until it succeeds.<br />
+B. Use Edit with <code>replace_all: true</code> so the anchor is accepted.<br />
+C. Read the full file, then Write the complete file back with only the third block modified.<br />
+D. Skip the file and report it as unmodifiable.</p>
+<h3 id="answer-key">Answer key</h3>
+<p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
+
+<p>Renaming to <code>extract_web_results</code> and giving each tool a domain-specific description removes the functional overlap behind the 31% misrouting; it is the low-effort root-cause fix. B: few-shot examples add tokens while the descriptions stay indistinguishable. C: consolidation is valid but more than a first step and hides the contract. D: a MIME-type router is over-engineered and bypasses the model.</p>
+<p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">B</span></p>
+
+<p>The descriptions were already good; the variable that changed is the prompt, and "search before responding" is a keyword-sensitive instruction tied to <code>search_knowledge_base</code>. A: the descriptions are not the problem. C: removes a capability needed for policy questions. D: forcing <code>lookup_order</code> misroutes every non-order request and removes text replies.</p>
+<p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A, B</span></p>
+
+<p>A gives the agent category and retryability, so it retries timeouts and stops retrying policy violations. B lets it explain the rule instead of claiming an outage. C: retries non-retryable errors and still hides the category. D: disguises failure as success and misleads the customer.</p>
+<p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">B</span></p>
+
+<p>An outage must be distinguishable from a genuine zero-match so the coordinator can retry or note a coverage gap instead of declaring absence. A: retrying valid empties wastes calls and leaves the cases indistinguishable. C: punishes legitimate empty queries. D: terminating on a single failure is a named anti-pattern.</p>
+<p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">B</span></p>
+
+<p>Too many tools, and tools outside the role, cause both symptoms; restricting to 4–5 role-relevant tools reduces decision complexity deterministically. A: a prompt reminder is probabilistic. C: a larger model does not shrink the choice set. D: <code>any</code> forces a tool call when synthesis should produce text.</p>
+<p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+
+<p>Forced selection guarantees <code>extract_metadata</code> runs on turn one; <code>auto</code> afterwards lets the model sequence the rest (exam answer; see the drift note in §3 TS 2.3). B: <code>any</code> guarantees some tool, not which. C: prompt ordering has a non-zero failure rate. D: array order is not a contract.</p>
+<p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">B</span></p>
+
+<p>Team tooling belongs in project-scoped <code>.mcp.json</code>, committed, with <code>${JIRA_TOKEN}</code> expanded from each developer's environment. A: <code>~/.claude.json</code> is personal and holds other state. C: commits a credential. D: user scope is for personal servers and drifts.</p>
+<p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A, B</span></p>
+
+<p>A makes the MCP tool competitive with the richly described Grep; B gives the agent a catalog so it stops probing. C: removing Grep breaks ordinary code tasks. D: connection timing is unrelated to tool preference.</p>
+<p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">B</span></p>
+
+<p>Both targets are file <em>contents</em>, which is what Grep searches. A: Glob matches paths. C and D: reading everything upfront floods the context.</p>
+<p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">C</span></p>
+
+<p>With a non-unique anchor and one intended change, Read the whole file and Write the complete modified content. A: fails deterministically. B: changes all seven blocks. D: the task is achievable.</p>
+<h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s9"> Done</label></p>
+<ul>
+<li>Treating "consolidate" and "split" as opposites. Consolidate variants of one action; split one name hiding several contracts.</li>
+<li>Fixing the layer that did not change. Descriptions good until a prompt update: the prompt is the variable. Prompt unchanged and two tools read alike: the descriptions are.</li>
+<li>Confusing "guarantee a call" (<code>any</code>) with "guarantee which tool" (forced selection), or leaving forced selection on after turn one, which blocks every text reply.</li>
+<li>Expecting one spelling of the error contract. Module 2 writes <code>errorCategory</code> / <code>isRetryable</code>, Module 5 <code>failure_type</code> / <code>retryable</code>; the exam tests that category and retryability are present, not the field names.</li>
+<li>Mixing the scope pairs: <code>.mcp.json</code> vs <code>~/.claude.json</code> is MCP, <code>.claude/commands/</code> vs <code>~/.claude/commands/</code> is Domain 3. A server teammates cannot see means <code>claude mcp add</code> ran without a scope flag.</li>
+</ul>
+<h2 id="10-cheat-sheet">10. Cheat sheet</h2>
+<p><label class="done"><input type="checkbox" data-key="m2:s10"> Done</label></p>
+<ul>
+<li><strong>Descriptions first.</strong> Input formats, example queries, edge cases, boundaries ("use X instead for…"); three to four sentences minimum.</li>
+<li><strong>Overlap → rename and narrow</strong> (<code>analyze_content</code> → <code>extract_web_results</code>). <strong>One tool, three jobs → split</strong> (<code>extract_data_points</code>, <code>summarize_content</code>, <code>verify_claim_against_source</code>).</li>
+<li><strong>Prompt words are triggers.</strong> Audit the system prompt for keywords that echo tool names.</li>
+<li><strong>MCP errors:</strong> execution failures go in the result with <code>isError: true</code> so the model sees them; protocol errors are JSON-RPC and never ran.</li>
+<li><strong>Four categories:</strong> transient (retry, bounded), validation (fix input), business (<code>retriable: false</code>, friendly explanation), permission (escalate). Always <code>errorCategory</code> + <code>isRetryable</code> + readable text.</li>
+<li><strong>Local recovery first;</strong> propagate only unresolved errors with partial results and attempts. <strong>Outage ≠ empty result.</strong></li>
+<li><strong>4–5 tools per role, not 18.</strong> Omitted <code>tools</code> means everything. Cross-role <code>verify_fact</code> for the 85% case; coordinator for the rest. <code>load_document</code> over <code>fetch_url</code>.</li>
+<li><strong><code>tool_choice</code>:</strong> <code>auto</code> may answer in text; <code>any</code> must call some tool; <code>{"type":"tool","name":"…"}</code> must call that tool. Force the first step, then <code>auto</code>. Current docs: the newest models reject <code>any</code> and forced selection and recommend <code>auto</code> with strict tool use; the exam tests the classic three.</li>
+<li><strong>Scopes:</strong> <code>.mcp.json</code> = project, committed, team (approval on first load). <code>~/.claude.json</code> = user, private, all projects.</li>
+<li><strong><code>${GITHUB_TOKEN}</code></strong> and <code>${VAR:-default}</code> expand at runtime in <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code>, <code>headers</code>. Never commit a token.</li>
+<li><strong>Discovery:</strong> all servers' tools available simultaneously as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>; <code>mcp__server__*</code> allows a server.</li>
+<li><strong>MCP tools win adoption</strong> with descriptions that explain capabilities and outputs; Grep is the competition. <strong>Resources = content catalogs</strong> (<code>@server:protocol://path</code>); <strong>tools = actions.</strong></li>
+<li><strong>Community server for Jira/GitHub/Postgres; custom only for team-specific workflows.</strong></li>
+<li><strong>Grep = contents. Glob = paths. Read = whole file. Write = create/overwrite. Edit = unique anchor, else Read + Write. Bash = shell.</strong></li>
+<li><strong>Explore incrementally:</strong> Grep entry points → Read → follow imports. Wrappers: list exported names, then Grep each.</li>
+<li><strong>Drift:</strong> Task tool → Agent tool; current Claude Code also has a "local" MCP scope, defers MCP tools through tool search, and may route Grep/Glob through Bash on macOS/Linux.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Define tools (description best practices, <code>tool_choice</code>) — https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools</li>
+<li>Tool use with Claude (overview) — https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview</li>
+<li>Handle tool calls (<code>tool_result</code>, <code>is_error</code>) — https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls</li>
+<li>MCP specification: Tools (<code>isError</code>, protocol vs execution errors; 2025-06-18 revision, text unchanged in the current 2026-07-28 revision) — https://modelcontextprotocol.io/specification/2025-06-18/server/tools</li>
+<li>MCP specification: Resources — https://modelcontextprotocol.io/specification/2025-06-18/server/resources</li>
+<li>Claude Code: Connect to external tools with MCP (scopes, <code>${VAR}</code> expansion, <code>@server:uri</code>, tool search) — https://code.claude.com/docs/en/mcp</li>
+<li>Claude Code: Tools reference (Read, Write, Edit, Bash, Grep, Glob) — https://code.claude.com/docs/en/tools-reference</li>
+<li>Claude Code: Subagents (<code>tools</code> field, Agent tool) — https://code.claude.com/docs/en/sub-agents</li>
+<li>Claude Code: Settings files (<code>~/.claude.json</code>) — https://code.claude.com/docs/en/settings</li>
+<li>Agent SDK: MCP (<code>mcpServers</code>, <code>allowedTools</code>, <code>mcp__server__tool</code>) — https://code.claude.com/docs/en/agent-sdk/mcp</li>
+<li>Agent SDK: Subagents (<code>AgentDefinition.tools</code>) — https://code.claude.com/docs/en/agent-sdk/subagents</li>
+<li>Anthropic Engineering: Writing tools for agents — https://www.anthropic.com/engineering/writing-tools-for-agents</li>
+<li>CCAR-F Exam Guide v1.0, Domain 2 — source/CCAR-F-Exam-Guide-v1.0.txt</li>
+</ul>
+<h2 id="task-statement-coverage-map">Task-statement coverage map</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Task statement</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TS 2.1 Design effective tool interfaces with clear descriptions and boundaries</td>
+<td>§3 TS 2.1, §4 diagram 1, §5 rows 1–4, §6 rows 1–3, §7, Q1, Q2</td>
+</tr>
+<tr>
+<td>TS 2.2 Implement structured error responses for MCP tools</td>
+<td>§3 TS 2.2, §4 diagram 2, §5 rows 5–8, §6 rows 4–7, §7, Q3, Q4</td>
+</tr>
+<tr>
+<td>TS 2.3 Distribute tools appropriately across agents and configure tool choice</td>
+<td>§3 TS 2.3, §5 rows 9–12, §6 rows 8–10, Q5, Q6</td>
+</tr>
+<tr>
+<td>TS 2.4 Integrate MCP servers into Claude Code and agent workflows</td>
+<td>§3 TS 2.4, §4 diagram 3, §5 rows 13–17, §6 rows 11–13, §7, Q7, Q8</td>
+</tr>
+<tr>
+<td>TS 2.5 Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively</td>
+<td>§3 TS 2.5, §4 diagram 4, §5 rows 18–19, §6 rows 14–16, Q9, Q10</td>
+</tr>
+</tbody>
+</table></div></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../m1/">Previous: Module 1: Agentic Architecture &amp; Orchestration</a><a class="pager-next" href="../m3/">Next: Module 3: Claude Code Configuration &amp; Workflows</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
+  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>

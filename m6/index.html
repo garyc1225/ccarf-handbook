@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Module 6: The Six Exam Scenarios · CCAR-F Handbook</title>
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
+  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
+  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+</head>
+<body data-page="m6" data-root="../" data-progress-total="9">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="../">CCAR-F Handbook</a>
+    <span class="page-title">Module 6: The Six Exam Scenarios</span>
+    <span class="progress" id="progress" hidden><span class="progress-bar" role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><i></i></span><span class="progress-text"></span></span>
+  </header>
+  <nav class="chip-nav" aria-label="Sections"><a href="#how-to-use-this-module" data-label="How to use this module">Use</a><a href="#scenario-domain-matrix" data-label="Scenario ↔ domain matrix">Matrix</a><a href="#scenario-1-customer-support-resolution-agent" data-label="Scenario 1: Customer Support Resolution Agent">S1</a><a href="#scenario-2-code-generation-with-claude-code" data-label="Scenario 2: Code Generation with Claude Code">S2</a><a href="#scenario-3-multi-agent-research-system" data-label="Scenario 3: Multi-Agent Research System">S3</a><a href="#scenario-4-developer-productivity-with-claude" data-label="Scenario 4: Developer Productivity with Claude">S4</a><a href="#scenario-5-claude-code-for-continuous-integration" data-label="Scenario 5: Claude Code for Continuous Integration">S5</a><a href="#scenario-6-structured-data-extraction" data-label="Scenario 6: Structured Data Extraction">S6</a><a href="#the-five-judgments-the-exam-keeps-testing" data-label="The five judgments the exam keeps testing">Judgments</a><a href="#sources" data-label="Sources">Sources</a></nav>
+  <main id="content" class="content"><h1 id="module-6-the-six-exam-scenarios">Module 6: The Six Exam Scenarios</h1>
+<blockquote class="breadcrumb">
+<p>Part of the <a href="../">CCAR-F Exam Prep Handbook</a></p>
+</blockquote>
+<p>Every CCAR-F question lives inside a scenario. The exam draws 4 scenarios at random from the bank of 6 below, so each scenario frames about 15 of the 60 items if they split evenly. A question never asks you to recall a fact in the abstract; it describes a production symptom inside the scenario and asks for the best judgment call. That means half the reading load on exam day is the scenario itself: the agents, the tools, the configuration files, the business target. If you already know each system cold before you sit down, you can spend your 120 minutes on the judgment, not on re-reading the setup.</p>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:how-to-use"> Done</label></p>
+<p>Study every scenario three ways, in this order.</p>
+<ol>
+<li><strong>Know the system.</strong> Read the scenario text, then study the diagram until you can redraw it. The ①②③ callouts mark where the exam probes. If you can say "a refund question hits here, at the hook", you understand the system.</li>
+<li><strong>Know the primary domains.</strong> The guide names two or three primary domains per scenario, and they supply most of its questions. Revise the matching module (<a href="../m1/">Module 1</a>, <a href="../m2/">Module 2</a>, <a href="../m3/">Module 3</a>, <a href="../m4/">Module 4</a>, or <a href="../m5/">Module 5</a>) with that scenario in mind. The matrix below shows which domains appear where.</li>
+<li><strong>Know the named details.</strong> The task statements cite specifics from these scenarios: 12% skipped verifications, the $500 refund threshold, the 14-file pull request, 18 tools versus 4 or 5. Each "What they will ask" table lists every such detail with its task statement (TS) id and the judgment it tests, sorted by domain with the primary domains first; a row from a domain the guide does not list as primary is tagged "(secondary)". Treat each row as a question you have already seen.</li>
+</ol>
+<p>Then read the official sample questions. They are the only public examples of the exam's voice: a concrete symptom with numbers, four plausible options, one best answer, and three distractors that each embody a named anti-pattern. The two-sentence re-explanations below each answer say the same thing as the official rationale in plainer words.</p>
+<p>A note on names. The guide uses mid-2026 names. Where the current docs have moved on, this module teaches the exam's term first and adds one line beginning "Current docs".</p>
+<h2 id="scenario-domain-matrix">Scenario ↔ domain matrix</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:matrix"> Done</label></p>
+<p>A ● marks a domain the guide lists as primary for that scenario. Questions from other domains can still appear inside a scenario, but the primary domains supply most of them.</p>
+<div class="table-scroll" data-sticky-first><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th style="text-align: center;">Domain 1 Agentic Architecture</th>
+<th style="text-align: center;">Domain 2 Tool Design &amp; MCP</th>
+<th style="text-align: center;">Domain 3 Claude Code Config</th>
+<th style="text-align: center;">Domain 4 Prompt Engineering</th>
+<th style="text-align: center;">Domain 5 Context &amp; Reliability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Customer Support Resolution Agent</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>2 Code Generation with Claude Code</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>3 Multi-Agent Research System</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>4 Developer Productivity with Claude</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>5 Claude Code for Continuous Integration</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>6 Structured Data Extraction</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">●</td>
+<td style="text-align: center;">●</td>
+</tr>
+<tr>
+<td>Scenarios per domain</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two things stand out. Domain 5 is primary in four scenarios despite its 15% weight, so context management and escalation judgment show up almost everywhere. Domain 4 is primary in only two scenarios despite its 20% weight, so when Scenarios 5 and 6 are both drawn, expect prompt engineering and structured output questions to be concentrated there. The draw of 4 from 6 leaves out only two scenarios, so any domain that is primary in three or more of them is guaranteed a primary scenario on your exam: Domains 1, 2 and 3 get at least one each, and Domain 5 at least two. Domain 4 has no such guarantee. A draw of Scenarios 1 to 4 contains no scenario where it is primary, and its 20% weight then has to be placed as questions inside scenarios where it is secondary. Revise <a href="../m4/">Module 4</a> whatever the draw.</p>
+<h2 id="scenario-1-customer-support-resolution-agent">Scenario 1: Customer Support Resolution Agent</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:s1"> Done</label></p>
+<h3 id="the-scenario">The scenario</h3>
+<blockquote class="scenario">
+<p>You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.</p>
+</blockquote>
+<h3 id="primary-domains">Primary domains</h3>
+<ul>
+<li>Domain 1 (Agentic Architecture &amp; Orchestration) → <a href="../m1/">Module 1</a></li>
+<li>Domain 2 (Tool Design &amp; MCP Integration) → <a href="../m2/">Module 2</a></li>
+<li>Domain 5 (Context Management &amp; Reliability) → <a href="../m5/">Module 5</a></li>
+</ul>
+<h3 id="system-diagram">System diagram</h3>
+<p><strong>Two deterministic gates protect the money; the model still picks every next call</strong></p>
+<p><em>How to read this:</em> left to right is one request. Slate = the model's decision point, sand = your code (hooks, context layer), sage = the MCP tool executing, accent = the hook gates where exam questions concentrate. A gate can only deny with a reason; the deny edges return to the model, which chooses what to call next.</p>
+<pre class="mermaid" data-diagram="1">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+U[&quot;① Customer message&quot;]:::paper --> A[&quot;② Agent loop&quot;]:::slate
+A -->|tool_use| G{&quot;③ Hook: verified ID?&quot;}:::accent
+G -->|&quot;no: deny with reason&quot;| A
+G -->|yes| H{&quot;④ Hook: refund over $500?&quot;}:::accent
+H -->|&quot;yes: deny with reason&quot;| A
+H -->|no| T[&quot;⑤ MCP tool executes&quot;]:::sage
+T --> P[&quot;⑥ PostToolUse normalize&quot;]:::sand
+P -->|tool_result| F[&quot;⑦ Case facts block&quot;]:::sand --> A
+A -->|end_turn| D[&quot;⑧ Reply or handoff&quot;]:::paper</pre>
+
+<ol>
+<li>① A request arrives, often multi-concern ("my order is late and I was double-billed"); the agent splits it into items and synthesizes one resolution (TS 1.4).</li>
+<li>② The Agent SDK loop keeps calling tools while <code>stop_reason</code> is <code>tool_use</code> and stops on <code>end_turn</code> (TS 1.1).</li>
+<li>③ A PreToolUse hook holds the prerequisite gate: <code>lookup_order</code> and <code>process_refund</code> are denied until <code>get_customer</code> has returned a verified ID. The hook cannot call <code>get_customer</code> itself; the model reads the denial reason as the tool result and makes that call next (TS 1.4).</li>
+<li>④ The same hook point blocks any <code>process_refund</code> above $500 with a reason that names <code>escalate_to_human</code>; the model then redirects there with a structured handoff (customer ID, root cause, refund amount, recommended action) because the human cannot see the transcript. Hooks are deterministic; prompt rules are probabilistic (TS 1.5, TS 1.4).</li>
+<li>⑤ Only calls that pass every gate reach one of the four MCP tools: <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code>, <code>escalate_to_human</code>.</li>
+<li>⑥ A PostToolUse hook normalizes Unix timestamps, ISO 8601 dates and numeric status codes before the model reads them (TS 1.5).</li>
+<li>⑦ A persistent "case facts" block holds amounts, dates, order numbers and statuses outside the summarized history; tool output is trimmed to the 5 relevant fields out of 40 (TS 5.1).</li>
+<li>⑧ The agent resolves or escalates. Escalation triggers are explicit requests for a human, policy gaps and inability to progress, not sentiment or self-reported confidence (TS 5.2).</li>
+</ol>
+<h3 id="what-they-will-ask">What they will ask</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Task statement</th>
+<th>The judgment tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The loop that drives the agent</td>
+<td>TS 1.1</td>
+<td>Continue on <code>stop_reason</code> <code>tool_use</code>, stop on <code>end_turn</code>, and append every tool result to the history. Text parsing and iteration caps are anti-patterns.</td>
+</tr>
+<tr>
+<td>Agent skips <code>get_customer</code> in 12% of cases and calls <code>lookup_order</code> on a stated name</td>
+<td>TS 1.4</td>
+<td>Prompts have a non-zero failure rate. Verification before a financial operation needs a programmatic prerequisite, not a firmer prompt.</td>
+</tr>
+<tr>
+<td>Blocking <code>process_refund</code> until a verified customer ID exists</td>
+<td>TS 1.4</td>
+<td>Implement a gate that blocks downstream tool calls until the prerequisite tool has returned.</td>
+</tr>
+<tr>
+<td>Multi-concern customer messages</td>
+<td>TS 1.4</td>
+<td>Decompose into distinct items, investigate each in parallel with shared context, then synthesize one unified resolution.</td>
+</tr>
+<tr>
+<td>Handing off to a human who cannot see the transcript</td>
+<td>TS 1.4</td>
+<td>Compile a structured summary: customer ID, root cause, refund amount, recommended action.</td>
+</tr>
+<tr>
+<td>Refunds above $500</td>
+<td>TS 1.5</td>
+<td>A tool-call interception hook blocks the policy-violating call and redirects to <code>escalate_to_human</code>. Choose hooks when a business rule needs guaranteed compliance.</td>
+</tr>
+<tr>
+<td>Different MCP tools return different date and status formats</td>
+<td>TS 1.5</td>
+<td>A PostToolUse hook normalizes Unix timestamps, ISO 8601, and numeric status codes before the model processes them.</td>
+</tr>
+<tr>
+<td><code>get_customer</code> and <code>lookup_order</code> have minimal descriptions and accept similar identifiers</td>
+<td>TS 2.1</td>
+<td>Descriptions drive tool selection. Expand them with input formats, example queries, edge cases, and boundaries before adding few-shot examples or a router.</td>
+</tr>
+<tr>
+<td>System prompt wording steers tool choice</td>
+<td>TS 2.1</td>
+<td>Review the system prompt for keyword-sensitive instructions that create unintended tool associations.</td>
+</tr>
+<tr>
+<td>A tool call fails and the agent must decide what to do</td>
+<td>TS 2.2</td>
+<td>Return the MCP <code>isError</code> flag with <code>errorCategory</code> (transient, validation, permission), <code>isRetryable</code>, and a human-readable description. A uniform "Operation failed" prevents recovery decisions.</td>
+</tr>
+<tr>
+<td><code>process_refund</code> rejects a request for policy reasons</td>
+<td>TS 2.2</td>
+<td>Include <code>retriable: false</code> and a customer-friendly explanation so the agent explains instead of retrying.</td>
+</tr>
+<tr>
+<td>The agent forgets amounts and dates late in a long conversation</td>
+<td>TS 5.1</td>
+<td>Progressive summarization blurs numbers, percentages, dates, and customer-stated expectations. Keep a persistent case facts block in every prompt.</td>
+</tr>
+<tr>
+<td>Order lookups return 40+ fields when 5 matter</td>
+<td>TS 5.1</td>
+<td>Trim verbose tool outputs to return-relevant fields before they accumulate in context.</td>
+</tr>
+<tr>
+<td>One session handles several issues</td>
+<td>TS 5.1</td>
+<td>Persist structured issue data (order IDs, amounts, statuses) in a separate context layer and pass the complete history in each API request.</td>
+</tr>
+<tr>
+<td>55% first-contact resolution; easy cases escalated, hard cases handled alone</td>
+<td>TS 5.2</td>
+<td>Add explicit escalation criteria with few-shot examples. Self-reported confidence and sentiment are unreliable proxies for case complexity.</td>
+</tr>
+<tr>
+<td>Customer says "I want a human"</td>
+<td>TS 5.2</td>
+<td>Honor the explicit request immediately without investigating first.</td>
+</tr>
+<tr>
+<td>Customer is frustrated but the issue is straightforward</td>
+<td>TS 5.2</td>
+<td>Acknowledge the frustration and offer resolution; escalate only if the customer reiterates the preference.</td>
+</tr>
+<tr>
+<td>Competitor price match when policy only covers own-site adjustments</td>
+<td>TS 5.2</td>
+<td>Escalate when policy is silent or ambiguous. Policy gaps are an escalation trigger even when the case is simple.</td>
+</tr>
+<tr>
+<td><code>get_customer</code> returns several matches</td>
+<td>TS 5.2</td>
+<td>Ask for additional identifiers. Never pick a match by heuristic.</td>
+</tr>
+<tr>
+<td>Ambiguous requests where the agent must choose one action</td>
+<td>TS 4.2 (secondary)</td>
+<td>Use 2 to 4 targeted few-shot examples that show the reasoning for choosing one action over plausible alternatives. For tool selection this comes second: richer tool descriptions are the first fix (TS 2.1), and sample Question 2 keys few-shot as the distractor.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sample-questions-from-the-guide">Sample questions from the guide</h3>
+<p><strong>Question 1.</strong> Production data shows that in 12% of cases, your agent skips get_customer entirely and calls lookup_order using only the customer's stated name, occasionally leading to misidentified accounts and incorrect refunds. What change would most effectively address this reliability issue?</p>
+<p>A. Add a programmatic prerequisite that blocks lookup_order and process_refund calls until get_customer has returned a verified customer ID.<br />
+B. Enhance the system prompt to state that customer verification via get_customer is mandatory before any order operations.<br />
+C. Add few-shot examples showing the agent always calling get_customer first, even when customers volunteer order details.<br />
+D. Implement a routing classifier that analyzes each request and enables only the subset of tools appropriate for that request type.</p>
+<p>Answer: A. When a tool must run before another for a financial reason, only code can guarantee the order; a prompt or example set still fails some fraction of the time. Option D controls which tools exist, not the order they run in, so it misses the actual problem.</p>
+<p><strong>Question 2.</strong> Production logs show the agent frequently calls get_customer when users ask about orders (e.g., "check my order #12345"), instead of calling lookup_order. Both tools have minimal descriptions ("Retrieves customer information" / "Retrieves order details") and accept similar identifier formats. What's the most effective first step to improve tool selection reliability?</p>
+<p>A. Add few-shot examples to the system prompt demonstrating correct tool selection patterns, with 5-8 examples showing order-related queries routing to lookup_order.<br />
+B. Expand each tool's description to include input formats it handles, example queries, edge cases, and boundaries explaining when to use it versus similar tools.<br />
+C. Implement a routing layer that parses user input before each turn and pre-selects the appropriate tool based on detected keywords and identifier patterns.<br />
+D. Consolidate both tools into a single lookup_entity tool that accepts any identifier and internally determines which backend to query.</p>
+<p>Answer: B. The model picks tools by reading their descriptions, so two one-line descriptions are the root cause and fixing them is cheap. Examples add tokens without fixing the cause, a routing layer bypasses the model, and merging tools is real work that a "first step" does not justify.</p>
+<p><strong>Question 3.</strong> Your agent achieves 55% first-contact resolution, well below the 80% target. Logs show it escalates straightforward cases (standard damage replacements with photo evidence) while attempting to autonomously handle complex situations requiring policy exceptions. What's the most effective way to improve escalation calibration?</p>
+<p>A. Add explicit escalation criteria to your system prompt with few-shot examples demonstrating when to escalate versus resolve autonomously.<br />
+B. Have the agent self-report a confidence score (1-10) before each response and automatically route requests to humans when confidence falls below a threshold.<br />
+C. Deploy a separate classifier model trained on historical tickets to predict which requests need escalation before the main agent begins processing.<br />
+D. Implement sentiment analysis to detect customer frustration levels and automatically escalate when negative sentiment exceeds a threshold.</p>
+<p>Answer: A. The agent's decision boundary is unclear, so state the boundary explicitly and show it with examples before building infrastructure. Self-reported confidence is poorly calibrated (the agent is already wrongly confident on hard cases), a trained classifier is over-engineering, and sentiment has nothing to do with case complexity.</p>
+<h3 id="one-minute-summary">One-minute summary</h3>
+<ul>
+<li>Four tools: <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code>, <code>escalate_to_human</code>. Target 80%+ first-contact resolution.</li>
+<li>Order of operations that touches money is enforced in code: a prerequisite gate for verification, a tool-call interception hook for the $500 threshold. Prompts are for everything that can tolerate occasional failure.</li>
+<li>Tool selection problems start with descriptions. Error handling problems start with structured <code>isError</code> metadata and retryable flags.</li>
+<li>Escalate on explicit requests, policy gaps, and lack of progress. Do not escalate on sentiment or self-reported confidence. Ask for identifiers when matches are ambiguous.</li>
+<li>Keep transactional facts in a persistent case facts block; trim 40-field tool outputs to the 5 fields that matter.</li>
+<li>Hand off to humans with customer ID, root cause, refund amount, and recommended action.</li>
+</ul>
+<h2 id="scenario-2-code-generation-with-claude-code">Scenario 2: Code Generation with Claude Code</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:s2"> Done</label></p>
+<h3 id="the-scenario_1">The scenario</h3>
+<blockquote class="scenario">
+<p>You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.</p>
+</blockquote>
+<h3 id="primary-domains_1">Primary domains</h3>
+<ul>
+<li>Domain 3 (Claude Code Configuration &amp; Workflows) → <a href="../m3/">Module 3</a></li>
+<li>Domain 5 (Context Management &amp; Reliability) → <a href="../m5/">Module 5</a></li>
+</ul>
+<h3 id="system-diagrams">System diagrams</h3>
+<p><strong>Plan when the task is large or has several valid approaches; execute directly when the fix is clear</strong></p>
+<p><em>How to read this:</em> top to bottom is one developer task. Slate = Claude Code's execution modes and subagents, paper = the task and later sessions, accent = the decision the exam asks about most.</p>
+<pre class="mermaid" data-diagram="2">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+T[&quot;① Developer task&quot;]:::paper --> D{&quot;② Small and well-scoped?&quot;}:::accent
+D -->|yes| X[&quot;③ Direct execution&quot;]:::slate
+D -->|no| P[&quot;④ Plan mode&quot;]:::slate
+P -->|verbose discovery| E[&quot;⑤ Explore subagent&quot;]:::slate
+E -->|summary| P
+P -->|approved plan| X
+X --> R[&quot;⑥ Resume or fork later&quot;]:::paper</pre>
+
+<ol>
+<li>① Tasks range from a one-line validation fix to a monolith-to-microservices restructuring.</li>
+<li>② The first judgment: is the change small, well understood and single-file? A clear stack trace or a date validation conditional says yes. Dozens of files, several valid approaches or architectural decisions say no (TS 3.4).</li>
+<li>③ Direct execution is right for the small case. Plan mode there is wasted overhead, and that is a distractor.</li>
+<li>④ Plan mode explores and designs before any change is made, then hands the approved plan to direct execution: plan the library migration, then execute it (TS 3.4).</li>
+<li>⑤ The Explore subagent does verbose discovery in its own context and returns a summary, so the main conversation survives multi-phase work (TS 3.4, TS 5.4). Current docs: research inside plan mode runs in the Plan subagent; Explore is the general discovery subagent.</li>
+<li>⑥ A named session is resumed with <code>--resume &lt;session-name&gt;</code>; <code>fork_session</code> branches one analysis into two approaches. If files changed, tell the resumed session which ones; if tool results are stale, start fresh with a structured summary (TS 1.7).</li>
+</ol>
+<p><strong>Configuration decides what Claude always knows and what it loads only when matched or invoked</strong></p>
+<p><em>How to read this:</em> top to bottom is what reaches Claude's context. Sand = files you own, slate = Claude's context. The solid-bordered box loads at launch in every session; the dashed-bordered box loads only when its trigger fires, shown by the dashed edge.</p>
+<pre class="mermaid" data-diagram="3">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+subgraph ALWAYS[&quot;Loaded every session&quot;]
+  U[&quot;① User CLAUDE.md&quot;]:::sand ~~~ J[&quot;② Project CLAUDE.md&quot;]:::sand ~~~ K[&quot;③ Rules without paths&quot;]:::sand
+end
+subgraph DEMAND[&quot;Loaded on demand&quot;]
+  S[&quot;④ Subdirectory CLAUDE.md&quot;]:::sand ~~~ R[&quot;⑤ Rules with paths&quot;]:::sand ~~~ C[&quot;⑥ Commands and skills&quot;]:::sand
+end
+style ALWAYS fill:#f4f1ea,stroke:#4a5568
+style DEMAND fill:#f4f1ea,stroke:#4a5568,stroke-dasharray: 6 4
+ALWAYS -->|at launch| M[&quot;⑦ Claude's context&quot;]:::slate
+DEMAND -.->|&quot;matching file touched or /name typed&quot;| M</pre>
+
+<ol>
+<li>① <code>~/.claude/CLAUDE.md</code> is personal and never reaches teammates through version control. A new hire who "does not get the instructions" is the classic symptom (TS 3.1).</li>
+<li>② Project <code>CLAUDE.md</code> (root or <code>.claude/CLAUDE.md</code>) carries team standards. Keep it modular: <code>@import</code> pulls another file in, and <code>.claude/rules/</code> holds topic files (TS 3.1). Current docs add a managed-policy level above user and a gitignored <code>CLAUDE.local.md</code> beside the project file.</li>
+<li>③ A <code>.claude/rules/</code> file without <code>paths:</code> loads at launch with the same standing as CLAUDE.md (TS 3.1).</li>
+<li>④ A subdirectory <code>CLAUDE.md</code> is directory-bound: its conventions apply to that area only (TS 3.1, TS 3.3).</li>
+<li>⑤ A rule file whose frontmatter (the header block at the top of the file) lists <code>paths:</code> globs loads only when Claude reads or edits a matching file. <code>**/*.test.tsx</code> applies one convention to test files in every directory (TS 3.3).</li>
+<li>⑥ <code>.claude/commands/</code> holds project slash commands; <code>~/.claude/commands/</code> is personal. Skills in <code>.claude/skills/</code> add frontmatter <code>context: fork</code>, <code>allowed-tools</code>, <code>argument-hint</code> (TS 3.2). Current docs call command files the older format and prefer <code>.claude/skills/&lt;name&gt;/SKILL.md</code>; both still run as <code>/name</code>.</li>
+<li>⑦ Everything loaded is concatenated into Claude's context. Run <code>/memory</code> to see which memory files are actually loaded (TS 3.1).</li>
+</ol>
+<h3 id="what-they-will-ask_1">What they will ask</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Task statement</th>
+<th>The judgment tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A new team member does not receive the team's instructions</td>
+<td>TS 3.1</td>
+<td>Instructions in <code>~/.claude/CLAUDE.md</code> apply only to one user. Team standards belong in the project <code>CLAUDE.md</code> under version control.</td>
+</tr>
+<tr>
+<td>One enormous CLAUDE.md</td>
+<td>TS 3.1</td>
+<td>Split into focused <code>.claude/rules/</code> files (testing.md, api-conventions.md, deployment.md) or <code>@import</code> the standards each package needs.</td>
+</tr>
+<tr>
+<td>Behavior differs between sessions</td>
+<td>TS 3.1</td>
+<td>Run <code>/memory</code> to see which memory files are actually loaded.</td>
+</tr>
+<tr>
+<td>A <code>/review</code> command every developer should have</td>
+<td>TS 3.2</td>
+<td>Project-scoped commands in <code>.claude/commands/</code> ship with the repository; <code>~/.claude/commands/</code> is personal.</td>
+</tr>
+<tr>
+<td>A skill's verbose output pollutes the main conversation</td>
+<td>TS 3.2</td>
+<td><code>context: fork</code> in SKILL.md frontmatter runs the skill in an isolated subagent context. Use it for codebase analysis or brainstorming.</td>
+</tr>
+<tr>
+<td>A skill must not take destructive actions; developers invoke it without its parameter</td>
+<td>TS 3.2</td>
+<td><code>allowed-tools</code> frontmatter restricts tool access during the skill; <code>argument-hint</code> prompts developers for the required parameter. Current docs: <code>allowed-tools</code> pre-approves the listed tools for the turn that invokes the skill and does not restrict availability, <code>disallowed-tools</code> is the field that removes tools, and <code>argument-hint</code> is an autocomplete hint rather than an interactive prompt.</td>
+</tr>
+<tr>
+<td>A developer wants their own version of a team skill</td>
+<td>TS 3.2</td>
+<td>Create a personal variant with a different name in <code>~/.claude/skills/</code> so teammates are unaffected.</td>
+</tr>
+<tr>
+<td>Should this live in a skill or in CLAUDE.md?</td>
+<td>TS 3.2</td>
+<td>Skills are on-demand, task-specific workflows. CLAUDE.md is always-loaded universal standards.</td>
+</tr>
+<tr>
+<td>Test files sit next to their code in every directory and need one convention</td>
+<td>TS 3.3</td>
+<td>A <code>.claude/rules/</code> file with <code>paths: ["**/*.test.tsx"]</code> applies by file type anywhere. Directory-level CLAUDE.md files are directory-bound.</td>
+</tr>
+<tr>
+<td>Terraform conventions only when editing Terraform</td>
+<td>TS 3.3</td>
+<td><code>paths: ["terraform/**/*"]</code> loads the rule only for matching files, cutting irrelevant context and tokens.</td>
+</tr>
+<tr>
+<td>Monolith to microservices; a library migration touching 45+ files; two integration approaches with different infrastructure</td>
+<td>TS 3.4</td>
+<td>Plan mode for architectural implications and multi-file change, then direct execution for the planned implementation.</td>
+</tr>
+<tr>
+<td>A single-file fix with a clear stack trace, or adding a date validation conditional</td>
+<td>TS 3.4</td>
+<td>Direct execution. Plan mode here is the distractor.</td>
+</tr>
+<tr>
+<td>Discovery output exhausts the context window</td>
+<td>TS 3.4</td>
+<td>Delegate verbose discovery to the Explore subagent and keep only its summary.</td>
+</tr>
+<tr>
+<td>Prose descriptions produce inconsistent transformations</td>
+<td>TS 3.5</td>
+<td>Provide 2 to 3 concrete input/output examples.</td>
+</tr>
+<tr>
+<td>Null values break a migration script</td>
+<td>TS 3.5</td>
+<td>Give specific test cases with input and expected output. Write the tests first and iterate by sharing failures.</td>
+</tr>
+<tr>
+<td>Implementing in an unfamiliar domain such as caching</td>
+<td>TS 3.5</td>
+<td>Interview pattern: have Claude ask questions that surface cache invalidation strategies and failure modes before implementing.</td>
+</tr>
+<tr>
+<td>Several bugs reported at once</td>
+<td>TS 3.5</td>
+<td>One detailed message when the fixes interact; sequential iteration when they are independent.</td>
+</tr>
+<tr>
+<td>After hours of exploration the session gives inconsistent answers</td>
+<td>TS 5.4</td>
+<td>Context degradation. Use <code>/compact</code>, keep scratchpad files, and inject phase summaries into the next phase.</td>
+</tr>
+<tr>
+<td>Continue yesterday's named investigation</td>
+<td>TS 1.7 (secondary)</td>
+<td><code>--resume &lt;session-name&gt;</code> continues the specific prior conversation. Current docs: <code>--resume</code> or <code>-r</code> takes a session ID or name; <code>--name</code> sets the name.</td>
+</tr>
+<tr>
+<td>Compare two refactoring approaches from one shared analysis</td>
+<td>TS 1.7 (secondary)</td>
+<td><code>fork_session</code> creates independent branches from the same baseline. Current docs: Python <code>fork_session=True</code> with <code>resume</code>, TypeScript <code>forkSession: true</code>, CLI <code>--fork-session</code>.</td>
+</tr>
+<tr>
+<td>Code changed since the session analyzed it</td>
+<td>TS 1.7 (secondary)</td>
+<td>Tell the resumed session which files changed for targeted re-analysis. When tool results are broadly stale, start a new session with a structured summary instead.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sample-questions-from-the-guide_1">Sample questions from the guide</h3>
+<p><strong>Question 4.</strong> You want to create a custom /review slash command that runs your team's standard code review checklist. This command should be available to every developer when they clone or pull the repository. Where should you create this command file?</p>
+<p>A. In the .claude/commands/ directory in the project repository<br />
+B. In ~/.claude/commands/ in each developer's home directory<br />
+C. In the CLAUDE.md file at the project root<br />
+D. In a .claude/config.json file with a commands array</p>
+<p>Answer: A. Anything that must travel with the repository goes in the project's <code>.claude/</code> tree, and commands live in <code>.claude/commands/</code>. The home-directory path is personal, CLAUDE.md holds instructions rather than commands, and the config.json mechanism does not exist.</p>
+<p><strong>Question 5.</strong> You've been assigned to restructure the team's monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies. Which approach should you take?</p>
+<p>A. Enter plan mode to explore the codebase, understand dependencies, and design an implementation approach before making changes.<br />
+B. Start with direct execution and make changes incrementally, letting the implementation reveal the natural service boundaries.<br />
+C. Use direct execution with comprehensive upfront instructions detailing exactly how each service should be structured.<br />
+D. Begin in direct execution mode and only switch to plan mode if you encounter unexpected complexity during implementation.</p>
+<p>Answer: A. Dozens of files plus architectural decisions is the textbook definition of a plan-mode task, and planning first avoids rework when dependencies surface late. Options B and D pretend the complexity is not already known, and option C assumes you can specify the structure without exploring the code.</p>
+<p><strong>Question 6.</strong> Your codebase has distinct areas with different coding conventions: React components use functional style with hooks, API handlers use async/await with specific error handling, and database models follow a repository pattern. Test files are spread throughout the codebase alongside the code they test (e.g., Button.test.tsx next to Button.tsx), and you want all tests to follow the same conventions regardless of location. What's the most maintainable way to ensure Claude automatically applies the correct conventions when generating code?</p>
+<p>A. Create rule files in .claude/rules/ with YAML frontmatter specifying glob patterns to conditionally apply conventions based on file paths<br />
+B. Consolidate all conventions in the root CLAUDE.md file under headers for each area, relying on Claude to infer which section applies<br />
+C. Create skills in .claude/skills/ for each code type that include the relevant conventions in their SKILL.md files<br />
+D. Place a separate CLAUDE.md file in each subdirectory containing that area's specific conventions</p>
+<p>Answer: A. A glob such as <code>**/*.test.tsx</code> matches test files wherever they sit, which is exactly what a directory-bound CLAUDE.md cannot do. A single root file relies on inference, and skills need invocation, so neither gives deterministic automatic application.</p>
+<h3 id="one-minute-summary_1">One-minute summary</h3>
+<ul>
+<li>Three CLAUDE.md levels: user (<code>~/.claude/CLAUDE.md</code>, personal), project (root or <code>.claude/CLAUDE.md</code>, shared), directory (subdirectory files). Only the project level reaches teammates.</li>
+<li>Modularize with <code>@import</code> and <code>.claude/rules/</code>; scope rules with <code>paths:</code> globs when a convention spans directories. Check what is loaded with <code>/memory</code>.</li>
+<li>Commands: <code>.claude/commands/</code> is project, <code>~/.claude/commands/</code> is personal. Skills add <code>context: fork</code>, <code>allowed-tools</code>, <code>argument-hint</code>.</li>
+<li>Plan mode for large, multi-approach, architectural work; direct execution for small, clear changes; Explore subagent for verbose discovery.</li>
+<li>Refine iteratively with 2 to 3 input/output examples, tests first, the interview pattern, and one message for interacting fixes.</li>
+<li>Sessions: <code>--resume &lt;session-name&gt;</code> when context is still valid, <code>fork_session</code> to branch, a fresh session with a summary when tool results are stale.</li>
+</ul>
+<h2 id="scenario-3-multi-agent-research-system">Scenario 3: Multi-Agent Research System</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:s3"> Done</label></p>
+<h3 id="the-scenario_2">The scenario</h3>
+<blockquote class="scenario">
+<p>You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.</p>
+</blockquote>
+<h3 id="primary-domains_2">Primary domains</h3>
+<ul>
+<li>Domain 1 (Agentic Architecture &amp; Orchestration) → <a href="../m1/">Module 1</a></li>
+<li>Domain 2 (Tool Design &amp; MCP Integration) → <a href="../m2/">Module 2</a></li>
+<li>Domain 5 (Context Management &amp; Reliability) → <a href="../m5/">Module 5</a></li>
+</ul>
+<h3 id="system-diagram_1">System diagram</h3>
+<p><strong>Everything flows through the coordinator, and every finding carries its source</strong></p>
+<p><em>How to read this:</em> top to bottom is one research run. Slate = agents (each a separate model context), sage = a tool, paper = inputs and outputs, accent = the error path the exam probes. Dashed lines are the failure path.</p>
+<pre class="mermaid" data-diagram="4">flowchart TD
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+Q[&quot;① Research topic&quot;]:::paper --> C[&quot;② Coordinator&quot;]:::slate
+C -->|parallel Task calls| W[&quot;③ Web search agent&quot;]:::slate
+C -->|parallel Task calls| D[&quot;④ Document analysis agent&quot;]:::slate
+W -->|claim-source mappings| C
+D -->|claims with dates| C
+C -->|findings passed in prompt| S[&quot;⑤ Synthesis agent&quot;]:::slate
+S -->|simple fact-check| V[&quot;⑥ verify_fact tool&quot;]:::sage
+S -->|deep check needed| C
+C --> R[&quot;⑦ Report agent&quot;]:::slate
+R --> O[&quot;⑧ Cited report with coverage notes&quot;]:::paper
+W -.->|timeout| X[&quot;⑨ Structured error context&quot;]:::accent
+X -.-> C</pre>
+
+<ol>
+<li>① A broad topic such as "impact of AI on creative industries". Breadth is the trap: a coordinator that decomposes it into three visual-arts subtasks produces a report that misses music, writing, and film (TS 1.2).</li>
+<li>② The coordinator is the hub: it splits the task, picks subagents to fit the question, combines their results, handles errors and runs the refinement loop (evaluate the synthesis for gaps, re-delegate targeted queries, re-synthesize) (TS 1.2). Its <code>allowedTools</code> must include "Task" (TS 1.3). Current docs call this the Agent tool (renamed in Claude Code 2.1.63); "Task" still works as an alias.</li>
+<li>③ ④ The coordinator spawns subagents by making several Task calls in one reply. Each has an AgentDefinition (description, system prompt, tool restrictions) and starts with an empty context, so everything it needs is in its prompt (TS 1.3). Four or five tools each, not 18 (TS 2.3).</li>
+<li>⑤ The synthesis agent receives the complete findings from ③ and ④ in its prompt as structured data: claim, excerpt, source, page number, publication date. It preserves those claim-source mappings and annotates conflicts instead of picking a winner (TS 1.3, TS 5.6).</li>
+<li>⑥ A scoped <code>verify_fact</code> tool handles the 85% of verifications that are simple lookups. Giving the synthesis agent the full web search toolset would invite misuse; routing every check through the coordinator adds 2 to 3 round trips (TS 2.3).</li>
+<li>⑦ The report agent renders financial data as tables, news as prose, and technical findings as lists, with separate sections for well-established and contested findings (TS 5.6).</li>
+<li>⑧ The output carries coverage annotations: which findings are well supported and which topic areas have gaps because a source was unavailable (TS 5.3).</li>
+<li>⑨ When web search times out, the subagent tries local recovery first. What it cannot resolve returns as structured error context: failure type, attempted query, partial results, alternatives. Not a generic "search unavailable", not an empty result marked success, not a workflow-ending exception (TS 5.3, TS 2.2).</li>
+</ol>
+<h3 id="what-they-will-ask_2">What they will ask</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Task statement</th>
+<th>The judgment tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The report covers only visual arts after the coordinator split the topic into digital art, graphic design, and photography</td>
+<td>TS 1.2</td>
+<td>Narrow coordinator decomposition is the root cause. The subagents did their assigned jobs correctly.</td>
+</tr>
+<tr>
+<td>Every query runs the whole pipeline</td>
+<td>TS 1.2</td>
+<td>The coordinator should analyze the query and dynamically select which subagents to invoke.</td>
+</tr>
+<tr>
+<td>Two subagents research the same material</td>
+<td>TS 1.2</td>
+<td>Partition scope by distinct subtopic or source type.</td>
+</tr>
+<tr>
+<td>Synthesis output has gaps</td>
+<td>TS 1.2</td>
+<td>Iterative refinement: evaluate the synthesis, re-delegate targeted queries to search and analysis, re-invoke synthesis until coverage is sufficient.</td>
+</tr>
+<tr>
+<td>Subagents message each other directly</td>
+<td>TS 1.2</td>
+<td>Hub-and-spoke: all communication goes through the coordinator for observability, consistent error handling, and controlled information flow.</td>
+</tr>
+<tr>
+<td>The coordinator cannot spawn subagents</td>
+<td>TS 1.3</td>
+<td><code>allowedTools</code> must include "Task".</td>
+</tr>
+<tr>
+<td>The synthesis agent does not have the search results</td>
+<td>TS 1.3</td>
+<td>Subagents do not inherit the coordinator's history. Pass complete prior findings directly in the prompt.</td>
+</tr>
+<tr>
+<td>Attribution disappears between agents</td>
+<td>TS 1.3, TS 5.6</td>
+<td>Use structured formats that separate content from metadata: source URLs, document names, page numbers, relevant excerpts.</td>
+</tr>
+<tr>
+<td>Subagents run one after another</td>
+<td>TS 1.3</td>
+<td>Emit multiple Task calls in a single coordinator response.</td>
+</tr>
+<tr>
+<td>The coordinator prompt is a step-by-step script</td>
+<td>TS 1.3</td>
+<td>Specify research goals and quality criteria so subagents can adapt.</td>
+</tr>
+<tr>
+<td>Configuring a subagent type</td>
+<td>TS 1.3</td>
+<td>AgentDefinition: description, system prompt, tool restrictions.</td>
+</tr>
+<tr>
+<td><code>analyze_content</code> and <code>analyze_document</code> get confused</td>
+<td>TS 2.1</td>
+<td>Rename to eliminate overlap (<code>extract_web_results</code> with a web-specific description) and split generic tools into <code>extract_data_points</code>, <code>summarize_content</code>, <code>verify_claim_against_source</code>.</td>
+</tr>
+<tr>
+<td>An agent has 18 tools</td>
+<td>TS 2.3</td>
+<td>Too many tools degrade selection reliability. Restrict each subagent to the 4 or 5 tools its role needs.</td>
+</tr>
+<tr>
+<td>The synthesis agent attempts web searches</td>
+<td>TS 2.3</td>
+<td>Agents misuse tools outside their specialization. Remove them.</td>
+</tr>
+<tr>
+<td>85% of verifications are simple; round trips add 40% latency</td>
+<td>TS 2.3</td>
+<td>Give the synthesis agent a scoped <code>verify_fact</code> tool; keep complex cases routed through the coordinator.</td>
+</tr>
+<tr>
+<td><code>fetch_url</code> is used on arbitrary pages</td>
+<td>TS 2.3</td>
+<td>Replace with a constrained <code>load_document</code> that validates document URLs.</td>
+</tr>
+<tr>
+<td>Findings from the middle of a long aggregate are dropped</td>
+<td>TS 5.1</td>
+<td>Lost in the middle. Put key findings summaries first and organize details under explicit section headers.</td>
+</tr>
+<tr>
+<td>A downstream agent has a small context budget</td>
+<td>TS 5.1</td>
+<td>Upstream agents return key facts, citations, and relevance scores instead of verbose content, plus metadata such as dates and source locations.</td>
+</tr>
+<tr>
+<td>The web search subagent times out</td>
+<td>TS 5.3</td>
+<td>Return structured error context: failure type, attempted query, partial results, potential alternatives.</td>
+</tr>
+<tr>
+<td>The subagent returns "search unavailable"</td>
+<td>TS 5.3, TS 2.2</td>
+<td>Generic statuses hide context. Recover locally from transient failures and propagate only unresolved errors with what was attempted and partial results.</td>
+</tr>
+<tr>
+<td>No results came back</td>
+<td>TS 5.3, TS 2.2</td>
+<td>Distinguish an access failure (needs a retry decision) from a valid empty result (successful query, no matches).</td>
+</tr>
+<tr>
+<td>Suppressing the error or terminating the whole run</td>
+<td>TS 5.3</td>
+<td>Both are anti-patterns. Proceed with partial results and annotate coverage gaps.</td>
+</tr>
+<tr>
+<td>Two credible sources give different statistics</td>
+<td>TS 5.6</td>
+<td>Annotate the conflict with source attribution. The document analysis agent includes both values; the coordinator decides how to reconcile before synthesis.</td>
+</tr>
+<tr>
+<td>Figures from different years look contradictory</td>
+<td>TS 5.6</td>
+<td>Require publication or data collection dates in structured outputs.</td>
+</tr>
+<tr>
+<td>Everything comes out as uniform prose</td>
+<td>TS 5.6</td>
+<td>Render financial data as tables, news as prose, technical findings as structured lists. Separate well-established from contested findings.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sample-questions-from-the-guide_2">Sample questions from the guide</h3>
+<p><strong>Question 7.</strong> After running the system on the topic "impact of AI on creative industries," you observe that each subagent completes successfully: the web search agent finds relevant articles, the document analysis agent summarizes papers correctly, and the synthesis agent produces coherent output. However, the final reports cover only visual arts, completely missing music, writing, and film production. When you examine the coordinator's logs, you see it decomposed the topic into three subtasks: "AI in digital art creation," "AI in graphic design," and "AI in photography." What is the most likely root cause?</p>
+<p>A. The synthesis agent lacks instructions for identifying coverage gaps in the findings it receives from other agents.<br />
+B. The coordinator agent's task decomposition is too narrow, resulting in subagent assignments that don't cover all relevant domains of the topic.<br />
+C. The web search agent's queries are not comprehensive enough and need to be expanded to cover more creative industry sectors.<br />
+D. The document analysis agent is filtering out sources related to non-visual creative industries due to overly restrictive relevance criteria.</p>
+<p>Answer: B. The logs show the coordinator never asked anyone about music, writing, or film, so no downstream agent could have found them. Blaming synthesis, search, or analysis punishes agents that did exactly what they were assigned.</p>
+<p><strong>Question 8.</strong> The web search subagent times out while researching a complex topic. You need to design how this failure information flows back to the coordinator agent. Which error propagation approach best enables intelligent recovery?</p>
+<p>A. Return structured error context to the coordinator including the failure type, the attempted query, any partial results, and potential alternative approaches.<br />
+B. Implement automatic retry logic with exponential backoff within the subagent, returning a generic "search unavailable" status only after all retries are exhausted.<br />
+C. Catch the timeout within the subagent and return an empty result set marked as successful.<br />
+D. Propagate the timeout exception directly to a top-level handler that terminates the entire research workflow.</p>
+<p>Answer: A. The coordinator can only choose between retrying with a new query, trying another route, or proceeding with partial results if it knows what failed and what was recovered. A generic status, a fake success, and a workflow-ending exception each remove that choice.</p>
+<p><strong>Question 9.</strong> During testing, you observe that the synthesis agent frequently needs to verify specific claims while combining findings. Currently, when verification is needed, the synthesis agent returns control to the coordinator, which invokes the web search agent, then re-invokes synthesis with results. This adds 2-3 round trips per task and increases latency by 40%. Your evaluation shows that 85% of these verifications are simple fact-checks (dates, names, statistics) while 15% require deeper investigation. What's the most effective approach to reduce overhead while maintaining system reliability?</p>
+<p>A. Give the synthesis agent a scoped verify_fact tool for simple lookups, while complex verifications continue delegating to the web search agent through the coordinator.<br />
+B. Have the synthesis agent accumulate all verification needs and return them as a batch to the coordinator at the end of its pass, which then sends them all to the web search agent at once.<br />
+C. Give the synthesis agent access to all web search tools so it can handle any verification need directly without round-trips through the coordinator.<br />
+D. Have the web search agent proactively cache extra context around each source during initial research, anticipating what the synthesis agent might need to verify.</p>
+<p>Answer: A. Give the agent the smallest tool that covers the 85% common case and keep the existing coordination path for the hard 15%. Batching blocks synthesis steps that depend on earlier checks, full search access over-provisions a specialist, and speculative caching cannot predict what will need verifying.</p>
+<h3 id="one-minute-summary_2">One-minute summary</h3>
+<ul>
+<li>Hub-and-spoke: the coordinator decomposes, delegates, aggregates, handles errors, and runs the refinement loop. Nothing bypasses it.</li>
+<li>Subagents start empty. Pass complete prior findings in their prompts as structured data with source metadata. Spawn them in parallel with several Task calls in one response. <code>allowedTools</code> must include "Task".</li>
+<li>Narrow decomposition is the root cause when a report misses whole sectors while every subagent succeeded.</li>
+<li>Tools: 4 or 5 per agent, differentiated names and descriptions, a scoped <code>verify_fact</code> for high-frequency cross-role needs, constrained tools in place of generic ones.</li>
+<li>Errors: local recovery first, then structured context (failure type, attempted query, partial results, alternatives). Empty results are not failures. Never suppress, never terminate the whole run.</li>
+<li>Provenance: claim-source mappings survive synthesis, conflicts are annotated with attribution, dates travel with data, and reports separate established from contested findings.</li>
+</ul>
+<h2 id="scenario-4-developer-productivity-with-claude">Scenario 4: Developer Productivity with Claude</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:s4"> Done</label></p>
+<h3 id="the-scenario_3">The scenario</h3>
+<blockquote class="scenario">
+<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.</p>
+</blockquote>
+<h3 id="primary-domains_3">Primary domains</h3>
+<ul>
+<li>Domain 2 (Tool Design &amp; MCP Integration) → <a href="../m2/">Module 2</a></li>
+<li>Domain 3 (Claude Code Configuration &amp; Workflows) → <a href="../m3/">Module 3</a></li>
+<li>Domain 1 (Agentic Architecture &amp; Orchestration) → <a href="../m1/">Module 1</a></li>
+</ul>
+<h3 id="system-diagrams_1">System diagrams</h3>
+<p><strong>Pick the tool by what you are searching for, and keep discovery out of the main context</strong></p>
+<p><em>How to read this:</em> left to right is one exploration. Slate = agents, sage = built-in tools, accent = the one decision about Edit that the exam names.</p>
+<pre class="mermaid" data-diagram="5">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+M[&quot;① Main agent&quot;]:::slate -->|delegates discovery| X[&quot;② Explore subagent&quot;]:::slate
+X -->|search file contents| G[&quot;③ Grep&quot;]:::sage
+X -->|match file paths| L[&quot;④ Glob&quot;]:::sage
+X -->|follow imports| R[&quot;⑤ Read&quot;]:::sage
+X -->|summary only| M
+M -->|targeted change| E{&quot;⑥ Edit anchor unique?&quot;}:::accent
+E -->|yes| ED[&quot;⑦ Edit&quot;]:::sage
+E -->|no| RW[&quot;⑧ Read then Write&quot;]:::sage</pre>
+
+<ol>
+<li>① Questions such as "where is the refund flow?" or "add tests to this legacy module" are open-ended. The main agent decomposes them adaptively (map structure, find high-impact areas, build a prioritized plan that changes as dependencies appear) and keeps its own context for coordination (TS 1.6, TS 5.4).</li>
+<li>② The Explore subagent absorbs verbose discovery output and returns only a summary, so the main conversation does not exhaust its window (TS 3.4).</li>
+<li>③ Grep searches file contents: function names, error messages, import statements, every caller of a function (TS 2.5).</li>
+<li>④ Glob matches file paths by name or extension pattern, such as <code>**/*.test.tsx</code> (TS 2.5).</li>
+<li>⑤ Read follows imports and traces flows after Grep has found the entry points; reading every file up front is the anti-pattern. For wrapper modules, first list all exported names, then search for each (TS 2.5).</li>
+<li>⑥ Edit changes a file by matching anchor text, and the match must be unique (TS 2.5).</li>
+<li>⑦ Unique anchor: the targeted Edit succeeds.</li>
+<li>⑧ Anchor matched in several places: Edit fails, and the reliable fallback is Read the whole file, then Write it back. Retrying the identical Edit is the distractor (TS 2.5).</li>
+</ol>
+<p><strong>The main agent keeps its state outside its context: servers in, findings out, summaries forward</strong></p>
+<p><em>How to read this:</em> left to right is one multi-phase task. Sand = your configuration and persisted state, slate = agent contexts. Dashed edges are the crash-recovery path.</p>
+<pre class="mermaid" data-diagram="6">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+P[&quot;① MCP servers&quot;]:::sand -->|&quot;tools and resource catalogs&quot;| M[&quot;② Main agent&quot;]:::slate
+M -->|key findings| S[&quot;③ Scratchpad file&quot;]:::sand
+S -->|phase summary| N[&quot;④ Next phase&quot;]:::slate
+M -->|context fills| K[&quot;⑤ /compact&quot;]:::sand
+M -.->|crash| F[&quot;⑥ State manifest&quot;]:::sand
+F -.->|resume| N</pre>
+
+<ol>
+<li>① Team MCP servers live in project-scoped <code>.mcp.json</code> with <code>${GITHUB_TOKEN}</code> expansion so no secret is committed; personal servers live in user-scoped <code>~/.claude.json</code>. Tools from every server are discovered at connection time and available together, and catalogs such as issue summaries and database schemas are exposed as MCP resources, saving exploratory calls (TS 2.4). Current docs: Claude Code defers MCP tool definitions through tool search and loads them on demand; all remain callable.</li>
+<li>② The main agent coordinates and spawns subagents for specific questions such as "find all test files" (TS 5.4). Spawning needs "Task" in <code>allowedTools</code>, and each subagent gets its context in the prompt (TS 1.3; Scenario 3 ② gives the tool's current name).</li>
+<li>③ A scratchpad file records key findings so the agent re-reads facts instead of recalling "typical patterns" (TS 5.4).</li>
+<li>④ Before the next phase starts, summarize key findings and inject the summary into its initial context (TS 5.4).</li>
+<li>⑤ <code>/compact</code> condenses the conversation when verbose discovery fills the context (TS 5.4).</li>
+<li>⑥ For crash recovery, each agent exports structured state to a known location; the coordinator loads a manifest on resume and injects it into prompts (TS 5.4).</li>
+</ol>
+<h3 id="what-they-will-ask_3">What they will ask</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Task statement</th>
+<th>The judgment tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spawning helpers from the Agent SDK</td>
+<td>TS 1.3</td>
+<td>The Task tool spawns subagents, <code>allowedTools</code> must include "Task", and context must be passed explicitly in the prompt.</td>
+</tr>
+<tr>
+<td>"Add comprehensive tests to a legacy codebase"</td>
+<td>TS 1.6</td>
+<td>Dynamic decomposition: map structure, identify high-impact areas, create a prioritized plan that adapts as dependencies are discovered. Not a fixed pipeline.</td>
+</tr>
+<tr>
+<td>Compare two testing strategies from one codebase analysis</td>
+<td>TS 1.7</td>
+<td><code>fork_session</code> creates parallel branches from the shared baseline.</td>
+</tr>
+<tr>
+<td>Team tooling versus personal experiments</td>
+<td>TS 2.4</td>
+<td>Project-scoped <code>.mcp.json</code> for shared servers (version-controlled); user-scoped <code>~/.claude.json</code> for personal or experimental servers.</td>
+</tr>
+<tr>
+<td>Credentials in a shared config file</td>
+<td>TS 2.4</td>
+<td>Environment variable expansion such as <code>${GITHUB_TOKEN}</code> in <code>.mcp.json</code> keeps secrets out of the repository.</td>
+</tr>
+<tr>
+<td>Several MCP servers at once</td>
+<td>TS 2.4</td>
+<td>Tools from all configured servers are discovered at connection time and available simultaneously.</td>
+</tr>
+<tr>
+<td>The agent keeps using Grep instead of a more capable MCP tool</td>
+<td>TS 2.4</td>
+<td>Enhance the MCP tool's description to explain its capabilities and outputs in detail.</td>
+</tr>
+<tr>
+<td>The agent makes many exploratory calls just to learn what data exists</td>
+<td>TS 2.4</td>
+<td>Expose content catalogs (issue summaries, documentation hierarchies, database schemas) as MCP resources.</td>
+</tr>
+<tr>
+<td>Integrating Jira</td>
+<td>TS 2.4</td>
+<td>Choose an existing community MCP server for standard integrations; reserve custom servers for team-specific workflows.</td>
+</tr>
+<tr>
+<td>Find every caller of a function, or locate an error message</td>
+<td>TS 2.5</td>
+<td>Grep searches file contents for patterns.</td>
+</tr>
+<tr>
+<td>Find every <code>**/*.test.tsx</code> file</td>
+<td>TS 2.5</td>
+<td>Glob matches file paths by name or extension pattern.</td>
+</tr>
+<tr>
+<td>Edit fails because the anchor text matches several places</td>
+<td>TS 2.5</td>
+<td>Fall back to Read the full file and Write it back. Do not keep retrying the same Edit.</td>
+</tr>
+<tr>
+<td>The agent reads the whole codebase before answering</td>
+<td>TS 2.5</td>
+<td>Build understanding incrementally: Grep for entry points, then Read to follow imports and trace flows.</td>
+</tr>
+<tr>
+<td>A wrapper module re-exports functions under other names</td>
+<td>TS 2.5</td>
+<td>First identify all exported names, then search for each name across the codebase.</td>
+</tr>
+<tr>
+<td>Discovery output swamps the main conversation</td>
+<td>TS 3.4, TS 5.4</td>
+<td>Spawn subagents (or the Explore subagent) for specific questions while the main agent coordinates.</td>
+</tr>
+<tr>
+<td>The agent starts citing "typical patterns" instead of the classes it read earlier</td>
+<td>TS 5.4 (secondary)</td>
+<td>Context degradation. Maintain scratchpad files and reference them; use <code>/compact</code>.</td>
+</tr>
+<tr>
+<td>Moving from one exploration phase to the next</td>
+<td>TS 5.4 (secondary)</td>
+<td>Summarize key findings first and inject the summary into the next phase's initial context.</td>
+</tr>
+<tr>
+<td>The system crashes mid-task</td>
+<td>TS 5.4 (secondary)</td>
+<td>Each agent exports structured state to a known location; the coordinator loads a manifest on resume and injects it into prompts.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="practice-question-in-the-guides-style">Practice question in the guide's style</h3>
+<p>The guide gives no official sample question for this scenario. The question below is original, written in the guide's style, and tagged with the task statement it tests.</p>
+<p class="q-head" id="q1"><span class="chip chip-q">Q1</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
+<p>Your productivity agent is asked to rename a deprecated configuration key in a 600-line settings module. It calls Edit three times, and each call fails with "anchor text matched 9 locations". The fourth attempt is the identical Edit call again. What should the agent do instead?<br />
+A. Switch to Glob to find the one file that contains a unique occurrence of the key.<br />
+B. Read the full file, apply the change to the loaded contents, and Write the file back.<br />
+C. Run a repository-wide Bash sed command that replaces every occurrence of the key.<br />
+D. Retry the identical Edit call after a short delay, because the match count can change between calls.</p>
+<p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
+
+<p>Edit depends on a unique text match; when the anchor is not unique, the documented fallback is Read followed by Write. A: Glob matches file paths, not contents, and the file is already known. C: A repository-wide replacement is untargeted and can change unrelated files. D: Nothing about the file changes between calls, so the retry fails the same way and wastes turns.</p>
+<h3 id="one-minute-summary_3">One-minute summary</h3>
+<ul>
+<li>Grep for contents, Glob for paths, Read to follow what Grep found, Edit for unique anchors, Read then Write when Edit cannot find a unique match.</li>
+<li>Explore incrementally from entry points. For wrappers, enumerate exports first, then search each.</li>
+<li><code>.mcp.json</code> is the project scope with <code>${VAR}</code> expansion; <code>~/.claude.json</code> is the user scope. All servers' tools are available together. Rich descriptions make the agent prefer capable MCP tools over Grep; MCP resources expose catalogs without exploratory calls.</li>
+<li>Delegate verbose discovery to subagents or the Explore subagent; keep the main agent on coordination.</li>
+<li>Fight context degradation with scratchpad files, phase summaries, and <code>/compact</code>; recover from crashes with manifests.</li>
+<li>Open-ended tasks such as testing a legacy codebase use adaptive decomposition, not a fixed pipeline.</li>
+</ul>
+<h2 id="scenario-5-claude-code-for-continuous-integration">Scenario 5: Claude Code for Continuous Integration</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:s5"> Done</label></p>
+<h3 id="the-scenario_4">The scenario</h3>
+<blockquote class="scenario">
+<p>You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.</p>
+</blockquote>
+<h3 id="primary-domains_4">Primary domains</h3>
+<ul>
+<li>Domain 3 (Claude Code Configuration &amp; Workflows) → <a href="../m3/">Module 3</a></li>
+<li>Domain 4 (Prompt Engineering &amp; Structured Output) → <a href="../m4/">Module 4</a></li>
+</ul>
+<h3 id="system-diagram_2">System diagram</h3>
+<p><strong>A fresh, non-interactive instance reviews in focused passes and emits schema-checked JSON</strong></p>
+<p><em>How to read this:</em> left to right is one pull request. Sand = your pipeline and configuration, slate = the review passes, paper = artifacts, sage = GitHub, accent = the validation gate. The dashed line is the nightly, non-blocking path.</p>
+<pre class="mermaid" data-diagram="7">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+PR[&quot;① Pull request opened&quot;]:::paper --> CI[&quot;② CI job runs claude -p&quot;]:::sand
+CI -->|reads| MD[&quot;③ CLAUDE.md criteria&quot;]:::sand
+CI --> F[&quot;④ Per-file passes&quot;]:::slate
+F --> I[&quot;⑤ Cross-file pass&quot;]:::slate
+I -->|&quot;--output-format json&quot;| J[&quot;⑥ JSON findings&quot;]:::paper
+J -->|&quot;--json-schema&quot;| V{&quot;⑦ Schema valid?&quot;}:::accent
+V -->|no| X[&quot;⑧ Fail the job&quot;]:::accent
+V -->|yes| C[&quot;⑨ Inline PR comments&quot;]:::sage
+C -->|new commits with prior findings| CI
+CI -.->|&quot;nightly, not blocking&quot;| N[&quot;⑩ Batches API reports&quot;]:::sand</pre>
+
+<ol>
+<li>① A PR arrives, for example 14 files across a stock tracking module.</li>
+<li>② The job runs <code>claude -p</code> (or <code>--print</code>), which answers the prompt, prints the result and exits; without it the job hangs waiting for input. It is a fresh session with no memory of generating the code, which is why it reviews better than the session that wrote it (TS 3.6, TS 4.6).</li>
+<li>③ <code>CLAUDE.md</code> gives the CI instance its project context: testing standards, reusable test setup (fixtures) and review criteria. Explicit criteria ("flag a comment only when its claimed behavior contradicts the code") beat "be conservative" (TS 3.6, TS 4.1).</li>
+<li>④ Each file is analyzed on its own for local issues so every file gets consistent depth (TS 4.6, TS 1.6).</li>
+<li>⑤ A separate integration pass examines cross-file data flow. Splitting the review stops attention dilution, the model spreading its attention thin across 14 files, which is what caused the missed bugs and contradictory feedback (TS 4.6).</li>
+<li>⑥ <code>--output-format json</code> yields machine-parseable findings. Few-shot examples fix the shape of each finding: location, issue, severity, suggested fix. A <code>detected_pattern</code> field records which construct triggered the finding (TS 3.6, TS 4.2, TS 4.4).</li>
+<li>⑦ <code>--json-schema</code> enforces the structure so the posting step never parses malformed output (TS 3.6).</li>
+<li>⑧ Output that fails the schema fails the job instead of posting broken comments.</li>
+<li>⑨ Findings post as inline PR comments. On re-review after new commits, the prior findings go into context with the instruction to report only new or still-unaddressed issues (TS 3.6).</li>
+<li>⑩ Work that can wait, such as overnight technical debt reports, weekly audits and nightly test generation, moves to the Message Batches API for 50% savings. Blocking pre-merge checks stay synchronous (TS 4.5).</li>
+</ol>
+<h3 id="what-they-will-ask_4">What they will ask</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Task statement</th>
+<th>The judgment tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The pipeline job hangs waiting for interactive input</td>
+<td>TS 3.6</td>
+<td>Run with <code>-p</code> (or <code>--print</code>) for non-interactive mode. Environment variables and <code>--batch</code> flags in the options do not exist.</td>
+</tr>
+<tr>
+<td>Findings must post as inline PR comments</td>
+<td>TS 3.6</td>
+<td><code>--output-format json</code> with <code>--json-schema</code> produces machine-parseable, schema-enforced output.</td>
+</tr>
+<tr>
+<td>Review quality depends on project conventions</td>
+<td>TS 3.6</td>
+<td>Document testing standards, fixture conventions, and review criteria in <code>CLAUDE.md</code> so the CI instance has context.</td>
+</tr>
+<tr>
+<td>The same session that wrote the code reviews it</td>
+<td>TS 3.6, TS 4.6</td>
+<td>The generator retains its reasoning context and rarely questions its own decisions. Use an independent review instance.</td>
+</tr>
+<tr>
+<td>Re-running after new commits duplicates comments</td>
+<td>TS 3.6</td>
+<td>Include prior review findings in context and instruct Claude to report only new or still-unaddressed issues.</td>
+</tr>
+<tr>
+<td>Generated tests repeat existing scenarios</td>
+<td>TS 3.6</td>
+<td>Provide the existing test files in context.</td>
+</tr>
+<tr>
+<td>Generated tests are low value</td>
+<td>TS 3.6</td>
+<td>Document valuable test criteria and available fixtures in <code>CLAUDE.md</code>.</td>
+</tr>
+<tr>
+<td>"Check that comments are accurate" produces noise</td>
+<td>TS 4.1</td>
+<td>Replace with an explicit criterion: flag only when claimed behavior contradicts actual code behavior.</td>
+</tr>
+<tr>
+<td>"Be conservative" or "only high-confidence findings" does not help</td>
+<td>TS 4.1</td>
+<td>General instructions fail. Define which categories to report (bugs, security) and which to skip (minor style, local patterns).</td>
+</tr>
+<tr>
+<td>One noisy category undermines trust in the accurate ones</td>
+<td>TS 4.1</td>
+<td>Temporarily disable the high false-positive category while improving its prompt.</td>
+</tr>
+<tr>
+<td>Severity labels are inconsistent</td>
+<td>TS 4.1</td>
+<td>Define severity criteria with a concrete code example for each level.</td>
+</tr>
+<tr>
+<td>Output format varies between runs</td>
+<td>TS 4.2</td>
+<td>Few-shot examples demonstrating the exact format: location, issue, severity, suggested fix.</td>
+</tr>
+<tr>
+<td>Acceptable patterns flagged as bugs; branch-level coverage gaps missed</td>
+<td>TS 4.2</td>
+<td>Few-shot examples that distinguish acceptable patterns from genuine issues and show ambiguous-case handling so the model generalizes.</td>
+</tr>
+<tr>
+<td>Developers dismiss findings and you cannot see why</td>
+<td>TS 4.4</td>
+<td>Add a <code>detected_pattern</code> field to each finding to analyze dismissal patterns systematically.</td>
+</tr>
+<tr>
+<td>The manager wants both pre-merge checks and overnight reports on the Batches API</td>
+<td>TS 4.5</td>
+<td>Batches for non-blocking work (overnight reports, weekly audits, nightly test generation). Synchronous calls for blocking pre-merge checks.</td>
+</tr>
+<tr>
+<td>A 30-hour service-level agreement (SLA) with 24-hour batch processing</td>
+<td>TS 4.5</td>
+<td>Submit batches on a 4-hour cadence so every item still fits the SLA.</td>
+</tr>
+<tr>
+<td>A 14-file PR gets inconsistent, contradictory review</td>
+<td>TS 4.6, TS 1.6</td>
+<td>Prompt chaining: per-file passes for local issues, then a cross-file integration pass. Bigger context windows and majority voting do not fix attention dilution.</td>
+</tr>
+<tr>
+<td>Which findings deserve human attention</td>
+<td>TS 4.6</td>
+<td>Have the model self-report confidence alongside each finding to enable calibrated review routing. Route on that score only once it is calibrated against labeled outcomes; raw self-reported confidence must not gate escalation (TS 5.2, TS 5.5).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sample-questions-from-the-guide_3">Sample questions from the guide</h3>
+<p><strong>Question 10.</strong> Your pipeline script runs claude "Analyze this pull request for security issues" but the job hangs indefinitely. Logs indicate Claude Code is waiting for interactive input. What's the correct approach to run Claude Code in an automated pipeline?</p>
+<p>A. Add the -p flag: claude -p "Analyze this pull request for security issues"<br />
+B. Set the environment variable CLAUDE_HEADLESS=true before running the command<br />
+C. Redirect stdin from /dev/null: claude "Analyze this pull request for security issues" &lt; /dev/null<br />
+D. Add the --batch flag: claude --batch "Analyze this pull request for security issues"</p>
+<p>Answer: A. The print flag is the documented non-interactive mode: it processes the prompt, prints the result, and exits. The environment variable and the <code>--batch</code> flag are invented, and redirecting stdin is a shell workaround rather than the tool's own mechanism.</p>
+<p><strong>Question 11.</strong> Your team wants to reduce API costs for automated analysis. Currently, real-time Claude calls power two workflows: (1) a blocking pre-merge check that must complete before developers can merge, and (2) a technical debt report generated overnight for review the next morning. Your manager proposes switching both to the Message Batches API for its 50% cost savings. How should you evaluate this proposal?</p>
+<p>A. Use batch processing for the technical debt reports only; keep real-time calls for pre-merge checks.<br />
+B. Switch both workflows to batch processing with status polling to check for completion.<br />
+C. Keep real-time calls for both workflows to avoid batch result ordering issues.<br />
+D. Switch both to batch processing with a timeout fallback to real-time if batches take too long.</p>
+<p>Answer: A. Batches can take up to 24 hours with no latency guarantee, so they suit the overnight report and not a check developers are waiting on. Polling does not make a batch fast, result ordering is a non-issue because <code>custom_id</code> correlates responses, and a fallback adds complexity to a problem that matching each workload to its API already solves.</p>
+<p><strong>Question 12.</strong> A pull request modifies 14 files across the stock tracking module. Your single-pass review analyzing all files together produces inconsistent results: detailed feedback for some files but superficial comments for others, obvious bugs missed, and contradictory feedback—flagging a pattern as problematic in one file while approving identical code elsewhere in the same PR. How should you restructure the review?</p>
+<p>A. Split into focused passes: analyze each file individually for local issues, then run a separate integration-focused pass examining cross-file data flow.<br />
+B. Require developers to split large PRs into smaller submissions of 3-4 files before the automated review runs.<br />
+C. Switch to a higher-tier model with a larger context window to give all 14 files adequate attention in one pass.<br />
+D. Run three independent review passes on the full PR and only flag issues that appear in at least two of the three runs.</p>
+<p>Answer: A. The symptoms are attention dilution, and per-file passes give each file the same depth while an integration pass still catches cross-file problems. Pushing the work onto developers, buying a bigger context window, or voting across runs all leave the dilution in place, and voting actively hides intermittently caught bugs.</p>
+<h3 id="one-minute-summary_4">One-minute summary</h3>
+<ul>
+<li><code>-p</code> / <code>--print</code> for non-interactive runs; <code>--output-format json</code> plus <code>--json-schema</code> for structured, machine-parseable findings.</li>
+<li><code>CLAUDE.md</code> is how the CI instance learns testing standards, fixtures, and review criteria.</li>
+<li>Review with an independent instance, never the session that generated the code. For large PRs, per-file passes plus a cross-file integration pass.</li>
+<li>Precision comes from explicit categorical criteria and severity definitions with code examples, not from "be conservative". Disable a noisy category temporarily rather than lose trust in all of them.</li>
+<li>Few-shot examples fix output format and teach acceptable-versus-genuine distinctions. <code>detected_pattern</code> makes dismissals analyzable.</li>
+<li>Re-reviews include prior findings and report only new or unaddressed issues. Test generation gets the existing tests in context.</li>
+<li>Batches for overnight and weekly work at 50% cost; synchronous for anything that blocks a merge.</li>
+</ul>
+<h2 id="scenario-6-structured-data-extraction">Scenario 6: Structured Data Extraction</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:s6"> Done</label></p>
+<h3 id="the-scenario_5">The scenario</h3>
+<blockquote class="scenario">
+<p>You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.</p>
+</blockquote>
+<h3 id="primary-domains_5">Primary domains</h3>
+<ul>
+<li>Domain 4 (Prompt Engineering &amp; Structured Output) → <a href="../m4/">Module 4</a></li>
+<li>Domain 5 (Context Management &amp; Reliability) → <a href="../m5/">Module 5</a></li>
+</ul>
+<h3 id="system-diagram_3">System diagram</h3>
+<p><strong>Tool use guarantees the shape; validation, retry, and calibrated review guarantee the meaning</strong></p>
+<p><em>How to read this:</em> left to right is one document. Slate = the model, paper = artifacts, sand = your validation and batching code, sage = people and downstream systems, accent = the routing decision the exam probes. Dashed lines are side paths.</p>
+<pre class="mermaid" data-diagram="8">flowchart LR
+classDef slate fill:#4a5568,color:#f4f1ea,stroke:#4a5568;
+classDef sand fill:#c9b79c,color:#2d3748,stroke:#a8957a;
+classDef sage fill:#8aa39b,color:#2d3748,stroke:#6f8a82;
+classDef paper fill:#f4f1ea,color:#2d3748,stroke:#4a5568;
+classDef accent fill:#b7472a,color:#f4f1ea,stroke:#b7472a;
+D[&quot;① Document&quot;]:::paper --> M[&quot;② Claude with extraction tool&quot;]:::slate
+M -->|tool_choice any or forced| T[&quot;③ tool_use JSON&quot;]:::paper
+T --> V{&quot;④ Schema and semantic checks&quot;}:::sand
+V -->|fail| R[&quot;⑤ Retry with errors&quot;]:::sand
+R -->|format or structure error| M
+V -->|pass| C{&quot;⑥ Confidence high?&quot;}:::accent
+C -->|no| H[&quot;⑦ Human review&quot;]:::sage
+R -.->|information absent| H
+C -->|yes| S[&quot;⑧ Downstream system&quot;]:::sage
+S -.->|stratified sample| H
+B[&quot;⑨ Message Batches with custom_id&quot;]:::sand -.-> M</pre>
+
+<ol>
+<li>① Documents vary: inline citations versus bibliographies, informal measurements, tables versus narrative. Few-shot examples covering these variations reduce hallucination and fix empty extraction of required fields (TS 4.2).</li>
+<li>② The extraction tool's input schema is the output you want. Fields the document may lack are nullable, so the model returns null rather than inventing a value. Enums (fixed-choice fields) carry "other" plus a detail string, and "unclear" for ambiguous cases. Normalization rules sit in the prompt beside the schema (TS 4.3).</li>
+<li>③ <code>tool_choice</code> "any" forces some tool call, right when several schemas exist and the document type is unknown. Forced <code>{"type": "tool", "name": "extract_metadata"}</code> guarantees that extraction runs first, with enrichment in later turns. "auto" may answer in text, which breaks a pipeline (TS 4.3, TS 2.3). Current docs note the newest models reject "any" and forced selection and recommend "auto" with strict tool use (schema-guaranteed tool inputs); the exam teaches the three options.</li>
+<li>④ Tool use eliminates JSON syntax errors but not semantic ones: line items that do not sum, values in the wrong field. A validator (a schema, or a library such as Pydantic) catches structure; a <code>calculated_total</code> alongside <code>stated_total</code> and a <code>conflict_detected</code> boolean catch meaning (TS 4.3, TS 4.4).</li>
+<li>⑤ On failure, the retry includes the original document, the failed extraction, and the specific validation errors. Retries fix format and structural errors (TS 4.4).</li>
+<li>⑥ ⑦ Field-level confidence scores, calibrated on a labeled validation set, route low-confidence and contradictory-source extractions to the limited reviewer pool (TS 5.5). Information absent from the source cannot be retried into existence, so those cases go to a human too (TS 4.4).</li>
+<li>⑧ High-confidence results flow downstream. A 97% aggregate can hide a failing document type or field, so analyze accuracy by segment before you automate. Keep reviewing a stratified random sample of high-confidence extractions to catch novel errors (TS 5.5).</li>
+<li>⑨ Large volumes run through the Message Batches API: 50% cost savings, up to 24 hours, no latency SLA, and no tool loop can run inside a request. <code>custom_id</code> correlates each response so only failed documents are resubmitted, chunked if they exceeded context (TS 4.5).</li>
+</ol>
+<h3 id="what-they-will-ask_5">What they will ask</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Task statement</th>
+<th>The judgment tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Documents vary in structure; required fields come back empty</td>
+<td>TS 4.2</td>
+<td>Few-shot examples of correct extraction from varied formats: inline citations versus bibliographies, methodology sections versus embedded details, informal measurements.</td>
+</tr>
+<tr>
+<td>Output contains JSON syntax errors</td>
+<td>TS 4.3</td>
+<td>Use tool use with a JSON schema as the tool's input; extract from the <code>tool_use</code> block. Syntax errors disappear.</td>
+</tr>
+<tr>
+<td>Line items do not sum to the stated total; values land in the wrong field</td>
+<td>TS 4.3, TS 4.4</td>
+<td>Schemas do not prevent semantic errors. Extract <code>calculated_total</code> alongside <code>stated_total</code> and flag discrepancies.</td>
+</tr>
+<tr>
+<td>Several extraction schemas, unknown document type</td>
+<td>TS 4.3</td>
+<td><code>tool_choice: "any"</code> guarantees a tool call while letting the model choose which.</td>
+</tr>
+<tr>
+<td>Metadata must be extracted before enrichment</td>
+<td>TS 4.3, TS 2.3</td>
+<td>Force <code>tool_choice: {"type": "tool", "name": "extract_metadata"}</code>, then process later steps in follow-up turns.</td>
+</tr>
+<tr>
+<td>The model invents values for fields the document lacks</td>
+<td>TS 4.3</td>
+<td>Make those fields optional or nullable. Required fields pressure the model to fabricate.</td>
+</tr>
+<tr>
+<td>Categories keep appearing outside the enum</td>
+<td>TS 4.3</td>
+<td>Add "other" plus a detail string, and "unclear" for ambiguous cases.</td>
+</tr>
+<tr>
+<td>Source formatting is inconsistent</td>
+<td>TS 4.3</td>
+<td>Put format normalization rules in the prompt alongside the strict schema.</td>
+</tr>
+<tr>
+<td>Validation fails</td>
+<td>TS 4.4</td>
+<td>Retry with the original document, the failed extraction, and the specific validation errors.</td>
+</tr>
+<tr>
+<td>Retries never succeed for some documents</td>
+<td>TS 4.4</td>
+<td>The information is absent from the source (or in a document not provided). Retries fix format and structure, not missing data.</td>
+</tr>
+<tr>
+<td>The source contradicts itself</td>
+<td>TS 4.4</td>
+<td>Add a <code>conflict_detected</code> boolean.</td>
+</tr>
+<tr>
+<td>100 documents to process overnight</td>
+<td>TS 4.5</td>
+<td>Message Batches API: 50% savings, up to 24-hour window, no latency SLA, <code>custom_id</code> on every request.</td>
+</tr>
+<tr>
+<td>Some batch items fail</td>
+<td>TS 4.5</td>
+<td>Resubmit only the failed <code>custom_id</code>s with modifications such as chunking oversized documents.</td>
+</tr>
+<tr>
+<td>A tool loop inside a batch request</td>
+<td>TS 4.5</td>
+<td>Not supported. A batch request cannot execute tools mid-request and return results.</td>
+</tr>
+<tr>
+<td>Low first-pass success on a large batch</td>
+<td>TS 4.5</td>
+<td>Refine the prompt on a sample set first to reduce resubmission cost.</td>
+</tr>
+<tr>
+<td>97% overall accuracy, so automate everything</td>
+<td>TS 5.5</td>
+<td>Aggregates mask poor segments. Analyze accuracy by document type and field before reducing review.</td>
+</tr>
+<tr>
+<td>Reducing human review safely</td>
+<td>TS 5.5</td>
+<td>Stratified random sampling of high-confidence extractions for ongoing error measurement and novel pattern detection.</td>
+</tr>
+<tr>
+<td>Where to spend limited reviewer time</td>
+<td>TS 5.5</td>
+<td>Field-level confidence scores calibrated on labeled validation sets; route low-confidence and ambiguous or contradictory sources to humans.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="practice-question-in-the-guides-style_1">Practice question in the guide's style</h3>
+<p>The guide gives no official sample question for this scenario. The question below is original, written in the guide's style, and tagged with the task statement it tests.</p>
+<p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
+<p>Your invoice extractor defines a tool whose schema lists purchase_order_number as a required string. An audit finds that 8% of extractions contain plausible-looking PO numbers that appear nowhere in the source invoice, and every one of those invoices had no PO number at all. What is the most effective fix?<br />
+A. Make purchase_order_number nullable so the model returns null when the invoice does not contain one.<br />
+B. Add a retry-with-error-feedback loop that resends the document whenever the PO number fails validation.<br />
+C. Set tool_choice to "any" so the model is forced to call the extraction tool.<br />
+D. Add the instruction "Never guess a purchase order number" to the system prompt.</p>
+<p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A</span></p>
+
+<p>A required field pushes the model to fill it, so making the field nullable removes the pressure to fabricate. B: A validator cannot tell a well-formed invented number from a real one, and retries cannot recover information that is absent from the source. C: <code>tool_choice</code> controls whether a tool is called, not what goes in its fields. D: A prompt instruction is probabilistic guidance layered on a schema that still demands a value.</p>
+<h3 id="one-minute-summary_5">One-minute summary</h3>
+<ul>
+<li>Tool use with a JSON schema is the reliable path to structured output. It removes syntax errors, not semantic ones.</li>
+<li><code>tool_choice</code>: "auto" may answer in text, "any" must call some tool, forced selection must call the named tool. Force <code>extract_metadata</code> first when order matters.</li>
+<li>Schema design: nullable fields prevent fabrication, "other" plus detail and "unclear" keep enums honest, normalization rules live in the prompt.</li>
+<li>Validate, then retry with document plus failed output plus specific errors. Retries fix format and structure; absent information needs a human.</li>
+<li><code>calculated_total</code> versus <code>stated_total</code> and <code>conflict_detected</code> turn semantic checks into fields.</li>
+<li>Batches: 50% cheaper, up to 24 hours, no SLA, no multi-turn tool calls, <code>custom_id</code> for correlation and selective resubmission. Refine on a sample first.</li>
+<li>Review workflow: segment accuracy by document type and field, calibrate field-level confidence on labeled data, route low confidence to humans, and keep sampling high-confidence output.</li>
+</ul>
+<h2 id="the-five-judgments-the-exam-keeps-testing">The five judgments the exam keeps testing</h2>
+<p><label class="done"><input type="checkbox" data-key="m6:the-five-judgments-the-exam-keeps-testing"> Done</label></p>
+<p>Six systems, one exam. The same five trade-offs recur across the scenarios; when a question does not obviously belong to a task statement, it is usually one of these.</p>
+<ol>
+<li><strong>Hooks versus prompt instructions.</strong> When a rule must hold every time and a miss costs money, identity or policy compliance, enforce it in code: a PreToolUse gate or interception hook, a PostToolUse normalizer, a tool schema, <code>--json-schema</code> in CI. Prompts shape judgment where an occasional miss is acceptable. Scenario 1 (verification gate, $500 hook, Question 1), Scenario 2 (<code>paths:</code> rules apply deterministically where prose in CLAUDE.md relies on inference, Question 6), Scenario 5 (<code>--json-schema</code>), Scenario 6 (a nullable field beats "never guess", Q2).</li>
+<li><strong>Richer tool descriptions before few-shot examples or a router.</strong> When the model picks the wrong tool, fix the description first: input formats, example queries, edge cases, boundaries. Few-shot examples come second; a routing layer or classifier bypasses the model and is the distractor. Scenario 1 (Question 2), Scenario 3 (<code>analyze_content</code> versus <code>analyze_document</code>), Scenario 4 (Grep preferred over a more capable MCP tool).</li>
+<li><strong>Explicit criteria over vague confidence.</strong> State the decision boundary and show it with examples; do not route on self-reported confidence, sentiment or "be conservative". A confidence score earns a routing role only after calibration against labeled data. Scenario 1 (Question 3), Scenario 5 (review categories, severity definitions with code examples), Scenario 6 (field-level confidence calibrated on a validation set, stratified sampling).</li>
+<li><strong>Isolate context and trim tool output.</strong> Verbose discovery goes to a subagent or the Explore subagent and comes back as a summary; tool output is trimmed to the fields that matter; facts that must survive live in a case facts block, a scratchpad or a structured handoff; <code>/compact</code> and phase summaries when the window fills. Scenario 1 (40 fields to 5, case facts), Scenario 2 (Explore, <code>context: fork</code>, <code>/compact</code>), Scenario 3 (subagents start empty, findings passed as structured records), Scenario 4 (Explore, scratchpad, manifests), Scenario 5 (per-file passes against attention dilution, Question 12).</li>
+<li><strong>Batch versus realtime by latency tolerance.</strong> The Message Batches API is 50% cheaper, can take up to 24 hours, has no latency SLA, cannot run a tool loop inside a request, and correlates results by <code>custom_id</code>. Use it for anything nobody is waiting on; keep synchronous calls for blocking checks and interactive agents. Scenario 5 (Question 11), Scenario 6 (100 documents overnight, resubmit failed <code>custom_id</code>s).</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Claude Certified Architect – Foundations Exam Guide v1.0 (July 2026), sections 5, 6, and 9. The scenario texts, task statements, and sample questions above are quoted from it verbatim.</li>
+<li>Claude Code docs, Slash commands: https://code.claude.com/docs/en/slash-commands</li>
+<li>Claude Code docs, Agent Skills: https://code.claude.com/docs/en/skills</li>
+<li>Claude Code docs, CLI reference: https://code.claude.com/docs/en/cli-reference</li>
+<li>Claude Code docs, Commands reference: https://code.claude.com/docs/en/commands</li>
+<li>Claude Code docs, How Claude remembers your project (CLAUDE.md, @import, .claude/rules/, /memory): https://code.claude.com/docs/en/memory</li>
+<li>Claude Code docs, Connect to MCP servers (scopes, environment variable expansion, resources): https://code.claude.com/docs/en/mcp</li>
+<li>Claude Code docs, Subagents (Explore subagent, Task tool renamed to Agent): https://code.claude.com/docs/en/sub-agents</li>
+<li>Claude Agent SDK docs, Sessions (resume, fork_session): https://code.claude.com/docs/en/agent-sdk/sessions</li>
+<li>Claude Agent SDK docs, Subagents (AgentDefinition, allowedTools): https://code.claude.com/docs/en/agent-sdk/subagents</li>
+<li>Claude Agent SDK docs, Hooks (PreToolUse, PostToolUse): https://code.claude.com/docs/en/agent-sdk/hooks</li>
+<li>Claude API docs, Define tools (tool_choice auto, any, tool): https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools</li>
+<li>Claude API docs, Batch processing (50% savings, 24-hour window, custom_id): https://platform.claude.com/docs/en/build-with-claude/batch-processing</li>
+<li>Model Context Protocol specification, Tools (isError): https://modelcontextprotocol.io/specification/2025-06-18/server/tools</li>
+</ul></main>
+  <footer class="pager">
+    <div class="pager-links"><a class="pager-previous" href="../m5/">Previous: Module 5: Context Management &amp; Reliability</a><a class="pager-next" href="../mock-1/">Next: Mock Exam 1</a></div>
+    <button type="button" class="reset-progress" id="reset-progress">Reset reading progress on this device</button>
+    <a class="to-top" href="#content">Back to top</a>
+  </footer>
+  <nav class="tabbar" aria-label="Handbook">
+    <a href="../" data-tab="hub">Hub</a>
+    <button type="button" data-tab="modules" id="tab-modules" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Modules</button>
+    <button type="button" data-tab="mocks" id="tab-mocks" aria-haspopup="true" aria-expanded="false" aria-controls="sheet">Mocks</button>
+    <a href="../cheat-sheets/" data-tab="cheat">Cheat sheets</a>
+    <a href="../#glossary" data-tab="glossary">Glossary</a>
+  </nav>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Handbook sections">
+      <ul id="sheet-list"></ul>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+  </div>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
+  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
+  <script type="module" src="../js/app.js?v=d674958542"></script>
+  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+</body>
+</html>
