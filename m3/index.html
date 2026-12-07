@@ -10,9 +10,9 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
-  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
-  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+  <link rel="stylesheet" href="../css/tokens.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/layout.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/content.css?v=695f12dc94">
 </head>
 <body data-page="m3" data-root="../" data-progress-total="10">
   <a class="skip" href="#content">Skip to content</a>
@@ -784,91 +784,134 @@ A. Move both instructions into the project's <code>CLAUDE.md</code> (or <code>.c
 B. Have each new developer copy your <code>~/.claude/CLAUDE.md</code> into their home directory.<br />
 C. Create a <code>CLAUDE.local.md</code> at the repo root with the instructions and commit it.<br />
 D. Add the instructions to the project's <code>.mcp.json</code>.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k1-inline"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
+<p>Team conventions belong in the project-level <code>CLAUDE.md</code>, which reaches everyone through version control. B: copies drift and still live outside the repo. C: <code>CLAUDE.local.md</code> is personal and meant for <code>.gitignore</code>. D: MCP configuration, not instructions.</p>
+</details>
 <p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 3.1</span><span class="chip chip-mode">single answer</span></p>
 <p>Your monorepo's root <code>CLAUDE.md</code> is 900 lines. Two developers on the same branch get different behavior: one sees Claude follow the API error-format convention, the other does not, and adherence to testing conventions has dropped since the file grew. What is the best first step, then the best structural fix?<br />
 A. Run <code>/memory</code> in each developer's session to compare which memory files load, then split the monolith into <code>.claude/rules/</code> files such as <code>testing.md</code>, <code>api-conventions.md</code>, and <code>deployment.md</code>.<br />
 B. Add "IMPORTANT" prefixes to the ignored sections, then move the file to <code>~/.claude/CLAUDE.md</code> so it loads earlier.<br />
 C. Convert the file into a single <code>/conventions</code> skill that developers run at the start of each session.<br />
 D. Have the developer with correct behavior share their session for the others to <code>--resume</code>.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k2-inline"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A</span></p>
+<p><code>/memory</code> exposes the user-level or local file behind the difference; splitting into <code>.claude/rules/</code> topic files then fixes the monolith. B: emphasis as enforcement, and team content moved to a personal location. C: makes always-needed standards depend on invoking a skill. D: sessions do not share conventions.</p>
+</details>
 <p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">single answer</span></p>
 <p>You built a <code>/gen-migration</code> command that scaffolds a migration from the team's template. It works on your machine, but two teammates who pulled the latest branch report "unknown command." Where is the command, and what fixes it?<br />
 A. It is in <code>~/.claude/commands/</code>; move it to <code>.claude/commands/</code> and commit.<br />
 B. It is in <code>.claude/commands/</code>; teammates must run <code>/init</code> to register project commands.<br />
 C. It is in the project <code>CLAUDE.md</code>; commands must be declared under a <code>## Commands</code> header to be shared.<br />
 D. It is in <code>.claude/commands/</code>; teammates must enable it in <code>~/.claude.json</code>.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k3-inline"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+<p><code>~/.claude/commands/</code> is user-scoped and never reaches version control; <code>.claude/commands/</code> committed is project-scoped. B: project commands are discovered automatically, and <code>/init</code> generates a <code>CLAUDE.md</code>. C: a nonexistent mechanism. D: <code>~/.claude.json</code> is user-scope MCP configuration.</p>
+</details>
 <p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 3.2</span><span class="chip chip-mode">select TWO</span></p>
 <p>A project skill <code>/analyze-deps</code> prints a 3,000-line dependency graph into the conversation, after which Claude loses track of files it was editing earlier. Developers also often invoke it with no arguments and get a repository-wide analysis when they wanted one package. Which TWO <code>SKILL.md</code> frontmatter changes address these problems?<br />
 A. Add <code>context: fork</code> so the analysis runs in an isolated subagent and only a summary returns.<br />
 B. Add <code>argument-hint: [package-name]</code> so autocomplete tells developers what parameter to pass.<br />
 C. Add <code>allowed-tools: Read</code> so the skill produces less output.<br />
 D. Move the skill to <code>~/.claude/skills/</code> so each developer has their own copy.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k4-inline"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A, B</span></p>
+<p><code>context: fork</code> keeps the 3,000 lines in an isolated subagent and returns a summary; <code>argument-hint</code> tells developers what parameter to pass. C: <code>allowed-tools</code> controls which tools the skill may use (see the TS 3.2 note), not how much it prints. D: removes the skill from version control and fixes neither problem.</p>
+</details>
 <p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 3.3</span><span class="chip chip-mode">single answer</span></p>
 <p>Terraform files live in <code>infra/</code>, <code>modules/</code>, and six service directories under <code>services/*/deploy/</code>. You want provider-pinning conventions applied automatically whenever Claude edits any <code>.tf</code> file, and out of context when it edits application code. What is the most maintainable configuration?<br />
 A. A <code>.claude/rules/terraform.md</code> file with frontmatter <code>paths: ["**/*.tf"]</code>.<br />
 B. A <code>CLAUDE.md</code> in <code>infra/</code>, <code>modules/</code>, and each of the six <code>deploy/</code> directories.<br />
 C. A "## Terraform" section in the root <code>CLAUDE.md</code>.<br />
 D. A <code>/terraform</code> skill that developers invoke before editing infrastructure files.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k5-inline"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A</span></p>
+<p>A path-scoped rule with a glob matches <code>.tf</code> files wherever they live and loads only when Claude touches one. B: eight directory-bound copies that drift. C: always loaded and relies on inference. D: a skill is not automatic by file path.</p>
+</details>
 <p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 3.4</span><span class="chip chip-mode">single answer</span></p>
 <p>You are migrating a logging library across roughly 60 files, with two viable target libraries. During investigation the main conversation fills with search results and Claude starts describing "typical logging setups" instead of the specific wrappers it found earlier. How should you structure the work?<br />
 A. Use plan mode for the investigation, delegating discovery to the Explore subagent so only summaries return, then execute the approved plan directly.<br />
 B. Skip planning and migrate files one by one in direct execution.<br />
 C. Keep reading all 60 files in the main conversation; the plan will come together once everything has been read.<br />
 D. Put the file list and both candidate libraries into <code>CLAUDE.md</code> so Claude need not explore.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k6-inline"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+<p>Many files, two valid approaches, and a costly-to-reverse decision call for plan mode, with Explore keeping discovery out of the main context and the approved plan executed directly. B: skips the architectural choice and produces inconsistent files. C: keeps the noise in the main context and never makes the plan-versus-execute decision the stem asks for. D: turns <code>CLAUDE.md</code> into a one-task scratchpad.</p>
+</details>
 <p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">single answer</span></p>
 <p>After Claude's first pass at a payments refactor, 3 of 40 tests fail: two share a root cause in the currency-rounding helper, and the third depends on whichever rounding rule that helper settles on. Over four rounds you asked Claude to fix one failing test per message; each fix passed its own test and broke one of the other two. What should you do next?<br />
 A. Put all three failures, their shared root cause, and the dependency between them in one detailed message so Claude reasons about them together.<br />
 B. Keep fixing one test per message, adding "be careful not to break the other tests" each time.<br />
 C. Enter plan mode and have Claude write a plan for the whole refactor before touching the tests again.<br />
 D. Have Claude interview you about the payments domain until it could write a spec for the helper.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k7-inline"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
+<p>The failures interact, so sequential fixes keep invalidating each other; one message with all three lets Claude address the shared cause once. B: the same sequential pattern plus an emphasis sentence, which changes nothing Claude can see. C: planning overhead for a known, scoped defect. D: the interview pattern is for unfamiliar design territory, not a fix whose cause is known.</p>
+</details>
 <p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 3.5</span><span class="chip chip-mode">single answer</span></p>
 <p>You asked Claude to "normalize customer phone numbers into a canonical format." Across four attempts the output varied: a leading plus sign, dashes, a dropped country code. Each time you added more descriptive sentences. What is the most effective next step?<br />
 A. Provide two or three concrete input/output examples, such as <code>(415) 555-0100</code> → <code>+14155550100</code>, in the prompt.<br />
 B. Write a longer prose description that lists every formatting rule in detail.<br />
 C. Switch to plan mode so Claude proposes the format before implementing.<br />
 D. Ask Claude to fix the plus sign first, then the dashes, then the country code in separate messages.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k8-inline"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
+<p>Concrete input/output examples pin down a transformation that prose keeps leaving ambiguous. B: the pattern that already failed four times. C: planning overhead for a formatting ambiguity. D: treats one interacting format decision as independent pieces.</p>
+</details>
 <p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 3.6</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your CI review job runs <code>claude -p</code> and posts its response as one comment at the top of each PR. Developers want inline comments at the exact file and line, and they complain that after every new commit the bot reposts the same findings. Which TWO changes fix these problems?<br />
 A. Add <code>--output-format json</code> with <code>--json-schema</code> describing findings with <code>file</code>, <code>line</code>, <code>severity</code>, and <code>message</code>, and post one inline comment per entry in <code>structured_output</code>.<br />
 B. Include the bot's prior findings in the prompt and instruct Claude to report only new or still-unaddressed issues.<br />
 C. Remove <code>-p</code> so Claude can ask the developer which findings to post.<br />
 D. Switch to <code>--output-format text</code> and extract file and line with regular expressions.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k9-inline"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A, B</span></p>
+<p>The schema makes each finding a structured record with file and line for inline posting, and prior findings in context let Claude report only new or unaddressed issues. C: removing <code>-p</code> makes the job hang. D: regex over free text is fragile and discards the validated structure.</p>
+</details>
 <p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 3.6</span><span class="chip chip-mode">single answer</span></p>
 <p>A pipeline job has Claude Code generate a fix for a failing test and then, in the same <code>claude -p</code> run, asks it to "carefully review your changes for bugs." The reviews consistently approve changes that later fail in staging. What most improves review quality?<br />
 A. Run the review as a separate <code>claude -p</code> invocation that receives only the diff and the review criteria.<br />
 B. Add "be extremely critical and assume there are bugs" to the review instruction in the same session.<br />
 C. Enable extended thinking for the review step in the same session.<br />
 D. Run the same-session review three times and accept only findings that appear in at least two runs.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k10-inline"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
+<p>An independent instance with only the diff and criteria never saw the reasoning behind the code, so that reasoning cannot sway it. B and C: same context, same blind spots. D: three runs of the same swayed reviewer, then dropping single-occurrence findings, hides real bugs.</p>
+</details>
 <h3 id="answer-key">Answer key</h3>
+<details class="reveal reveal-all">
+<summary>Show the full answer key</summary>
 <p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
-
 <p>Team conventions belong in the project-level <code>CLAUDE.md</code>, which reaches everyone through version control. B: copies drift and still live outside the repo. C: <code>CLAUDE.local.md</code> is personal and meant for <code>.gitignore</code>. D: MCP configuration, not instructions.</p>
 <p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A</span></p>
-
 <p><code>/memory</code> exposes the user-level or local file behind the difference; splitting into <code>.claude/rules/</code> topic files then fixes the monolith. B: emphasis as enforcement, and team content moved to a personal location. C: makes always-needed standards depend on invoking a skill. D: sessions do not share conventions.</p>
 <p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
-
 <p><code>~/.claude/commands/</code> is user-scoped and never reaches version control; <code>.claude/commands/</code> committed is project-scoped. B: project commands are discovered automatically, and <code>/init</code> generates a <code>CLAUDE.md</code>. C: a nonexistent mechanism. D: <code>~/.claude.json</code> is user-scope MCP configuration.</p>
 <p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A, B</span></p>
-
 <p><code>context: fork</code> keeps the 3,000 lines in an isolated subagent and returns a summary; <code>argument-hint</code> tells developers what parameter to pass. C: <code>allowed-tools</code> controls which tools the skill may use (see the TS 3.2 note), not how much it prints. D: removes the skill from version control and fixes neither problem.</p>
 <p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A</span></p>
-
 <p>A path-scoped rule with a glob matches <code>.tf</code> files wherever they live and loads only when Claude touches one. B: eight directory-bound copies that drift. C: always loaded and relies on inference. D: a skill is not automatic by file path.</p>
 <p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
-
 <p>Many files, two valid approaches, and a costly-to-reverse decision call for plan mode, with Explore keeping discovery out of the main context and the approved plan executed directly. B: skips the architectural choice and produces inconsistent files. C: keeps the noise in the main context and never makes the plan-versus-execute decision the stem asks for. D: turns <code>CLAUDE.md</code> into a one-task scratchpad.</p>
 <p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
-
 <p>The failures interact, so sequential fixes keep invalidating each other; one message with all three lets Claude address the shared cause once. B: the same sequential pattern plus an emphasis sentence, which changes nothing Claude can see. C: planning overhead for a known, scoped defect. D: the interview pattern is for unfamiliar design territory, not a fix whose cause is known.</p>
 <p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
-
 <p>Concrete input/output examples pin down a transformation that prose keeps leaving ambiguous. B: the pattern that already failed four times. C: planning overhead for a formatting ambiguity. D: treats one interacting format decision as independent pieces.</p>
 <p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A, B</span></p>
-
 <p>The schema makes each finding a structured record with file and line for inline posting, and prior findings in context let Claude report only new or unaddressed issues. C: removing <code>-p</code> makes the job hang. D: regex over free text is fragile and discards the validated structure.</p>
 <p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
-
 <p>An independent instance with only the diff and criteria never saw the reasoning behind the code, so that reasoning cannot sway it. B and C: same context, same blind spots. D: three runs of the same swayed reviewer, then dropping single-occurrence findings, hides real bugs.</p>
+</details>
 <h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
 <p><label class="done"><input type="checkbox" data-key="m3:s9"> Done</label></p>
 <ul>
@@ -967,9 +1010,9 @@ D. Run the same-session review three times and accept only findings that appear 
       <button type="button" class="sheet-close" id="sheet-close">Close</button>
     </div>
   </div>
-  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
-  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
-  <script type="module" src="../js/app.js?v=d674958542"></script>
-  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="695f12dc94";</script>
+  <script defer src="../vendor/mermaid.min.js?v=695f12dc94"></script>
+  <script type="module" src="../js/app.js?v=695f12dc94"></script>
+  <script type="module" src="../js/sw-register.js?v=695f12dc94"></script>
 </body>
 </html>

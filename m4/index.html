@@ -10,9 +10,9 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
-  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
-  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+  <link rel="stylesheet" href="../css/tokens.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/layout.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/content.css?v=695f12dc94">
 </head>
 <body data-page="m4" data-root="../" data-progress-total="10">
   <a class="skip" href="#content">Skip to content</a>
@@ -664,91 +664,134 @@ A. Add "only report findings you are highly confident about" to the review promp
 B. Temporarily disable the misleading-comment category, rewrite its criterion as "flag only when the claimed behaviour contradicts the code's actual behaviour" with examples, and re-enable it after measuring precision on a sample.<br />
 C. Switch to a larger model so it makes fewer mistakes across all categories.<br />
 D. Post a finding only if it appears in two of three independent review runs.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k1-inline"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
+<p>Disabling the noisy category restores trust now, and an explicit criterion fixes the cause before re-enabling. A: confidence wording, a threshold the model cannot see. C: a model swap for a criterion problem. D: consensus voting, which suppresses intermittent real catches.</p>
+</details>
 <p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">single answer</span></p>
 <p>A pipeline extracts <code>sample_size</code> from clinical trial PDFs. The field is null for 23% of documents, yet in each the value is present. It is spelled out in a methodology paragraph ("we enrolled forty-two participants") or sits in a results table, rather than appearing as "n=42" in the abstract. The prompt already says "find the sample size wherever it appears". What is the best fix?<br />
 A. Make <code>sample_size</code> a required integer so the model must supply a value.<br />
 B. Add 2–4 few-shot examples showing correct extraction from an abstract, from methodology prose, and from a table.<br />
 C. Add 15 examples covering every phrasing seen in the corpus so far.<br />
 D. Increase <code>max_tokens</code> so the model has more room to search the document.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k2-inline"><span class="chip chip-q">Q2</span><span class="chip chip-answer">B</span></p>
+<p>The values sit in structures the model does not recognise; one example per structure teaches where they hide. A: a required field that forces fabrication. C: an exhaustive list that teaches matching, not generalisation. D: an output-length fix for a recognition failure.</p>
+</details>
 <p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 4.3</span><span class="chip chip-mode">single answer</span></p>
 <p>A vendor-onboarding pipeline defines <code>extract_metadata</code> plus three enrichment tools (<code>lookup_registry</code>, <code>score_risk</code>, <code>match_contract</code>) under <code>tool_choice: "auto"</code>. In 14% of runs the first response is an enrichment call or a text summary, so enrichment runs on empty metadata. Which change most directly guarantees that extraction happens first?<br />
 A. Set <code>tool_choice</code> to <code>{"type": "tool", "name": "extract_metadata"}</code> on the first request, then continue enrichment in follow-up turns under <code>auto</code>.<br />
 B. Set <code>tool_choice</code> to <code>"any"</code> so the first response is always a tool call.<br />
 C. Add few-shot examples of conversations in which <code>extract_metadata</code> is called first.<br />
 D. Add "Always call extract_metadata before any other tool" to the system prompt.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k3-inline"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+<p>Forcing the named tool makes the first response that call; enrichment continues in later turns. B: a guaranteed call, but the model may still pick an enrichment tool first. C: few-shot for tool ordering, which stays probabilistic (Domain 1). D: an instruction the model may or may not follow.</p>
+</details>
 <p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 4.4</span><span class="chip chip-mode">single answer</span></p>
 <p>A purchase-order extractor fails validation on 9% of documents. 6% are date-format mismatches ("03/04/2025" where ISO 8601 is required). 3% are missing <code>delivery_terms</code> because the PO says "terms per master agreement MSA-2291" and that agreement is not in the input. The loop retries every failure three times with the identical prompt. What is the best redesign?<br />
 A. Retry format failures with the document, the failed extraction, and the specific error appended; route the master-agreement cases to a human or an upstream document fetch.<br />
 B. Raise the retry limit to five for all failures.<br />
 C. Make <code>delivery_terms</code> required with a default value of "standard" so validation passes.<br />
 D. Relax the validator to accept any date format and normalise dates downstream.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k4-inline"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A</span></p>
+<p>Error feedback fixes format errors and cannot fix absent information, so those cases are routed. B: identical retries that encourage fabrication. C: fabrication by default value. D: hiding the error downstream.</p>
+</details>
 <p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">single answer</span></p>
 <p>You extract clauses from 20,000 contracts a month. Legal needs each contract's results within 36 hours of arrival; nothing else is time-sensitive. Engineering proposes one Message Batches API submission at midnight. Which design meets the SLA at the lowest cost?<br />
 A. Submit a batch every 8 hours (worst case 8 + 24 = 32 hours) and send any <code>errored</code> or <code>expired</code> requests, identified by <code>custom_id</code>, through the synchronous API, because a second batch window would breach the SLA.<br />
 B. Keep the single midnight batch; most batches finish within an hour, so the 36-hour SLA is safe.<br />
 C. Move all contract extraction to the synchronous Messages API to guarantee latency.<br />
 D. Keep the single midnight batch and request a priority processing SLA for the batch endpoint.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k5-inline"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A</span></p>
+<p>Worst case is interval plus the 24-hour window, 32 hours fits 36, and failures go synchronous because a second window will not fit. B: a 48-hour worst case excused by "usually fast". C: paying double for work nobody waits on. D: asking for an SLA that batches do not have.</p>
+</details>
 <p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 4.6</span><span class="chip chip-mode">single answer</span></p>
 <p>An agent generates database migration scripts and is then told in the same session: "Carefully review the script you just wrote for bugs. Think step by step before approving." It approves nearly every script, and three of the last eleven shipped with off-by-one errors. What change most effectively catches these defects?<br />
 A. Send each script, the target schema, and the review criteria to a second independent Claude instance with no access to the generator's transcript.<br />
 B. Strengthen the self-review instruction and enable extended thinking so the generator reasons longer.<br />
 C. Have the generator rate its own confidence from 1 to 10 and ship only scripts rated 8 or above.<br />
 D. Limit each script to 50 lines so the generator can review it in one pass.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k6-inline"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+<p>An independent instance without the generator's reasoning catches what self-review confirms. B: harder thinking from the same context. C: an uncalibrated self-reported confidence gate. D: shrinking the artifact when inherited context is the defect.</p>
+</details>
 <p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 4.1</span><span class="chip chip-mode">single answer</span></p>
 <p>Your review prompt says "assign a severity of critical, high, medium, or low based on impact". On one PR an identical unchecked null dereference is labelled critical in one file and low in another. What is the most effective fix?<br />
 A. Define each severity level with explicit criteria and a concrete code example that belongs to that level.<br />
 B. Replace the four labels with a 1–100 numeric score for finer granularity.<br />
 C. Run the review three times and post the median severity for each finding.<br />
 D. Add "be consistent when assigning severity across files" to the prompt.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k7-inline"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
+<p>Each level with criteria and a matching code example makes classification consistent. B: finer granularity without criteria is noisier. C: a median of three runs still rests on an undefined "impact". D: a vague "be consistent" instruction.</p>
+</details>
 <p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 4.2</span><span class="chip chip-mode">select TWO</span></p>
 <p>A CI test-generation review produces findings whose shape differs every run, sometimes paragraphs and sometimes bullets, often without the file location. It also flags an intentional test-only global as a defect in 30% of runs. Which TWO changes most directly address these problems?<br />
 A. Add 2–4 few-shot examples that demonstrate the exact output shape: location, issue, severity, and suggested fix.<br />
 B. Add few-shot examples that place the acceptable pattern (the commented test-only global) beside a genuine issue, with one line of reasoning on why only the latter is flagged.<br />
 C. Add "Be consistent and avoid false positives" to the system prompt.<br />
 D. Add 20 examples so every pattern in the codebase is covered.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k8-inline"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A, B</span></p>
+<p>Format demonstration fixes the shape; acceptable-versus-genuine pairs cut false positives while enabling generalisation. C: a vague instruction defining neither shape nor criterion. D: an exhaustive example set that teaches matching.</p>
+</details>
 <p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 4.6</span><span class="chip chip-mode">single answer</span></p>
 <p>A release branch touching 22 files across three services is reviewed in one Claude Code pass. The first files get line-level findings and the last ones get "looks fine", two real cross-service bugs are missed, and a naming pattern is flagged in one file and praised in another. What change most effectively fixes this?<br />
 A. Review each file in its own pass for local issues, then run a separate integration pass that follows data flow across the three services.<br />
 B. Move to a model with a larger context window so the whole branch fits in one pass.<br />
 C. Add "review every file with equal thoroughness and stay consistent" to the prompt.<br />
 D. Have the reviewer rate its confidence per finding and post only those rated 8 of 10 or higher.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k9-inline"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
+<p>Per-file passes give every file the same depth, and the integration pass is where cross-service bugs live. B: capacity is not attention. C: a vague instruction for a structural problem. D: an uncalibrated confidence gate that leaves the depth problem untouched.</p>
+</details>
 <p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 4.5</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your first overnight batch of 5,000 inspection reports returns 1,900 schema-valid results with dates in the wrong fields, traced to a prompt flaw, plus 140 <code>errored</code> results for exceeding the context length. Which TWO actions should you take before the next run?<br />
 A. Refine the prompt against about 50 sample reports on the synchronous API until first-pass accuracy is high, then resubmit the 1,900 affected reports and the chunked 140.<br />
 B. Chunk the 140 context-length failures, identified by <code>custom_id</code>, so they fit before resubmitting them.<br />
 C. Resubmit all 5,000 reports immediately with the same prompt to see whether results differ.<br />
 D. Move the whole workload to the synchronous API.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k10-inline"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A, B</span></p>
+<p>Sample refinement maximises first-pass success before the affected reports re-run, and <code>custom_id</code> identifies the 140 to chunk, so successes are never re-paid. C: the same prompt reproducing the same semantic errors at full cost. D: paying double for overnight work nobody waits on.</p>
+</details>
 <h3 id="answer-key">Answer key</h3>
+<details class="reveal reveal-all">
+<summary>Show the full answer key</summary>
 <p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
-
 <p>Disabling the noisy category restores trust now, and an explicit criterion fixes the cause before re-enabling. A: confidence wording, a threshold the model cannot see. C: a model swap for a criterion problem. D: consensus voting, which suppresses intermittent real catches.</p>
 <p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">B</span></p>
-
 <p>The values sit in structures the model does not recognise; one example per structure teaches where they hide. A: a required field that forces fabrication. C: an exhaustive list that teaches matching, not generalisation. D: an output-length fix for a recognition failure.</p>
 <p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
-
 <p>Forcing the named tool makes the first response that call; enrichment continues in later turns. B: a guaranteed call, but the model may still pick an enrichment tool first. C: few-shot for tool ordering, which stays probabilistic (Domain 1). D: an instruction the model may or may not follow.</p>
 <p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A</span></p>
-
 <p>Error feedback fixes format errors and cannot fix absent information, so those cases are routed. B: identical retries that encourage fabrication. C: fabrication by default value. D: hiding the error downstream.</p>
 <p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A</span></p>
-
 <p>Worst case is interval plus the 24-hour window, 32 hours fits 36, and failures go synchronous because a second window will not fit. B: a 48-hour worst case excused by "usually fast". C: paying double for work nobody waits on. D: asking for an SLA that batches do not have.</p>
 <p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
-
 <p>An independent instance without the generator's reasoning catches what self-review confirms. B: harder thinking from the same context. C: an uncalibrated self-reported confidence gate. D: shrinking the artifact when inherited context is the defect.</p>
 <p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
-
 <p>Each level with criteria and a matching code example makes classification consistent. B: finer granularity without criteria is noisier. C: a median of three runs still rests on an undefined "impact". D: a vague "be consistent" instruction.</p>
 <p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A, B</span></p>
-
 <p>Format demonstration fixes the shape; acceptable-versus-genuine pairs cut false positives while enabling generalisation. C: a vague instruction defining neither shape nor criterion. D: an exhaustive example set that teaches matching.</p>
 <p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
-
 <p>Per-file passes give every file the same depth, and the integration pass is where cross-service bugs live. B: capacity is not attention. C: a vague instruction for a structural problem. D: an uncalibrated confidence gate that leaves the depth problem untouched.</p>
 <p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A, B</span></p>
-
 <p>Sample refinement maximises first-pass success before the affected reports re-run, and <code>custom_id</code> identifies the 140 to chunk, so successes are never re-paid. C: the same prompt reproducing the same semantic errors at full cost. D: paying double for overnight work nobody waits on.</p>
+</details>
 <h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
 <p><label class="done"><input type="checkbox" data-key="m4:s9"> Done</label></p>
 <p>Words in a stem that signal a distractor. Read for them before you read the options.</p>
@@ -839,9 +882,9 @@ D. Move the whole workload to the synchronous API.</p>
       <button type="button" class="sheet-close" id="sheet-close">Close</button>
     </div>
   </div>
-  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
-  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
-  <script type="module" src="../js/app.js?v=d674958542"></script>
-  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="695f12dc94";</script>
+  <script defer src="../vendor/mermaid.min.js?v=695f12dc94"></script>
+  <script type="module" src="../js/app.js?v=695f12dc94"></script>
+  <script type="module" src="../js/sw-register.js?v=695f12dc94"></script>
 </body>
 </html>

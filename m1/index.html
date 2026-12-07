@@ -10,9 +10,9 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
-  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
-  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+  <link rel="stylesheet" href="../css/tokens.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/layout.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/content.css?v=695f12dc94">
 </head>
 <body data-page="m1" data-root="../" data-progress-total="10">
   <a class="skip" href="#content">Skip to content</a>
@@ -658,91 +658,134 @@ A. Instruct the model never to include text in a response that also calls a tool
 B. Branch on stop_reason: on tool_use, execute every tool_use block and send the results back; return to the customer only on end_turn.<br />
 C. Add a regular expression that detects phrases such as "let me look up" and forces another iteration.<br />
 D. Raise the iteration cap from 5 to 20 so the loop has more chances to run the tool.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k1-inline"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
+<p>Branch on <code>stop_reason</code>: <code>tool_use</code> means run the tool and send the result back, <code>end_turn</code> means return the text. A: asks the model to stop a normal behaviour; compliance stays probabilistic. C: phrase parsing is the natural-language-signal anti-pattern. D: the cap is irrelevant; the loop exits for the wrong reason on the first pass.</p>
+</details>
 <p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 1.1</span><span class="chip chip-mode">select TWO</span></p>
 <p>An agent loop runs lookup_order correctly, then calls it again with identical arguments until a hard cap of five iterations ends the run. The harness executes the tool, then re-sends the original messages array unchanged. Which TWO changes make the loop correct?<br />
 A. Append the assistant's tool_use content and a user message holding the tool_result block, matched by tool_use_id, before the next request.<br />
 B. Keep the cap but add a prompt instruction telling the model not to repeat tool calls.<br />
 C. End the loop when stop_reason is end_turn, keeping the iteration cap only as a safety net.<br />
 D. Scan the assistant text for the word "complete" and exit when it appears.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k2-inline"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A, C</span></p>
+<p>The model repeats the call because it never sees the result; the <code>tool_result</code> must be appended before re-sending (A), and termination must come from <code>end_turn</code> with the cap demoted to a safety net (C). B: the model cannot avoid repeating a call it has no evidence of making. D: text scanning is a named anti-pattern.</p>
+</details>
 <p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 1.2</span><span class="chip chip-mode">single answer</span></p>
 <p>Your research coordinator always runs the full pipeline: web search, document analysis, synthesis, report generation. For simple factual queries such as "When was the EU AI Act adopted?" median latency is 95 seconds, cost is 11 times a single agent's, and the report is one sentence in headings. What should change?<br />
 A. Have the coordinator analyze query complexity and invoke only the subagents the query needs, reserving the full pipeline for broad topics.<br />
 B. Let the web search subagent answer the user directly when it is confident, bypassing the coordinator.<br />
 C. Switch all four subagents to a smaller, faster model.<br />
 D. Cache the report generator's output so repeated queries skip the pipeline.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k3-inline"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+<p>Deciding which subagents a query needs is the coordinator's job; a fact lookup warrants one subagent. B: lets a spoke bypass the hub, losing observability and error handling. C: makes each wasted step cheaper but still runs them all. D: helps only exact repeats.</p>
+</details>
 <p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">single answer</span></p>
 <p>You defined three subagents (searcher, analyst, writer) in the agents option with clear descriptions and system prompts. In testing the coordinator never spawns any of them and answers everything itself with WebSearch. Its allowedTools is ["Read", "Grep", "WebSearch"]. What is the most likely cause?<br />
 A. The subagent descriptions are too short for the model to match tasks to them.<br />
 B. allowedTools does not include "Task", so the coordinator cannot use the tool that spawns subagents.<br />
 C. The coordinator's system prompt does not mention the subagents by name.<br />
 D. Subagents require a different model than the coordinator and none was configured.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k4-inline"><span class="chip chip-q">Q4</span><span class="chip chip-answer">B</span></p>
+<p>Subagents are spawned through the Task tool, so a coordinator whose allowedTools omits "Task" cannot invoke them and does the work itself. A: descriptions affect which subagent is chosen, not whether any can be spawned. C: naming helps steer but is not required. D: subagents inherit a model when none is set.</p>
+</details>
 <p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 1.3</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your coordinator's Task prompt to the synthesis subagent reads: "Synthesize the findings from the search and analysis agents into a cited report." The subagent replies that it has no findings. When you paste the findings in as a text summary, citations point to the wrong sources 30% of the time. Which TWO changes fix this?<br />
 A. Include the complete findings from the search and analysis subagents directly in the synthesis subagent's prompt.<br />
 B. Grant the synthesis subagent read access to the coordinator's conversation history.<br />
 C. Pass findings as structured records separating each claim from its metadata: source URL, document name, page number and date.<br />
 D. Instruct the synthesis subagent to search the web itself to recover missing sources.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k5-inline"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A, C</span></p>
+<p>Subagents have isolated context, so findings must be placed directly in the prompt (A), structured so each claim keeps its source metadata through the hop (C). B: no mechanism exists for a subagent to read the parent's history. D: adds a tool outside its role and does not restore lost attribution.</p>
+</details>
 <p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 1.4</span><span class="chip chip-mode">single answer</span></p>
 <p>A customer writes one message describing a duplicate charge, a package that never arrived and a locked account. Your agent resolves the duplicate charge and closes the case; 35% of such multi-issue tickets reopen within a day. What is the best design change?<br />
 A. Decompose the message into distinct issues, investigate each in parallel using the shared verified-customer context, and synthesize one unified resolution.<br />
 B. Escalate every message that mentions more than one issue to a human agent.<br />
 C. Ask the customer to submit a separate ticket per issue before the agent proceeds.<br />
 D. Increase max_tokens so the agent has room to address every issue in one response.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k6-inline"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+<p>Multi-concern requests are decomposed into items, investigated in parallel with shared context, and answered once. B: destroys first-contact resolution. C: pushes the agent's job onto the customer. D: token budget is not why the agent stopped after the first issue.</p>
+</details>
 <p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 1.5</span><span class="chip chip-mode">single answer</span></p>
 <p>Three MCP tools feed your support agent. Billing returns dates as Unix timestamps and status as 1 or 0; shipping returns ISO 8601 strings and "active" or "closed"; the CRM returns MM/DD/YYYY. None of the three tools accepts a format parameter. In 7% of cases the agent misjudges which event came first or reads status 0 as "closed" when it means "open". Which change gives a deterministic fix?<br />
 A. Add a PostToolUse hook that converts every date to ISO 8601 and every status to one shared vocabulary before the result reaches the model.<br />
 B. Add a system prompt section documenting each tool's formats and asking the model to convert before comparing.<br />
 C. Add a PreToolUse hook that rewrites each tool's input arguments to request ISO 8601 output.<br />
 D. Ask the three MCP server owners to standardize their outputs.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k7-inline"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
+<p>A PostToolUse hook intercepts results before the model processes them and converts them the same way every time. B: prompt-based conversion is probabilistic, which is the 7%. C: PreToolUse sees the outgoing call, not the result, and the tools take no format argument. D: outside your control and slow.</p>
+</details>
 <p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 1.6</span><span class="chip chip-mode">single answer</span></p>
 <p>You ask a developer productivity agent to "add comprehensive tests to this legacy codebase" (210 modules, no tests). Your fixed pipeline runs the same three steps on every module alphabetically: read, write tests, run them. After 40 modules you have 600 tests for utility helpers and none for payment or authentication, and the run halts on a module whose dependencies were never set up. What should you change?<br />
 A. Replace the fixed pipeline with an adaptive plan: map the structure, identify high-impact areas, build a prioritized plan, and let it adapt as dependencies are discovered.<br />
 B. Keep the pipeline but add a fourth step that reviews each module's tests for quality.<br />
 C. Use the per-file then cross-file review pattern so tests are checked for consistency across modules.<br />
 D. Reorder the module list so payment and authentication modules run first.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k8-inline"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
+<p>Adding tests to a legacy codebase is an open-ended task needing adaptive decomposition: map, find high-impact areas, prioritize, adapt. B: adds cost without changing what gets tested. C: per-file then cross-file is a review strategy, not a planning one. D: keeps a fixed pipeline that still fails on undiscovered dependencies.</p>
+</details>
 <p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 1.7</span><span class="chip chip-mode">single answer</span></p>
 <p>Yesterday a named session, billing-audit, read 60 files and concluded that retry logic lives in three services. Overnight a teammate merged a refactor touching 42 of those files and moved the retry logic into a shared library. You need to continue the audit. What is the most reliable approach?<br />
 A. Run claude --resume billing-audit and ask it to continue the audit.<br />
 B. Start a new session and give it a structured summary: the still-valid conclusions, what the refactor changed, and the files to re-examine first.<br />
 C. Run claude --resume billing-audit --fork-session so the stale analysis is kept in a separate branch.<br />
 D. Start a new session with no summary and let it re-explore all 60 files.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k9-inline"><span class="chip chip-q">Q9</span><span class="chip chip-answer">B</span></p>
+<p>Most prior tool results are stale (42 of 60 files, and the central finding moved), so a fresh session with a structured summary beats resuming into contradictory evidence. A: resumes with stale contents in context. C: forking preserves the stale history rather than refreshing it. D: discards still-valid conclusions and repeats expensive exploration.</p>
+</details>
 <p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 1.7</span><span class="chip chip-mode">single answer</span></p>
 <p>After a 90-minute session analyzing a monolith's module dependencies, your team wants to compare two refactoring strategies, strangler-fig and big-bang extraction, each worked out in full. What should you do?<br />
 A. Fork the analysis session twice with fork_session and develop one strategy in each branch, leaving the baseline unchanged.<br />
 B. Resume the session and ask for strategy one, then in the same session ask for strategy two.<br />
 C. Start two fresh sessions and have each re-analyze the dependencies before proposing a strategy.<br />
 D. Resume the session once and ask the model to present both strategies in a single response.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k10-inline"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
+<p>fork_session creates independent branches from a shared baseline for comparing divergent approaches without re-analysis or contamination. B: the second strategy inherits the first's reasoning. C: pays for the analysis twice. D: one response cannot work out two strategies in full, and both share one context.</p>
+</details>
 <h3 id="answer-key">Answer key</h3>
+<details class="reveal reveal-all">
+<summary>Show the full answer key</summary>
 <p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">B</span></p>
-
 <p>Branch on <code>stop_reason</code>: <code>tool_use</code> means run the tool and send the result back, <code>end_turn</code> means return the text. A: asks the model to stop a normal behaviour; compliance stays probabilistic. C: phrase parsing is the natural-language-signal anti-pattern. D: the cap is irrelevant; the loop exits for the wrong reason on the first pass.</p>
 <p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A, C</span></p>
-
 <p>The model repeats the call because it never sees the result; the <code>tool_result</code> must be appended before re-sending (A), and termination must come from <code>end_turn</code> with the cap demoted to a safety net (C). B: the model cannot avoid repeating a call it has no evidence of making. D: text scanning is a named anti-pattern.</p>
 <p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
-
 <p>Deciding which subagents a query needs is the coordinator's job; a fact lookup warrants one subagent. B: lets a spoke bypass the hub, losing observability and error handling. C: makes each wasted step cheaper but still runs them all. D: helps only exact repeats.</p>
 <p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">B</span></p>
-
 <p>Subagents are spawned through the Task tool, so a coordinator whose allowedTools omits "Task" cannot invoke them and does the work itself. A: descriptions affect which subagent is chosen, not whether any can be spawned. C: naming helps steer but is not required. D: subagents inherit a model when none is set.</p>
 <p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A, C</span></p>
-
 <p>Subagents have isolated context, so findings must be placed directly in the prompt (A), structured so each claim keeps its source metadata through the hop (C). B: no mechanism exists for a subagent to read the parent's history. D: adds a tool outside its role and does not restore lost attribution.</p>
 <p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
-
 <p>Multi-concern requests are decomposed into items, investigated in parallel with shared context, and answered once. B: destroys first-contact resolution. C: pushes the agent's job onto the customer. D: token budget is not why the agent stopped after the first issue.</p>
 <p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A</span></p>
-
 <p>A PostToolUse hook intercepts results before the model processes them and converts them the same way every time. B: prompt-based conversion is probabilistic, which is the 7%. C: PreToolUse sees the outgoing call, not the result, and the tools take no format argument. D: outside your control and slow.</p>
 <p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
-
 <p>Adding tests to a legacy codebase is an open-ended task needing adaptive decomposition: map, find high-impact areas, prioritize, adapt. B: adds cost without changing what gets tested. C: per-file then cross-file is a review strategy, not a planning one. D: keeps a fixed pipeline that still fails on undiscovered dependencies.</p>
 <p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">B</span></p>
-
 <p>Most prior tool results are stale (42 of 60 files, and the central finding moved), so a fresh session with a structured summary beats resuming into contradictory evidence. A: resumes with stale contents in context. C: forking preserves the stale history rather than refreshing it. D: discards still-valid conclusions and repeats expensive exploration.</p>
 <p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
-
 <p>fork_session creates independent branches from a shared baseline for comparing divergent approaches without re-analysis or contamination. B: the second strategy inherits the first's reasoning. C: pays for the analysis twice. D: one response cannot work out two strategies in full, and both share one context.</p>
+</details>
 <h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
 <p><label class="done"><input type="checkbox" data-key="m1:s9"> Done</label></p>
 <ul>
@@ -841,9 +884,9 @@ D. Resume the session once and ask the model to present both strategies in a sin
       <button type="button" class="sheet-close" id="sheet-close">Close</button>
     </div>
   </div>
-  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
-  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
-  <script type="module" src="../js/app.js?v=d674958542"></script>
-  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="695f12dc94";</script>
+  <script defer src="../vendor/mermaid.min.js?v=695f12dc94"></script>
+  <script type="module" src="../js/app.js?v=695f12dc94"></script>
+  <script type="module" src="../js/sw-register.js?v=695f12dc94"></script>
 </body>
 </html>

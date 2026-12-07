@@ -10,9 +10,9 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
-  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
-  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+  <link rel="stylesheet" href="../css/tokens.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/layout.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/content.css?v=695f12dc94">
 </head>
 <body data-page="m2" data-root="../" data-progress-total="10">
   <a class="skip" href="#content">Skip to content</a>
@@ -730,91 +730,134 @@ A. Rename <code>analyze_content</code> to <code>extract_web_results</code> with 
 B. Add eight few-shot examples to the system prompt showing web results routed to <code>analyze_content</code> and PDFs to <code>analyze_document</code>.<br />
 C. Merge both tools into a single <code>analyze_anything</code> tool that detects the input type internally.<br />
 D. Insert a pre-processing classifier that inspects each input's MIME type and injects the correct tool name into the prompt.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k1-inline"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
+<p>Renaming to <code>extract_web_results</code> and giving each tool a domain-specific description removes the functional overlap behind the 31% misrouting; it is the low-effort root-cause fix. B: few-shot examples add tokens while the descriptions stay indistinguishable. C: consolidation is valid but more than a first step and hides the contract. D: a MIME-type router is over-engineered and bypasses the model.</p>
+</details>
 <p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 2.1</span><span class="chip chip-mode">single answer</span></p>
 <p>A support agent has detailed descriptions for <code>lookup_order</code>, <code>get_customer</code> and <code>search_knowledge_base</code>. After a prompt update added "Always research thoroughly and search before responding to any question", 22% of order-status questions now go to <code>search_knowledge_base</code> first, adding a wasted round trip. What should you do first?<br />
 A. Lengthen the <code>lookup_order</code> description so it outweighs the knowledge-base tool.<br />
 B. Review the system prompt for keyword-sensitive wording and replace "search before responding" with neutral guidance such as "use the tool whose description matches the request".<br />
 C. Remove <code>search_knowledge_base</code> from the agent.<br />
 D. Set <code>tool_choice</code> to force <code>lookup_order</code> on every turn.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k2-inline"><span class="chip chip-q">Q2</span><span class="chip chip-answer">B</span></p>
+<p>The descriptions were already good; the variable that changed is the prompt, and "search before responding" is a keyword-sensitive instruction tied to <code>search_knowledge_base</code>. A: the descriptions are not the problem. C: removes a capability needed for policy questions. D: forcing <code>lookup_order</code> misroutes every non-order request and removes text replies.</p>
+</details>
 <p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your <code>process_refund</code> MCP tool returns the text "Operation failed" for every failure. The agent retries refunds that violate the 30-day return policy three times each and then tells the customer "the system is down", while it gives up immediately on payment-gateway timeouts that would have succeeded on retry. Which TWO changes fix this?<br />
 A. Return <code>isError: true</code> with structured fields <code>errorCategory</code> (transient / validation / permission / business) and <code>isRetryable</code>, plus a human-readable message.<br />
 B. For policy violations, include <code>retriable: false</code> and a customer-friendly explanation such as "This order is outside the 30-day return window" so the agent can relay it.<br />
 C. Wrap every tool call in a harness-level retry with exponential backoff, three attempts, regardless of the error returned.<br />
 D. Return policy violations as a successful result with an empty refund object so the agent stops retrying.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k3-inline"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A, B</span></p>
+<p>A gives the agent category and retryability, so it retries timeouts and stops retrying policy violations. B lets it explain the rule instead of claiming an outage. C: retries non-retryable errors and still hides the category. D: disguises failure as success and misleads the customer.</p>
+</details>
 <p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 2.2</span><span class="chip chip-mode">single answer</span></p>
 <p>A document-analysis subagent queries an internal paper archive. Both "archive unreachable" and "no papers match" reach the coordinator as an empty list with a success status. Last week the archive was down for 40 minutes, the coordinator concluded there was no literature on two subtopics, and the final report said so. What is the right design change?<br />
 A. Have the subagent retry any empty result up to five times before returning it.<br />
 B. Return access failures as <code>isError: true</code> with <code>errorCategory: "transient"</code> and <code>isRetryable: true</code>, and return genuine no-match queries as a success that states zero matches for the attempted query.<br />
 C. Have the coordinator treat every empty list as an error and re-run the whole pipeline.<br />
 D. Terminate the research run whenever the archive returns nothing so a human can investigate.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k4-inline"><span class="chip chip-q">Q4</span><span class="chip chip-answer">B</span></p>
+<p>An outage must be distinguishable from a genuine zero-match so the coordinator can retry or note a coverage gap instead of declaring absence. A: retrying valid empties wastes calls and leaves the cases indistinguishable. C: punishes legitimate empty queries. D: terminating on a single failure is a named anti-pattern.</p>
+</details>
 <p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
 <p>Your synthesis subagent inherits the coordinator's full tool set: 18 tools including <code>web_search</code>, <code>fetch_url</code>, <code>query_database</code> and three document parsers. It starts a web search in 27% of runs instead of synthesizing the findings it was given, and picks the wrong parser in 11% of its calls. What is the most effective change?<br />
 A. Add "You are a synthesis agent; do not search the web" to its system prompt.<br />
 B. Restrict its tool set to the four or five tools its role needs, routing verification through the coordinator or a narrowly scoped tool.<br />
 C. Switch the subagent to a larger model so it can handle 18 tools reliably.<br />
 D. Set <code>tool_choice: "any"</code> so the subagent always calls a tool.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k5-inline"><span class="chip chip-q">Q5</span><span class="chip chip-answer">B</span></p>
+<p>Too many tools, and tools outside the role, cause both symptoms; restricting to 4–5 role-relevant tools reduces decision complexity deterministically. A: a prompt reminder is probabilistic. C: a larger model does not shrink the choice set. D: <code>any</code> forces a tool call when synthesis should produce text.</p>
+</details>
 <p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 2.3</span><span class="chip chip-mode">single answer</span></p>
 <p>A structured-extraction pipeline exposes <code>extract_metadata</code>, <code>enrich_entities</code> and <code>classify_document</code>. Enrichment is only valid after metadata exists, but for 9% of documents the model calls <code>enrich_entities</code> first and the downstream job fails. You want a guarantee on the first turn. What do you configure?<br />
 A. On the first request set <code>tool_choice: {"type": "tool", "name": "extract_metadata"}</code>, then send follow-up requests with <code>tool_choice: "auto"</code> for the remaining steps.<br />
 B. Set <code>tool_choice: "any"</code> on every request so the model always calls some tool.<br />
 C. Add "Always call extract_metadata before any other tool" to the system prompt.<br />
 D. Reorder the <code>tools</code> array so <code>extract_metadata</code> is listed first.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k6-inline"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+<p>Forced selection guarantees <code>extract_metadata</code> runs on turn one; <code>auto</code> afterwards lets the model sequence the rest (exam answer; see the drift note in §3 TS 2.3). B: <code>any</code> guarantees some tool, not which. C: prompt ordering has a non-zero failure rate. D: array order is not a contract.</p>
+</details>
 <p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">single answer</span></p>
 <p>A tech lead ran <code>claude mcp add</code> for the team's Jira MCP server and it works on their laptop. Three teammates who pulled the repository see no Jira tools. The server needs a per-user <code>JIRA_TOKEN</code>. What is the correct setup?<br />
 A. Commit the lead's <code>~/.claude.json</code> to the repository so everyone gets the same servers.<br />
 B. Declare the server in a project-scoped <code>.mcp.json</code> at the repository root with <code>"JIRA_TOKEN": "${JIRA_TOKEN}"</code> in its env, commit the file, and have each teammate set the variable locally.<br />
 C. Declare the server in <code>.mcp.json</code> with the lead's token pasted in so it works immediately.<br />
 D. Ask each teammate to run <code>claude mcp add --scope user</code> with their own token.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k7-inline"><span class="chip chip-q">Q7</span><span class="chip chip-answer">B</span></p>
+<p>Team tooling belongs in project-scoped <code>.mcp.json</code>, committed, with <code>${JIRA_TOKEN}</code> expanded from each developer's environment. A: <code>~/.claude.json</code> is personal and holds other state. C: commits a credential. D: user scope is for personal servers and drifts.</p>
+</details>
 <p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 2.4</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your developer-productivity agent has a custom MCP server for an internal API registry with one tool, <code>lookup</code>, described as "Looks up API information". The agent answers API questions by running Grep across the monorepo 88% of the time, and when it does use the server it averages 15 calls probing for which services exist. Which TWO changes address this?<br />
 A. Rewrite the <code>lookup</code> description to explain what it indexes (212 internal services with owners, endpoints and SLAs), what it returns (a structured record per service), and when to prefer it over searching source code.<br />
 B. Expose the service list, API schemas and ownership map as MCP resources so the agent can see what exists without probing.<br />
 C. Remove Grep from the agent's built-in tools so it has to use the MCP server.<br />
 D. Increase the MCP connection timeout so the server is always available at startup.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k8-inline"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A, B</span></p>
+<p>A makes the MCP tool competitive with the richly described Grep; B gives the agent a catalog so it stops probing. C: removing Grep breaks ordinary code tasks. D: connection timing is unrelated to tool preference.</p>
+</details>
 <p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
 <p>An engineer asks your Agent SDK assistant to find every place the 480-file codebase calls <code>validateToken</code> and every file that produces the error string "Token expired". Which built-in tool should the agent reach for first?<br />
 A. Glob with the pattern <code>**/*validateToken*</code><br />
 B. Grep for <code>validateToken</code> and for <code>Token expired</code> across the repository<br />
 C. Read each file under <code>src/</code> in sequence and note the matches<br />
 D. Bash <code>cat</code> of every file piped into the conversation</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k9-inline"><span class="chip chip-q">Q9</span><span class="chip chip-answer">B</span></p>
+<p>Both targets are file <em>contents</em>, which is what Grep searches. A: Glob matches paths. C and D: reading everything upfront floods the context.</p>
+</details>
 <p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 2.5</span><span class="chip chip-mode">single answer</span></p>
 <p>The assistant must change the timeout in the third of seven <code>retry:</code> blocks in a legacy YAML config. The seven blocks are byte-for-byte identical for 40 lines, so Edit fails with a non-unique match. Only the third block should change. What is the reliable approach?<br />
 A. Retry Edit with the same anchor text until it succeeds.<br />
 B. Use Edit with <code>replace_all: true</code> so the anchor is accepted.<br />
 C. Read the full file, then Write the complete file back with only the third block modified.<br />
 D. Skip the file and report it as unmodifiable.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k10-inline"><span class="chip chip-q">Q10</span><span class="chip chip-answer">C</span></p>
+<p>With a non-unique anchor and one intended change, Read the whole file and Write the complete modified content. A: fails deterministically. B: changes all seven blocks. D: the task is achievable.</p>
+</details>
 <h3 id="answer-key">Answer key</h3>
+<details class="reveal reveal-all">
+<summary>Show the full answer key</summary>
 <p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
-
 <p>Renaming to <code>extract_web_results</code> and giving each tool a domain-specific description removes the functional overlap behind the 31% misrouting; it is the low-effort root-cause fix. B: few-shot examples add tokens while the descriptions stay indistinguishable. C: consolidation is valid but more than a first step and hides the contract. D: a MIME-type router is over-engineered and bypasses the model.</p>
 <p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">B</span></p>
-
 <p>The descriptions were already good; the variable that changed is the prompt, and "search before responding" is a keyword-sensitive instruction tied to <code>search_knowledge_base</code>. A: the descriptions are not the problem. C: removes a capability needed for policy questions. D: forcing <code>lookup_order</code> misroutes every non-order request and removes text replies.</p>
 <p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A, B</span></p>
-
 <p>A gives the agent category and retryability, so it retries timeouts and stops retrying policy violations. B lets it explain the rule instead of claiming an outage. C: retries non-retryable errors and still hides the category. D: disguises failure as success and misleads the customer.</p>
 <p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">B</span></p>
-
 <p>An outage must be distinguishable from a genuine zero-match so the coordinator can retry or note a coverage gap instead of declaring absence. A: retrying valid empties wastes calls and leaves the cases indistinguishable. C: punishes legitimate empty queries. D: terminating on a single failure is a named anti-pattern.</p>
 <p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">B</span></p>
-
 <p>Too many tools, and tools outside the role, cause both symptoms; restricting to 4–5 role-relevant tools reduces decision complexity deterministically. A: a prompt reminder is probabilistic. C: a larger model does not shrink the choice set. D: <code>any</code> forces a tool call when synthesis should produce text.</p>
 <p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
-
 <p>Forced selection guarantees <code>extract_metadata</code> runs on turn one; <code>auto</code> afterwards lets the model sequence the rest (exam answer; see the drift note in §3 TS 2.3). B: <code>any</code> guarantees some tool, not which. C: prompt ordering has a non-zero failure rate. D: array order is not a contract.</p>
 <p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">B</span></p>
-
 <p>Team tooling belongs in project-scoped <code>.mcp.json</code>, committed, with <code>${JIRA_TOKEN}</code> expanded from each developer's environment. A: <code>~/.claude.json</code> is personal and holds other state. C: commits a credential. D: user scope is for personal servers and drifts.</p>
 <p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A, B</span></p>
-
 <p>A makes the MCP tool competitive with the richly described Grep; B gives the agent a catalog so it stops probing. C: removing Grep breaks ordinary code tasks. D: connection timing is unrelated to tool preference.</p>
 <p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">B</span></p>
-
 <p>Both targets are file <em>contents</em>, which is what Grep searches. A: Glob matches paths. C and D: reading everything upfront floods the context.</p>
 <p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">C</span></p>
-
 <p>With a non-unique anchor and one intended change, Read the whole file and Write the complete modified content. A: fails deterministically. B: changes all seven blocks. D: the task is achievable.</p>
+</details>
 <h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
 <p><label class="done"><input type="checkbox" data-key="m2:s9"> Done</label></p>
 <ul>
@@ -909,9 +952,9 @@ D. Skip the file and report it as unmodifiable.</p>
       <button type="button" class="sheet-close" id="sheet-close">Close</button>
     </div>
   </div>
-  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
-  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
-  <script type="module" src="../js/app.js?v=d674958542"></script>
-  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="695f12dc94";</script>
+  <script defer src="../vendor/mermaid.min.js?v=695f12dc94"></script>
+  <script type="module" src="../js/app.js?v=695f12dc94"></script>
+  <script type="module" src="../js/sw-register.js?v=695f12dc94"></script>
 </body>
 </html>

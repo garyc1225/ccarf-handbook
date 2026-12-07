@@ -1,6 +1,6 @@
 // CCAR-F handbook offline cache. The cache name and precache list below are filled in by scripts/build_site.py.
-const BUILD_HASH = "d674958542";
-const CACHE = "ccarf-d674958542";
+const BUILD_HASH = "695f12dc94";
+const CACHE = "ccarf-695f12dc94";
 const PRECACHE = ["./", "./m1/", "./m2/", "./m3/", "./m4/", "./m5/", "./m6/", "./mock-1/", "./mock-1-key/", "./mock-2/", "./mock-2-key/", "./cheat-sheets/", "./css/content.css", "./css/layout.css", "./css/tokens.css", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./js/app.js", "./js/sw-register.js", "./manifest.webmanifest", "./vendor/mermaid.min.js"];
 const MATCH = { ignoreVary: true };
 // Entries are keyed by origin + pathname, so ?v=<hash> and other queries never duplicate a cached URL.

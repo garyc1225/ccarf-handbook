@@ -282,6 +282,74 @@ body[data-page$="-key"] .k-head { margin-top: 1.8rem; padding-top: 1rem; border-
 .chip-mode { color: var(--rust); border-color: var(--rust); }
 .chip-answer { background: var(--sage); color: #1F2328; border-color: var(--sage); font-weight: 600; }
 
+/* ---------- reveal-answer disclosure ----------
+   <details class="reveal"><summary>Reveal answer</summary> .k-head + p … </details> under each
+   practice question; <details class="reveal reveal-all"> wraps the whole answer key. */
+
+details.reveal {
+  margin: 0.6rem 0 1.2rem;
+  max-width: var(--measure);
+}
+details.reveal > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding: 0 1rem 0 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--rust);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+details.reveal > summary::-webkit-details-marker { display: none; }
+details.reveal > summary::marker { content: ""; }
+/* chevron: points right when closed, down when open */
+details.reveal > summary::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.1em;
+  border-right: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: translateY(-0.05em) rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+details.reveal[open] > summary::before { transform: translateY(-0.15em) rotate(45deg); }
+details.reveal > summary:hover { border-color: var(--ink-2); border-left-color: var(--rust); }
+details.reveal[open] > summary {
+  font-weight: 600;
+  border-color: var(--ink-2);
+  border-left-color: var(--rust);
+}
+details.reveal.reveal-all > summary { display: flex; width: 100%; }
+
+/* revealed body: the key chips and explanation, indented behind a sage rule */
+details.reveal > :not(summary) {
+  margin: 0;
+  padding: 0.25rem 0.9rem;
+  border-left: 3px solid var(--sage);
+}
+details.reveal > summary + * { margin-top: 0.5rem; padding-top: 0.5rem; }
+details.reveal > :last-child { padding-bottom: 0.5rem; }
+details.reveal > .k-head { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 0; }
+details.reveal > .k-head + * { margin-top: 0; }
+details.reveal > .k-head ~ .k-head { margin-top: 0; padding-top: 0.9rem; }
+body[data-page$="-key"] details.reveal > .k-head { border-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  details.reveal > summary::before { transition: none; }
+}
+
 /* ---------- Mermaid ---------- */
 
 /* Diagrams render at natural size (Mermaid useMaxWidth: false) inside a hairline-ruled,
@@ -401,6 +469,7 @@ tr.is-hidden { display: none; }
   .content > pre { margin-top: 0; }
   .content > .q-head { margin-top: 0.8rem; }
   .content > .k-head { margin-top: 0.2rem; }
+  .content > details.reveal { margin-top: 0; }
   body[data-page$="-key"] .content > .k-head { margin-top: 0.8rem; }
   .content > hr { margin: 1rem 0 2rem; }
   .content > .table-scroll { margin-left: 0; margin-right: 0; }

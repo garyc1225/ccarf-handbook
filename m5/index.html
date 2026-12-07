@@ -10,9 +10,9 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/tokens.css?v=d674958542">
-  <link rel="stylesheet" href="../css/layout.css?v=d674958542">
-  <link rel="stylesheet" href="../css/content.css?v=d674958542">
+  <link rel="stylesheet" href="../css/tokens.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/layout.css?v=695f12dc94">
+  <link rel="stylesheet" href="../css/content.css?v=695f12dc94">
 </head>
 <body data-page="m5" data-root="../" data-progress-total="10">
   <a class="skip" href="#content">Skip to content</a>
@@ -682,91 +682,134 @@ A. Extract amounts, dates, order numbers and statuses into a case facts block at
 B. Add "preserve all important details" to the summarizer's instructions.<br />
 C. Summarize every 5 turns instead of every 10 so each summary covers less material.<br />
 D. Increase max_tokens so the summarizer can write longer, more complete summaries.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k1-inline"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
+<p>Progressive summarization blurs numbers and dates; a case facts block keeps transactional facts verbatim in every prompt outside the summary (TS 5.1). B: a vague instruction cannot stop compression. C: more passes lose more. D: max_tokens bounds output length; longer summaries still paraphrase numbers.</p>
+</details>
 <p class="q-head" id="q2"><span class="chip chip-q">Q2</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
 <p>First-contact resolution is 72%. Logs show 18% of escalations occur on the first message when it contains "furious" or "unacceptable", even for standard damage replacements with photo evidence. When customers write "let me talk to a person", the agent first runs get_customer and lookup_order and proposes a fix; 40% then repeat the demand. Which single change addresses both patterns?<br />
 A. Rewrite the escalation criteria with few-shot examples: escalate immediately on an explicit request; for frustrated customers with straightforward issues, acknowledge and offer the resolution, escalating only if they reiterate.<br />
 B. Add a sentiment classifier and escalate automatically when negativity exceeds a threshold.<br />
 C. Require the agent to attempt one resolution before any escalation to protect the FCR target.<br />
 D. Add a PreToolUse hook that blocks <code>escalate_to_human</code> on a session's first message so a resolution is always attempted first.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k2-inline"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A</span></p>
+<p>Both patterns are decision-boundary errors: tone is treated as a trigger and explicit requests are not honored. Explicit criteria with few-shot examples fix both (TS 5.2). B: formalizes the sentiment mistake. C: violates the explicit-request trigger and grows repeat demands. D: makes the second mistake deterministic, refusing a first-message "I want a person" in code; a judgment call is not a rule for a hook.</p>
+</details>
 <p class="q-head" id="q3"><span class="chip chip-q">Q3</span><span class="chip chip-ts">TS 5.3</span><span class="chip chip-mode">single answer</span></p>
 <p>In your research system, the document analysis subagent queries a regulatory filings API. When the API returns HTTP 503, the subagent returns an empty findings list with status "success". Reports on affected topics read confidently but are thin; nobody noticed for nine days. Which change best enables the coordinator to recover?<br />
 A. Return structured error context: failure type (access failure, 503), the attempted query, partial findings from sources that loaded, and suggested alternatives.<br />
 B. Raise an exception that stops the whole run and pages an operator.<br />
 C. Return <code>{"status": "unavailable"}</code> and nothing else; the coordinator's own retry policy takes over.<br />
 D. Keep retrying inside the subagent until the API recovers before returning anything.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k3-inline"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
+<p>Structured error context lets the coordinator retry, reroute or proceed with a coverage note, and distinguishes an access failure from a genuine empty result (TS 5.3). B: terminates the workflow and discards other subagents' work. C: a bare status hides what was attempted and found. D: unbounded retry blocks the pipeline and returns nothing if the outage lasts.</p>
+</details>
 <p class="q-head" id="q4"><span class="chip chip-q">Q4</span><span class="chip chip-ts">TS 5.4</span><span class="chip chip-mode">single answer</span></p>
 <p>A developer-productivity agent has spent two hours exploring a 900-file legacy monolith. It now answers questions about the payment module with "typically a PaymentService class would…" although it read PaymentGateway and LedgerWriter earlier, and its answers about the same class contradict each other. What most effectively keeps the rest of the session grounded?<br />
 A. Have the agent record key findings (class names, paths, dependencies) in a scratchpad file as it goes, consult it for later questions, and delegate verbose searches to subagents.<br />
 B. Instruct the agent to re-read every file it has already seen before answering each question.<br />
 C. Switch to a model with a larger context window so the earlier reads fit comfortably.<br />
 D. Start a new session and paste the full two-hour transcript into the first message.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k4-inline"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A</span></p>
+<p>"Typical pattern" answers and self-contradiction are the named symptoms of context degradation; scratchpads plus delegation move facts out of the crowded window (TS 5.4). B: re-reading refills the window. C: a larger window delays the same gradual loss. D: pasting the transcript recreates the bloat with stale output; a phase summary is the right seed.</p>
+</details>
 <p class="q-head" id="q5"><span class="chip chip-q">Q5</span><span class="chip chip-ts">TS 5.5</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your extraction pipeline scores 97.2% field accuracy on a 2,000-document labeled validation set. Leadership proposes auto-approving every extraction with model confidence of 0.9 or higher and halving the review team. Which TWO steps should you complete before automating?<br />
 A. Break accuracy down by document type and by field and confirm that every segment meets the target.<br />
 B. Calibrate the threshold per field against the labeled validation set so that 0.9 maps to an acceptable error rate, and route everything below it to review.<br />
 C. Raise the auto-approval threshold to 0.95 across all fields as a uniform safety margin.<br />
 D. Direct the remaining reviewers to sample only extractions below 0.9, since high-confidence outputs have been shown to be safe.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k5-inline"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A, B</span></p>
+<p>Aggregate accuracy can hide a weak document type or field, and a raw confidence score becomes a routing signal only after per-field calibration on labeled data (TS 5.5). C: a uniform higher threshold is still uncalibrated and ignores segments. D: sampling only low-confidence outputs leaves the automated bucket unmeasured; stratified sampling must include high-confidence extractions.</p>
+</details>
 <p class="q-head" id="q6"><span class="chip chip-q">Q6</span><span class="chip chip-ts">TS 5.6</span><span class="chip chip-mode">single answer</span></p>
 <p>A published report states "the market grew 12% last year". One source reported 12% for 2023; another reported 7% for 2024. The synthesis agent used one figure and dropped the attribution. Which change prevents this class of error?<br />
 A. Require subagents to output claim-source mappings with dates and excerpts, and have synthesis keep both values annotated with source and date in a contested or time-series section.<br />
 B. Have the synthesis agent average conflicting figures and report the mean.<br />
 C. Instruct the synthesis agent to prefer the most recent source and discard older figures.<br />
 D. Add a final pass that re-searches the web for every number in the report to attach a citation.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k6-inline"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
+<p>The figures are temporal, not contradictory, and attribution was lost in synthesis; claim-source mappings with dates, kept and reported as contested or as a series, fix both (TS 5.6). B: averaging fabricates a value no source stated. C: newest-wins discards provenance and may hide a trend. D: citations reconstructed afterwards cannot recover the original source.</p>
+</details>
 <p class="q-head" id="q7"><span class="chip chip-q">Q7</span><span class="chip chip-ts">TS 5.1</span><span class="chip chip-mode">select TWO</span></p>
 <p>Your coordinator forwards each web-search subagent's full output (about 9,000 tokens including its reasoning) to the synthesis subagent. With six or more sources, synthesis runs short of context and its reports consistently omit findings from the third through fifth sources. Which TWO changes address the problem?<br />
 A. Modify the search subagent to return structured findings (key facts, citations, relevance scores, dates) instead of verbose content and reasoning chains.<br />
 B. Have the coordinator place a key-findings summary at the beginning of the aggregated input and organize the detailed results under explicit section headers, one per source.<br />
 C. Forward only the first and last two sources, since those positions are processed most reliably.<br />
 D. Have the synthesis subagent re-fetch each source URL itself rather than relying on the coordinator's input.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k7-inline"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A, B</span></p>
+<p>The upstream fix shrinks the input and adds the metadata synthesis needs. The ordering fix puts key findings in a reliably read position and gives each source a header so middle sources are not skipped (TS 5.1). C: discards coverage. D: duplicates work and pushes more raw content into the constrained agent.</p>
+</details>
 <p class="q-head" id="q8"><span class="chip chip-q">Q8</span><span class="chip chip-ts">TS 5.2</span><span class="chip chip-mode">single answer</span></p>
 <p>get_customer is called with a stated name and returns three records for "J. Rivera". The agent selects the record with the most recent order and proceeds; 2% of refunds in these cases go to the wrong account. What should the agent do instead?<br />
 A. Ask the customer for an additional identifier (email, order number or phone) whenever a lookup returns more than one match.<br />
 B. Change get_customer to return only the most recently active matching record.<br />
 C. Proceed with the record whose name matches most exactly and note the assumption in the transcript.<br />
 D. Escalate to a human whenever more than one match is returned.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k8-inline"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
+<p>Multiple matches require clarification; another identifier resolves the ambiguity cheaply (TS 5.2). B: hides the ambiguity inside the tool and still guesses. C: name similarity is also a heuristic. D: over-escalates a case the agent can resolve with one question, hurting FCR.</p>
+</details>
 <p class="q-head" id="q9"><span class="chip chip-q">Q9</span><span class="chip chip-ts">TS 5.4</span><span class="chip chip-mode">single answer</span></p>
 <p>An Agent SDK coordinator runs six subagents over about 90 minutes to map a legacy system. A crash at minute 70 lost all progress, and the team re-ran from zero. How should you design for recovery?<br />
 A. Have each subagent export structured state to a known location at each phase boundary. On resume the coordinator loads its manifest and injects each agent's state into its prompt.<br />
 B. Raise the coordinator's maximum turn count so it is less likely to stop before finishing.<br />
 C. Keep all state in the coordinator's conversation history and rely on resuming that session after a crash.<br />
 D. Run the six subagents sequentially so that a crash affects only one of them.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k9-inline"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
+<p>Structured state exports plus a manifest loaded on resume are the named crash-recovery design (TS 5.4). B: a higher turn cap does not recover lost work. C: subagent state is not in the coordinator's history, and a 70-minute context carries stale results. D: slower, and completed work is still lost unless persisted.</p>
+</details>
 <p class="q-head" id="q10"><span class="chip chip-q">Q10</span><span class="chip chip-ts">TS 5.6</span><span class="chip chip-mode">single answer</span></p>
 <p>Your report generator converts every finding into bullet points. Quarterly revenue tables lose their column alignment, a caveat that one finding came from a self-reported survey of 40 people disappears, and single-source claims sit beside findings supported by five sources with no distinction. Which change fixes the report?<br />
 A. Separate well-established from contested findings in explicit sections, preserve each source's own characterization and caveats, and render financial data as tables, news as prose and technical findings as lists.<br />
 B. Instruct the generator to output everything as one large markdown table for consistency.<br />
 C. Have the generator drop any finding supported by only one source.<br />
 D. Ask the generator to attach a confidence score to each bullet and sort the bullets by it.</p>
+<details class="reveal">
+<summary>Reveal answer</summary>
+<p class="k-head" id="k10-inline"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
+<p>Three provenance failures: lost methodological context, no separation of established from contested findings, and uniform formatting that destroys tables (TS 5.6). B: another uniform format with the same losses. C: single-source findings should be annotated, not deleted. D: a self-reported score restores neither the caveat nor the table.</p>
+</details>
 <h3 id="answer-key">Answer key</h3>
+<details class="reveal reveal-all">
+<summary>Show the full answer key</summary>
 <p class="k-head" id="k1"><span class="chip chip-q">Q1</span><span class="chip chip-answer">A</span></p>
-
 <p>Progressive summarization blurs numbers and dates; a case facts block keeps transactional facts verbatim in every prompt outside the summary (TS 5.1). B: a vague instruction cannot stop compression. C: more passes lose more. D: max_tokens bounds output length; longer summaries still paraphrase numbers.</p>
 <p class="k-head" id="k2"><span class="chip chip-q">Q2</span><span class="chip chip-answer">A</span></p>
-
 <p>Both patterns are decision-boundary errors: tone is treated as a trigger and explicit requests are not honored. Explicit criteria with few-shot examples fix both (TS 5.2). B: formalizes the sentiment mistake. C: violates the explicit-request trigger and grows repeat demands. D: makes the second mistake deterministic, refusing a first-message "I want a person" in code; a judgment call is not a rule for a hook.</p>
 <p class="k-head" id="k3"><span class="chip chip-q">Q3</span><span class="chip chip-answer">A</span></p>
-
 <p>Structured error context lets the coordinator retry, reroute or proceed with a coverage note, and distinguishes an access failure from a genuine empty result (TS 5.3). B: terminates the workflow and discards other subagents' work. C: a bare status hides what was attempted and found. D: unbounded retry blocks the pipeline and returns nothing if the outage lasts.</p>
 <p class="k-head" id="k4"><span class="chip chip-q">Q4</span><span class="chip chip-answer">A</span></p>
-
 <p>"Typical pattern" answers and self-contradiction are the named symptoms of context degradation; scratchpads plus delegation move facts out of the crowded window (TS 5.4). B: re-reading refills the window. C: a larger window delays the same gradual loss. D: pasting the transcript recreates the bloat with stale output; a phase summary is the right seed.</p>
 <p class="k-head" id="k5"><span class="chip chip-q">Q5</span><span class="chip chip-answer">A, B</span></p>
-
 <p>Aggregate accuracy can hide a weak document type or field, and a raw confidence score becomes a routing signal only after per-field calibration on labeled data (TS 5.5). C: a uniform higher threshold is still uncalibrated and ignores segments. D: sampling only low-confidence outputs leaves the automated bucket unmeasured; stratified sampling must include high-confidence extractions.</p>
 <p class="k-head" id="k6"><span class="chip chip-q">Q6</span><span class="chip chip-answer">A</span></p>
-
 <p>The figures are temporal, not contradictory, and attribution was lost in synthesis; claim-source mappings with dates, kept and reported as contested or as a series, fix both (TS 5.6). B: averaging fabricates a value no source stated. C: newest-wins discards provenance and may hide a trend. D: citations reconstructed afterwards cannot recover the original source.</p>
 <p class="k-head" id="k7"><span class="chip chip-q">Q7</span><span class="chip chip-answer">A, B</span></p>
-
 <p>The upstream fix shrinks the input and adds the metadata synthesis needs. The ordering fix puts key findings in a reliably read position and gives each source a header so middle sources are not skipped (TS 5.1). C: discards coverage. D: duplicates work and pushes more raw content into the constrained agent.</p>
 <p class="k-head" id="k8"><span class="chip chip-q">Q8</span><span class="chip chip-answer">A</span></p>
-
 <p>Multiple matches require clarification; another identifier resolves the ambiguity cheaply (TS 5.2). B: hides the ambiguity inside the tool and still guesses. C: name similarity is also a heuristic. D: over-escalates a case the agent can resolve with one question, hurting FCR.</p>
 <p class="k-head" id="k9"><span class="chip chip-q">Q9</span><span class="chip chip-answer">A</span></p>
-
 <p>Structured state exports plus a manifest loaded on resume are the named crash-recovery design (TS 5.4). B: a higher turn cap does not recover lost work. C: subagent state is not in the coordinator's history, and a 70-minute context carries stale results. D: slower, and completed work is still lost unless persisted.</p>
 <p class="k-head" id="k10"><span class="chip chip-q">Q10</span><span class="chip chip-answer">A</span></p>
-
 <p>Three provenance failures: lost methodological context, no separation of established from contested findings, and uniform formatting that destroys tables (TS 5.6). B: another uniform format with the same losses. C: single-source findings should be annotated, not deleted. D: a self-reported score restores neither the caveat nor the table.</p>
+</details>
 <h2 id="9-common-mistakes-and-red-flags">9. Common mistakes and red flags</h2>
 <p><label class="done"><input type="checkbox" data-key="m5:s9"> Done</label></p>
 <ul>
@@ -857,9 +900,9 @@ D. Ask the generator to attach a confidence score to each bullet and sort the bu
       <button type="button" class="sheet-close" id="sheet-close">Close</button>
     </div>
   </div>
-  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="d674958542";</script>
-  <script defer src="../vendor/mermaid.min.js?v=d674958542"></script>
-  <script type="module" src="../js/app.js?v=d674958542"></script>
-  <script type="module" src="../js/sw-register.js?v=d674958542"></script>
+  <script>window.__ACTIVE_TAB="modules";window.__BUILD_HASH="695f12dc94";</script>
+  <script defer src="../vendor/mermaid.min.js?v=695f12dc94"></script>
+  <script type="module" src="../js/app.js?v=695f12dc94"></script>
+  <script type="module" src="../js/sw-register.js?v=695f12dc94"></script>
 </body>
 </html>
